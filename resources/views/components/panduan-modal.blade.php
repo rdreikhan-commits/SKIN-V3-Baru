@@ -31,70 +31,81 @@
 
         <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col pointer-events-auto overflow-hidden">
             
-            {{-- Header Modal Si Ujang --}}
-            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 sm:p-6 border-b border-slate-800 relative shrink-0">
+            {{-- Header modal panduan --}}
+            <div class="bg-[#1e1b4b] text-white p-5 sm:p-6 border-b border-slate-800 relative shrink-0">
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <div class="w-14 h-14 min-w-[56px] max-w-[56px] rounded-2xl bg-[#1E3A8A] border-2 border-amber-400 p-1 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">
+                        <div class="w-14 h-14 min-w-[56px] max-w-[56px] rounded-2xl bg-indigo-800 border-2 border-amber-400 p-1 flex items-center justify-center shrink-0">
                             <img src="{{ asset('images/maskot-itg-head.png') }}" class="w-full h-full object-contain rounded-xl max-w-full max-h-full block" alt="Si Ujang">
                         </div>
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Asisten Panduan Mahasiswa</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-300 border border-amber-400/30">SI UJANG ITG</span>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Asisten Panduan SKIN ITG</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/30">Si Ujang</span>
                             </div>
                             <h2 id="panduan-title" class="text-lg sm:text-xl font-extrabold text-white tracking-tight mt-0.5">
-                                Panduan Interaktif Sistem Ormawa
+                                Panduan Alur Perizinan &amp; Sistem Kemahasiswaan
                             </h2>
-                            <p class="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                            <p class="text-xs text-slate-200 mt-1 max-w-xl leading-relaxed">
                                 @role('ormawa')
-                                    Halo Pengurus Ormawa! Si Ujang siap memandu alur pengajuan proposal kegiatan, peminjaman sarpras, serta pelaporan LPJ.
+                                    Panduan pengajuan proposal kegiatan, peminjaman sarpras, persuratan digital, serta pelaporan LPJ bagi pengurus HIMA dan UKM.
                                 @elserole('bem')
-                                    Halo Presidium BEM! Pelajari tata cara penelaahan awal proposal dan koordinasi agenda kegiatan ormawa.
+                                    Panduan penelaahan awal proposal kegiatan dan koordinasi program kerja ormawa untuk pengurus BEM.
                                 @elserole('bpm')
-                                    Halo Legislator BPM! Pelajari mekanisme verifikasi legislatif, pengawasan anggaran seluruh ormawa, dan penerbitan surat peringatan.
+                                    Panduan verifikasi anggaran legislatif, pengawasan anggaran seluruh ormawa, dan penerbitan surat peringatan untuk pengurus BPM.
                                 @elserole('satgas_ppks')
-                                    Halo Tim Satgas PPKS! Panduan verifikasi pakta integritas kegiatan berisiko dan penerbitan Surat Peringatan (SP) etika mahasiswa/ormawa.
+                                    Panduan audit pakta integritas kegiatan berisiko dan penerbitan Surat Peringatan (SP) etika oleh Satgas PPKS.
                                 @elserole('bkhm')
-                                    Halo Pembina Kemahasiswaan! Panduan verifikasi tingkat institusi, verifikasi prestasi lomba, manajemen saldo kas, dan kurasi berita kampus.
+                                    Panduan verifikasi tingkat institusi, verifikasi prestasi lomba, pengelolaan saldo kas ormawa, dan kurasi berita kampus.
                                 @elserole('wr3')
-                                    Halo Wakil Rektor III! Panduan pengesahan tingkat pimpinan kampus dan validasi tanda tangan digital QR institusi.
+                                    Panduan pengesahan tingkat pimpinan kampus, validasi surat peringatan, dan verifikasi tanda tangan digital QR institusi.
                                 @elserole('bendahara')
-                                    Halo Bendahara Kampus! Panduan otorisasi transfer pendanaan termin, pemotongan saldo kas, dan bukti pembayaran.
+                                    Panduan otorisasi pencairan dana termin, pengunggahan bukti transfer, dan rekapitulasi anggaran ormawa.
                                 @elserole('sarpras')
-                                    Halo Pengelola Sarpras! Panduan pengelolaan izin penggunaan ruangan, inventaris alat, dan jadwal kegiatan.
+                                    Panduan verifikasi peminjaman ruangan dan barang inventaris, serta pencegahan bentrok jadwal kuliah.
+                                @elserole('admin')
+                                    Panduan pengelolaan akun pengguna, konfigurasi kop surat resmi, dan evaluasi laporan kendala sistem.
                                 @else
-                                    Selamat datang di sistem manajemen kemahasiswaan Institut Teknologi Garut. Pelajari tata kelola alur kerja digital di sini.
+                                    Panduan alur perizinan kegiatan ormawa dan layanan mandiri mahasiswa Institut Teknologi Garut.
                                 @endrole
                             </p>
                         </div>
                     </div>
 
-                    {{-- Tombol Tutup Modal --}}
-                    <button @click="open = false"
-                            class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    <button type="button"
+                            @click="open = false"
+                            class="min-h-[44px] min-w-[44px] rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white flex items-center justify-center transition shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
                             aria-label="Tutup panduan">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
 
-                {{-- Tab Navigasi Segmented --}}
-                <div class="flex items-center gap-1.5 mt-5 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 max-w-md">
-                    <button @click="activeTab = 'alur'"
-                            :class="activeTab === 'alur' ? 'bg-amber-400 text-slate-900 font-bold shadow-xs' : 'text-slate-300 hover:text-white font-medium'"
-                            class="flex-1 py-1.5 px-3 rounded-lg text-xs transition text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                {{-- Navigasi tab panduan --}}
+                <div role="tablist" aria-label="Bagian panduan alur" class="flex items-center gap-1.5 mt-5 bg-slate-900/60 p-1 rounded-xl border border-indigo-700/60 max-w-md">
+                    <button type="button"
+                            role="tab"
+                            :aria-selected="(activeTab === 'alur').toString()"
+                            @click="activeTab = 'alur'"
+                            :class="activeTab === 'alur' ? 'bg-amber-400 text-slate-900 font-bold' : 'text-slate-200 hover:text-white font-medium'"
+                            class="flex-1 min-h-[44px] py-2 px-3 rounded-lg text-xs transition text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer">
                         Peta Alur 7 Tahap
                     </button>
-                    <button @click="activeTab = 'peran'"
-                            :class="activeTab === 'peran' ? 'bg-amber-400 text-slate-900 font-bold shadow-xs' : 'text-slate-300 hover:text-white font-medium'"
-                            class="flex-1 py-1.5 px-3 rounded-lg text-xs transition text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-                        Panduan Peran Saya
+                    <button type="button"
+                            role="tab"
+                            :aria-selected="(activeTab === 'peran').toString()"
+                            @click="activeTab = 'peran'"
+                            :class="activeTab === 'peran' ? 'bg-amber-400 text-slate-900 font-bold' : 'text-slate-200 hover:text-white font-medium'"
+                            class="flex-1 min-h-[44px] py-2 px-3 rounded-lg text-xs transition text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer">
+                        Panduan Peran
                     </button>
-                    <button @click="activeTab = 'faq'"
-                            :class="activeTab === 'faq' ? 'bg-amber-400 text-slate-900 font-bold shadow-xs' : 'text-slate-300 hover:text-white font-medium'"
-                            class="flex-1 py-1.5 px-3 rounded-lg text-xs transition text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
+                    <button type="button"
+                            role="tab"
+                            :aria-selected="(activeTab === 'faq').toString()"
+                            @click="activeTab = 'faq'"
+                            :class="activeTab === 'faq' ? 'bg-amber-400 text-slate-900 font-bold' : 'text-slate-200 hover:text-white font-medium'"
+                            class="flex-1 min-h-[44px] py-2 px-3 rounded-lg text-xs transition text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer">
                         FAQ &amp; Kendala
                     </button>
                 </div>
@@ -334,67 +345,149 @@
                     </div>
                     @endrole
 
+                    @role('sarpras')
+                    <div class="space-y-3">
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+                            <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                                Verifikasi Peminjaman Ruangan &amp; Inventaris
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Periksa antrean peminjaman ruangan dan barang di menu <strong>Verifikasi Peminjaman</strong>. Sistem menandai bentrok jadwal kuliah dan pemakaian aktif sebelum persetujuan diberikan.
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+                            <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                                Pengelolaan Master Ruangan, Barang &amp; Jadwal Kuliah
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Perbarui stok barang, daftar ruangan, serta jadwal perkuliahan mingguan secara berkala agar pengecekan ketersediaan otomatis tetap akurat bagi ormawa.
+                            </p>
+                        </div>
+                    </div>
+                    @endrole
+
+                    @role('admin')
+                    <div class="space-y-3">
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+                            <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                                Administrasi Akun &amp; Konfigurasi Institusi
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Kelola akun pengguna, berkas SK kepengurusan ormawa, dan konfigurasi kop surat resmi melalui menu <strong>Administrasi Sistem</strong>.
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+                            <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                                Pemantauan Read-Only &amp; Evaluasi Bug IT
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Admin memantau antrean verifikasi dan arsip dalam mode baca-saja, serta menindaklanjuti tiket kendala teknis yang diteruskan BKHM pada menu <strong>Evaluasi Bug IT</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    @endrole
+
+                    @if(!auth()->check() || auth()->user()->hasRole('mahasiswa'))
+                    <div class="space-y-3">
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+                            <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+                                Layanan Mandiri Mahasiswa Tanpa Login
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Mahasiswa dapat menyampaikan aspirasi ke BPM dan BKHM, menjadwalkan konseling personal rahasia, serta melaporkan prestasi atau pengajuan delegasi lomba langsung dari halaman utama Portal Layanan.
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+                            <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+                                Pelacakan Status Tiket &amp; Verifikasi Dokumen
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Simpan kode tiket yang dikirim ke email setelah pengajuan untuk memantau balasan di menu <strong>Lacak Status Tiket</strong>. Keaslian surat atau proposal ber-QR Code dapat dicek melalui halaman <strong>Verifikasi Dokumen</strong>.
+                            </p>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+                            <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold shrink-0">3</span>
+                                Pengajuan Kegiatan Melalui Akun HIMA / UKM / Ormawa
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Untuk mengurus perizinan kegiatan, proposal dana, peminjaman ruangan/barang, dan LPJ organisasi, pengurus HIMA atau UKM masuk menggunakan akun resmi organisasi masing-masing dan mengikuti 7 tahap alur verifikasi pada tab <strong>Peta Alur 7 Tahap</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    @endif
+
                 </div>
 
                 {{-- TAB 3: FAQ & KENDALA --}}
                 <div x-show="activeTab === 'faq'" class="space-y-3">
                     
-                    {{-- FAQ 1 --}}
                     <div class="border border-slate-200 rounded-2xl overflow-hidden transition">
                         <button type="button"
+                                :aria-expanded="(activeFaq === 1).toString()"
                                 @click="activeFaq = (activeFaq === 1 ? null : 1)"
-                                class="w-full p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer">
+                                class="w-full min-h-[44px] p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
                             <span>Berapa lama proses verifikasi proposal dari pengajuan hingga pencairan?</span>
-                            <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" :class="activeFaq === 1 ? 'rotate-180 text-amber-500' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" :class="activeFaq === 1 ? 'rotate-180 text-indigo-600' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div x-show="activeFaq === 1" class="p-4 pt-0 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
-                            Rata-rata alur verifikasi lengkap memerlukan waktu 3 hingga 5 hari kerja jika seluruh berkas dan rincian anggaran telah memenuhi syarat. Anda dapat memantau status alur secara transparan langsung pada tabel pengajuan.
+                        <div x-show="activeFaq === 1" class="p-4 pt-3 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/70 leading-relaxed">
+                            Rata-rata alur verifikasi lengkap memerlukan waktu 3 hingga 5 hari kerja jika seluruh berkas dan rincian anggaran telah memenuhi syarat. Anda dapat memantau status alur secara langsung pada tabel pengajuan.
                         </div>
                     </div>
 
-                    {{-- FAQ 2 --}}
                     <div class="border border-slate-200 rounded-2xl overflow-hidden transition">
                         <button type="button"
+                                :aria-expanded="(activeFaq === 2).toString()"
                                 @click="activeFaq = (activeFaq === 2 ? null : 2)"
-                                class="w-full p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer">
+                                class="w-full min-h-[44px] p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
                             <span>Bagaimana jika tanggal pelaksanaan kegiatan sudah sangat mendesak?</span>
-                            <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" :class="activeFaq === 2 ? 'rotate-180 text-amber-500' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" :class="activeFaq === 2 ? 'rotate-180 text-indigo-600' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div x-show="activeFaq === 2" class="p-4 pt-0 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
-                            Sistem secara cerdas memberikan badge peringatan <em>Mendesak (H-3 atau H-7)</em> yang menonjol pada meja kerja verifikator. Anda juga dapat menggunakan fitur pengingat (*nudge*) setelah masa jeda 12 jam sejak pengajuan terakhir.
+                        <div x-show="activeFaq === 2" class="p-4 pt-3 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/70 leading-relaxed">
+                            Sistem menampilkan penanda <em>Mendesak (H-3 atau H-7)</em> pada antrean verifikator. Pengurus juga dapat mengirim pengingat (<em>nudge</em>) setelah masa jeda 12 jam sejak pengajuan terakhir.
                         </div>
                     </div>
 
-                    {{-- FAQ 3 --}}
                     <div class="border border-slate-200 rounded-2xl overflow-hidden transition">
                         <button type="button"
+                                :aria-expanded="(activeFaq === 3).toString()"
                                 @click="activeFaq = (activeFaq === 3 ? null : 3)"
-                                class="w-full p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer">
+                                class="w-full min-h-[44px] p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
                             <span>Kapan pencairan termin berikutnya (termin 2) dapat diproses?</span>
-                            <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" :class="activeFaq === 3 ? 'rotate-180 text-amber-500' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" :class="activeFaq === 3 ? 'rotate-180 text-indigo-600' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div x-show="activeFaq === 3" class="p-4 pt-0 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                        <div x-show="activeFaq === 3" class="p-4 pt-3 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/70 leading-relaxed">
                             Pencairan termin berikutnya dapat dilakukan setelah termin sebelumnya berstatus dicairkan dan pengurus ormawa telah mengonfirmasi pelaksanaan kegiatan tahap berjalan kepada unit keuangan/Bendahara.
                         </div>
                     </div>
 
-                    {{-- FAQ 4 --}}
                     <div class="border border-slate-200 rounded-2xl overflow-hidden transition">
                         <button type="button"
+                                :aria-expanded="(activeFaq === 4).toString()"
                                 @click="activeFaq = (activeFaq === 4 ? null : 4)"
-                                class="w-full p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer">
+                                class="w-full min-h-[44px] p-4 text-left font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between hover:bg-slate-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
                             <span>Apa yang harus dilakukan jika proposal dikembalikan atau ditolak?</span>
-                            <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" :class="activeFaq === 4 ? 'rotate-180 text-amber-500' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" :class="activeFaq === 4 ? 'rotate-180 text-indigo-600' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                             </svg>
                         </button>
-                        <div x-show="activeFaq === 4" class="p-4 pt-0 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/50 leading-relaxed">
+                        <div x-show="activeFaq === 4" class="p-4 pt-3 text-xs text-slate-600 border-t border-slate-100 bg-slate-50/70 leading-relaxed">
                             Buka halaman detail pengajuan, baca catatan revisi dari verifikator yang bersangkutan, klik tombol <strong>Edit</strong>, perbaiki rincian data atau berkas lampiran yang diminta, lalu ajukan kembali.
                         </div>
                     </div>
@@ -403,22 +496,21 @@
 
             </div>
 
-            {{-- Footer Aksi Cepat Modal --}}
+            {{-- Footer aksi modal --}}
             <div class="bg-slate-50 p-4 sm:p-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-2 text-xs text-slate-500">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>Sistem Terintegrasi ITG &bull; T.A. 2026/2027</span>
+                <div class="text-xs font-medium text-slate-600">
+                    <span>SKIN Institut Teknologi Garut &bull; T.A. 2026/2027</span>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                     <a href="{{ route('informasi.index') }}" 
-                       class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition shadow-2xs min-h-[36px]">
-                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                       class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                        <svg class="w-4 h-4 text-slate-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                         <span>Pusat Regulasi &amp; Berita</span>
                     </a>
                     <button @click="open = false" 
                             type="button"
-                            class="inline-flex items-center justify-center px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-xs min-h-[36px]">
+                            class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
                         Tutup Panduan
                     </button>
                 </div>

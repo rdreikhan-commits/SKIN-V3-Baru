@@ -49,6 +49,14 @@
             <div class="flex items-center gap-1.5 sm:gap-2">
                 {{-- Navigasi Desktop (> lg) --}}
                 <div class="hidden lg:flex items-center gap-1.5 sm:gap-2">
+                    <button type="button"
+                            @click="$dispatch('open-panduan-modal')"
+                            class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
+                        <svg class="w-4 h-4 text-indigo-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                        </svg>
+                        <span>Panduan Alur</span>
+                    </button>
                     {{ $nav ?? '' }}
                     @auth
                         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#1E3A8A] hover:bg-blue-800 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 ml-1 shadow-sm">
@@ -159,6 +167,20 @@
                             Informasi &amp; Prestasi
                         </span>
                         <div class="space-y-1">
+                            <button type="button"
+                                    @click="$dispatch('open-panduan-modal'); mobileMenuOpen = false"
+                                    class="w-full text-left flex items-center gap-3 p-2.5 sm:p-3 rounded-xl hover:bg-indigo-50 text-slate-800 hover:text-indigo-900 transition group border border-transparent hover:border-indigo-200 min-h-[44px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                                    </svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="text-xs font-bold block text-slate-900 group-hover:text-indigo-900">Panduan Alur Perizinan</span>
+                                    <span class="text-[10px] sm:text-[11px] text-slate-600 block truncate">Tahapan proposal, LPJ, dan layanan kampus</span>
+                                </div>
+                            </button>
+
                             <a href="{{ route('informasi.index') }}" @click="mobileMenuOpen = false"
                                class="flex items-center gap-3 p-2.5 sm:p-3 rounded-xl hover:bg-indigo-50/70 text-slate-800 hover:text-indigo-900 transition group border border-transparent hover:border-indigo-100 min-h-[44px]">
                                 <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
@@ -308,7 +330,11 @@
             <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
                 <p>&copy; {{ date('Y') }} Institut Teknologi Garut. Biro Kemahasiswaan &amp; Hubungan Masyarakat (BKHM).
                     <span class="inline-block mx-1 text-slate-300">&middot;</span>
-                    <button type="button" @click="$dispatch('open-about-modal')" class="font-semibold text-indigo-700 hover:text-indigo-900 transition hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded">
+                    <button type="button" @click="$dispatch('open-panduan-modal')" class="font-semibold text-indigo-700 hover:text-indigo-900 transition hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">
+                        Panduan Alur Perizinan
+                    </button>
+                    <span class="inline-block mx-1 text-slate-300">&middot;</span>
+                    <button type="button" @click="$dispatch('open-about-modal')" class="font-semibold text-indigo-700 hover:text-indigo-900 transition hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded">
                         Tentang Sistem &amp; Pengembang
                     </button>
                 </p>
@@ -326,6 +352,7 @@
         </div>
     </footer>
 
+    <x-panduan-modal />
     <x-about-modal />
 </body>
 </html>

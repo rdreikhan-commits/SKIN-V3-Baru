@@ -33,6 +33,12 @@ class PrestasiController extends Controller
 
     public function create()
     {
+        abort_unless(
+            Auth::user()->hasAnyRole(['mahasiswa', 'ormawa', 'bem', 'bpm']),
+            403,
+            'Akun verifikator tidak memiliki akses untuk menambahkan laporan prestasi.'
+        );
+
         if (Auth::user()->isHima() && !\App\Models\HimaFiturSetting::isAktif('prestasi')) {
             return redirect()->route('dashboard')
                 ->with('error', 'Fitur pelaporan prestasi saat ini dinonaktifkan oleh BKHM untuk Himpunan Mahasiswa.')
@@ -44,6 +50,12 @@ class PrestasiController extends Controller
 
     public function store(Request $request)
     {
+        abort_unless(
+            Auth::user()->hasAnyRole(['mahasiswa', 'ormawa', 'bem', 'bpm']),
+            403,
+            'Akun verifikator tidak memiliki akses untuk menambahkan laporan prestasi.'
+        );
+
         if (Auth::user()->isHima() && !\App\Models\HimaFiturSetting::isAktif('prestasi')) {
             return redirect()->route('dashboard')
                 ->with('error', 'Fitur pelaporan prestasi saat ini dinonaktifkan oleh BKHM untuk Himpunan Mahasiswa.')

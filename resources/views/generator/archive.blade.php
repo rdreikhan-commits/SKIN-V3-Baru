@@ -9,19 +9,31 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-slate-200 p-6 md:p-8">
                 
+                @php
+                    $canCreateDocuments = Auth::user()->hasAnyRole(['ormawa', 'bem', 'bpm']);
+                @endphp
+
                 <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-100">
                     <div>
                         <h3 class="text-xl font-bold text-slate-900">Kumpulan Dokumen Digital</h3>
-                        <p class="text-sm text-slate-500 mt-0.5">Kelola dan unduh arsip proposal, RAB, dan surat resmi organisasi Anda</p>
+                        <p class="text-sm text-slate-600 mt-0.5">
+                            @if($canCreateDocuments)
+                                Kelola dan unduh arsip proposal, RAB, dan surat resmi organisasi Anda.
+                            @else
+                                Pantau dan unduh arsip proposal, RAB, serta surat resmi dari seluruh organisasi mahasiswa.
+                            @endif
+                        </p>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <a href="{{ route('generator.create') }}" class="inline-flex items-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    @if($canCreateDocuments)
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="{{ route('generator.create') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
                             + Buat Proposal
                         </a>
-                        <a href="{{ route('generator.letters.create') }}" class="inline-flex items-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+                        <a href="{{ route('generator.letters.create') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
                             + Buat Surat
                         </a>
                     </div>
+                    @endif
                 </div>
 
                 @if(Auth::user()->file_sk)
@@ -87,11 +99,11 @@
                                                     });
                                                 @endphp
                                                 @if($existingLpj)
-                                                    <a href="{{ route('generator.lpj.show', $existingLpj) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-purple-50 text-purple-700 hover:bg-purple-100 rounded-lg text-xs font-semibold transition-colors">
+                                                    <a href="{{ route('generator.lpj.show', $existingLpj) }}" target="_blank" class="inline-flex items-center px-3 py-1.5 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                                                         Lihat LPJ
                                                     </a>
-                                                @else
-                                                    <a href="{{ route('generator.lpj.create', $p->id) }}" class="inline-flex items-center px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold transition-colors">
+                                                @elseif($canCreateDocuments)
+                                                    <a href="{{ route('generator.lpj.create', $p->id) }}" class="inline-flex items-center px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
                                                         Buat LPJ
                                                     </a>
                                                 @endif

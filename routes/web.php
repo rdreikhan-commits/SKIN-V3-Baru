@@ -154,11 +154,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/lpj/create/{pengajuan}', [LpjController::class, 'create'])->name('lpj.create');
             Route::post('/lpj/{pengajuan}', [LpjController::class, 'store'])->name('lpj.store');
 
-            // LPJ Generator
+            // LPJ Generator (pembuatan LPJ khusus pengaju)
             Route::get('/generator/lpj/create/{proposal?}', [ProposalGeneratorController::class, 'createLpj'])->name('generator.lpj.create');
             Route::post('/generator/lpj', [ProposalGeneratorController::class, 'storeLpj'])->name('generator.lpj.store');
-            Route::get('/generator/lpj/{lpj}', [ProposalGeneratorController::class, 'showLpj'])->name('generator.lpj.show');
-            Route::get('/generator/lpj/{lpj}/pdf', [ProposalGeneratorController::class, 'pdfLpj'])->name('generator.lpj.pdf');
         });
 
         // Fitur: Peminjaman Tempat & Fasilitas / Sarpras
@@ -181,11 +179,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/generator', [ProposalGeneratorController::class, 'index'])->name('generator.index');
             Route::get('/generator/{proposal}', [ProposalGeneratorController::class, 'show'])->name('generator.show');
             
-            // New Letter Generator
+            // New Letter Generator (pembuatan surat khusus pengaju)
             Route::get('/generator/letters/create', [ProposalGeneratorController::class, 'createLetter'])->name('generator.letters.create');
             Route::post('/generator/letters', [ProposalGeneratorController::class, 'storeLetter'])->name('generator.letters.store');
-            Route::get('/generator/letters/{letter}', [ProposalGeneratorController::class, 'showLetter'])->name('generator.letters.show');
-            Route::get('/generator/letters/{letter}/pdf', [ProposalGeneratorController::class, 'pdfLetter'])->name('generator.letters.pdf');
         });
 
         // Fitur: Surat Peringatan (Ormawa melihat SP milik sendiri)
@@ -202,11 +198,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/peminjaman/barang/{peminjaman}/cetak', [PeminjamanController::class, 'cetakBarang'])->name('peminjaman.barang.cetak');
     });
  
-     // Modul Monitoring & Arsip LPJ serta Arsip Digital Dokumen (dapat dimonitor oleh Ormawa, BEM, BPM, BKHM, WR3, Admin)
-     Route::middleware(['role:ormawa|bem|bpm|bkhm|wr3|admin', 'admin.readonly'])->group(function () {
-         Route::get('/lpj', [LpjController::class, 'index'])->name('lpj.index');
-         Route::get('/archive', [ProposalGeneratorController::class, 'archive'])->name('archive.index');
-     });
+    // Modul Monitoring & Arsip LPJ serta Arsip Digital Dokumen (dapat diakses pengaju & verifikator)
+    Route::middleware(['role:ormawa|bem|bpm|bkhm|wr3|admin', 'admin.readonly'])->group(function () {
+        Route::get('/lpj', [LpjController::class, 'index'])->name('lpj.index');
+        Route::get('/archive', [ProposalGeneratorController::class, 'archive'])->name('archive.index');
+    });
+
+    // Rute lihat & unduh PDF surat serta LPJ hasil generator (tetap menjaga batas fitur HIMA & kepemilikan di controller)
+    Route::middleware(['role:ormawa|bem|bpm|bkhm|wr3|bendahara|admin', 'admin.readonly'])->group(function () {
+        Route::middleware(['hima.fitur:persuratan'])->group(function () {
+            Route::get('/generator/letters/{letter}', [ProposalGeneratorController::class, 'showLetter'])->name('generator.letters.show');
+            Route::get('/generator/letters/{letter}/pdf', [ProposalGeneratorController::class, 'pdfLetter'])->name('generator.letters.pdf');
+        });
+        Route::middleware(['hima.fitur:lpj'])->group(function () {
+            Route::get('/generator/lpj/{lpj}', [ProposalGeneratorController::class, 'showLpj'])->name('generator.lpj.show');
+            Route::get('/generator/lpj/{lpj}/pdf', [ProposalGeneratorController::class, 'pdfLpj'])->name('generator.lpj.pdf');
+        });
+    });
 
     // Rute cetak dokumen bisa diakses ormawa & verifikator
     Route::get('/generator/{proposal}/print', [ProposalGeneratorController::class, 'print'])
@@ -364,11 +372,13 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    // FR-020: Pelaporan Prestasi / Kompetisi (mahasiswa, ormawa, verifikator)
-    Route::middleware(['role:mahasiswa|ormawa|bem|bpm|bkhm|wr3|admin', 'hima.fitur:prestasi'])->group(function () {
-        Route::get('/prestasi', [PrestasiController::class, 'index'])->name('prestasi.index');
+    // FR-020: Pelaporan Prestasi / Kompetisi (input hanya untuk pengaju; verifikator memantau & memverifikasi)
+    Route::middleware(['role:mahasiswa|ormawa|bem|bpm', 'hima.fitur:prestasi'])->group(function () {
         Route::get('/prestasi/create', [PrestasiController::class, 'create'])->name('prestasi.create');
         Route::post('/prestasi', [PrestasiController::class, 'store'])->name('prestasi.store');
+    });
+    Route::middleware(['role:mahasiswa|ormawa|bem|bpm|bkhm|wr3|admin', 'hima.fitur:prestasi'])->group(function () {
+        Route::get('/prestasi', [PrestasiController::class, 'index'])->name('prestasi.index');
         Route::get('/prestasi/{prestasi}/bukti', [PrestasiController::class, 'bukti'])->name('prestasi.bukti');
     });
     Route::middleware(['role:bkhm|wr3|admin'])->group(function () {

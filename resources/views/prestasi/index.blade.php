@@ -6,14 +6,26 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
+            @php
+                $canReportPrestasi = Auth::user()->hasAnyRole(['mahasiswa', 'ormawa', 'bem', 'bpm']);
+            @endphp
+
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <div>
-                    <h3 class="text-lg font-bold text-slate-900">Prestasi & Kompetisi Mahasiswa</h3>
-                    <p class="text-sm text-slate-500">Laporkan perolehan kejuaraan, sertifikat kompetisi, dan rekognisi ormawa maupun individu</p>
+                    <h3 class="text-lg font-bold text-slate-900">Prestasi &amp; Kompetisi Mahasiswa</h3>
+                    <p class="text-sm text-slate-600">
+                        @if($canReportPrestasi)
+                            Laporkan perolehan kejuaraan, sertifikat kompetisi, dan rekognisi ormawa maupun individu.
+                        @else
+                            Tinjau sertifikat dan verifikasi laporan prestasi mahasiswa serta organisasi kemahasiswaan.
+                        @endif
+                    </p>
                 </div>
-                <a href="{{ route('prestasi.create') }}" class="inline-flex items-center px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                @if($canReportPrestasi)
+                <a href="{{ route('prestasi.create') }}" class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
                     + Laporkan Prestasi
                 </a>
+                @endif
             </div>
 
             <x-table>

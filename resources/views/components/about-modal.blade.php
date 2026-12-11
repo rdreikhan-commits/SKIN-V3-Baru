@@ -67,15 +67,85 @@
             {{-- Modal Body --}}
             <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
 
-                {{-- Section: Ringkasan Sistem --}}
-                <div class="p-4 rounded-2xl bg-slate-50 text-xs text-slate-700 leading-relaxed space-y-2">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-                        <span class="font-extrabold text-slate-900 text-sm">Sistem Informasi Keuangan &amp; Administrasi Ormawa</span>
-                    </div>
+                {{-- Ringkasan sistem --}}
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed space-y-2">
+                    <div class="font-extrabold text-slate-900 text-sm">Sistem Informasi Kemahasiswaan &amp; Administrasi Ormawa</div>
                     <p>
-                        Platform digital resmi untuk tata kelola kegiatan kemahasiswaan di lingkungan <span class="font-semibold text-slate-900">Institut Teknologi Garut</span>. Mengintegrasikan verifikasi proposal berjenjang (BEM &rarr; BPM &rarr; BKHM &rarr; WR3 &rarr; Bendahara), peminjaman sarana prasarana kampus, laporan pertanggungjawaban (LPJ), kas ormawa, dan persuratan digital terverifikasi QR Code.
+                        Platform digital resmi tata kelola kegiatan kemahasiswaan di lingkungan <span class="font-semibold text-slate-900">Institut Teknologi Garut</span>. Mengintegrasikan verifikasi proposal berjenjang (BEM &rarr; BPM &rarr; BKHM &rarr; WR3 &rarr; Bendahara), peminjaman sarana prasarana kampus, laporan pertanggungjawaban (LPJ), kas ormawa, dan persuratan digital terverifikasi QR Code.
                     </p>
+                </div>
+
+                {{-- Pembimbing dan pendamping institusi untuk atribusi HKI ITG --}}
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                            <svg class="w-4 h-4 text-indigo-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
+                            </svg>
+                            <span>Dosen Pembimbing &amp; Pendamping</span>
+                        </h3>
+                        <span class="text-[11px] text-slate-600 font-medium">Atribusi HKI &amp; Teknologi Tepat Guna ITG</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start gap-3.5 mb-3">
+                                    <div class="w-14 h-14 min-w-[56px] min-h-[56px] rounded-full bg-[#312e81] text-white font-extrabold text-base flex items-center justify-center shrink-0 select-none" aria-hidden="true">
+                                        YS
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="text-sm font-extrabold text-slate-900 leading-tight">
+                                            Yosep Septiana, S.Kom., M.Kom.
+                                        </h4>
+                                        <p class="text-xs text-indigo-700 font-semibold mt-0.5">
+                                            NIDN: 0408099001
+                                        </p>
+                                        <div class="flex flex-wrap gap-1 mt-1.5">
+                                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                                                Wakil Rektor II
+                                            </span>
+                                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">
+                                                Pembimbing Akademik
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-600 leading-relaxed">
+                                    Wakil Rektor II Institut Teknologi Garut dan Dosen Program Studi Teknik Informatika. Pembimbing akademik pengembangan arsitektur dan metodologi sistem SKIN ITG.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start gap-3.5 mb-3">
+                                    <div class="w-14 h-14 min-w-[56px] min-h-[56px] rounded-full bg-[#065f46] text-white font-extrabold text-base flex items-center justify-center shrink-0 select-none" aria-hidden="true">
+                                        EJ
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="text-sm font-extrabold text-slate-900 leading-tight">
+                                            Encep Jianul Hayat, S.T., M.T.
+                                        </h4>
+                                        <p class="text-xs text-emerald-800 font-semibold mt-0.5">
+                                            NIDN: 0401019004
+                                        </p>
+                                        <div class="flex flex-wrap gap-1 mt-1.5">
+                                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                                Kepala BKHM
+                                            </span>
+                                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800">
+                                                Pembimbing Lapangan
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-slate-600 leading-relaxed">
+                                    Kepala Biro Kemahasiswaan dan Hubungan Masyarakat (BKHM) serta Dosen Program Studi Teknik Industri ITG. Pembimbing lapangan dan pengampu operasional sistem.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {{-- Section: Pencetus Awal Sistem --}}
@@ -288,14 +358,14 @@
 
             </div>
 
-            {{-- Footer Modal --}}
+            {{-- Footer modal --}}
             <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-                <span class="text-xs text-slate-500 text-center sm:text-left">
-                    &copy; {{ date('Y') }} Institut Teknologi Garut · Dikembangkan oleh Mahasiswa Informatika ITG
+                <span class="text-xs text-slate-600 text-center sm:text-left">
+                    &copy; {{ date('Y') }} Institut Teknologi Garut &middot; Produk Terintegrasi BKHM &amp; Prodi Teknik Informatika ITG
                 </span>
                 <button type="button"
                         @click="open = false"
-                        class="min-h-[44px] w-full sm:w-auto px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer">
+                        class="min-h-[44px] w-full sm:w-auto px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
                     Tutup
                 </button>
             </div>
