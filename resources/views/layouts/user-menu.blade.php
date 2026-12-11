@@ -12,6 +12,7 @@
         'bpm' => 'Pengurus BPM ITG',
         'ormawa' => 'Pengurus Ormawa',
         'bendahara' => 'Bendahara Kampus',
+        'satgas_ppks' => 'Satgas PPKS ITG',
     ];
     $userRoleTitle = $roleMap[$rawRole] ?? (ucwords(str_replace('_', ' ', $rawRole ?? 'Pengguna Sistem')));
     $unreadNotifCount = \App\Models\Notifikasi::where('user_id', $avatarUser->id)->where('status_baca', 'belum')->count();
@@ -21,12 +22,24 @@
     <!-- Quick Link: Portal Publik -->
     <a href="{{ url('/') }}" target="_blank" 
        title="Buka portal layanan mahasiswa publik di tab baru"
-       class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-blue-700 border border-slate-200/90 rounded-xl transition shadow-xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+       class="hidden md:inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 hover:text-indigo-700 border border-slate-200/90 rounded-xl transition shadow-xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
         <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
         </svg>
         <span>Portal Publik</span>
     </a>
+
+    <!-- Tombol Pintas Universal: Panduan Alur Perizinan -->
+    <button type="button"
+            @click="$dispatch('open-panduan-modal')"
+            aria-label="Buka panduan alur perizinan"
+            title="Panduan Alur Perizinan dan Sistem SKIN ITG"
+            class="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-w-0 p-2 sm:px-3 sm:py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition shadow-xs shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer">
+        <svg class="w-4 h-4 text-indigo-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+        </svg>
+        <span class="hidden sm:inline">Panduan Alur</span>
+    </button>
 
     <!-- Notification Bell -->
     <a href="{{ route('notifikasi.index') }}" 
@@ -95,9 +108,15 @@
                         @endif
                     </x-dropdown-link>
                     <button type="button"
+                            @click="$dispatch('open-panduan-modal')"
+                            class="w-full text-left flex items-center gap-2 px-4 py-2 text-xs leading-5 text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:bg-slate-100 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                        <span>Panduan Alur Perizinan</span>
+                    </button>
+                    <button type="button"
                             @click="$dispatch('open-about-modal')"
-                            class="w-full text-left flex items-center gap-2 px-4 py-2 text-xs leading-5 text-slate-700 hover:bg-slate-100 focus:outline-none focus:bg-slate-100 transition cursor-pointer">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            class="w-full text-left flex items-center gap-2 px-4 py-2 text-xs leading-5 text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:bg-slate-100 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>Tentang Sistem &amp; Pengembang</span>
                     </button>
                 </div>
