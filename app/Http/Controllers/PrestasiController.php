@@ -21,9 +21,13 @@ class PrestasiController extends Controller
 
         $role = $user->roles->first()?->name;
 
-        // Verifikator (BKHM/WR3/admin) & BPM melihat semua; lain hanya milik sendiri.
+        // Verifikator (BKHM/WR3/admin) & BPM melihat semua; Prodi/Dekanat memantau binaan; lain hanya milik sendiri.
         if (in_array($role, ['bkhm', 'wr3', 'bpm', 'admin'], true)) {
             $prestasis = Prestasi::with('user')->latest()->paginate(10);
+        } elseif ($role === 'prodi') {
+            $prestasis = Prestasi::forProdiUser($user)->with('user')->latest()->paginate(10);
+        } elseif ($role === 'dekanat') {
+            $prestasis = Prestasi::forDekanatUser($user)->with('user')->latest()->paginate(10);
         } else {
             $prestasis = Prestasi::where('user_id', $user->id)->latest()->paginate(10);
         }
@@ -137,7 +141,9 @@ class PrestasiController extends Controller
         $role = $user->roles->first()?->name;
 
         $allowed = $prestasi->user_id === $user->id
-            || in_array($role, ['bkhm', 'wr3', 'bpm', 'admin'], true);
+            || in_array($role, ['bkhm', 'wr3', 'bpm', 'admin'], true)
+            || ($role === 'prodi' && $user->matchesProdiUser($prestasi->user))
+            || ($role === 'dekanat' && $user->matchesDekanatUser($prestasi->user));
 
         abort_unless($allowed, 403, 'Aksi tidak diizinkan.');
         abort_if(! $prestasi->file_bukti || ! Storage::disk('local')->exists($prestasi->file_bukti), 404);

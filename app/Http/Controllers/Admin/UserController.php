@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Data\FakultasProdiConfig;
 use App\Http\Controllers\Controller;
 use App\Mail\PasswordChangedMail;
 use App\Models\Letter;
@@ -28,11 +29,11 @@ class UserController extends Controller
     {
         $currentUser = auth()->user();
         if ($currentUser && $currentUser->hasRole('admin')) {
-            return ['admin', 'bkhm', 'wr3', 'bendahara', 'sarpras', 'ormawa', 'bem', 'bpm', 'satgas_ppks'];
+            return ['admin', 'bkhm', 'wr3', 'bendahara', 'sarpras', 'ormawa', 'bem', 'bpm', 'prodi', 'dekanat', 'satgas_ppks'];
         }
 
-        // BKHM hanya mengelola role ormawa dan pejabat kemahasiswaan (tanpa admin, bkhm, dan mahasiswa)
-        return ['ormawa', 'bem', 'bpm', 'wr3', 'bendahara', 'sarpras', 'satgas_ppks'];
+        // BKHM hanya mengelola role ormawa dan pejabat kemahasiswaan/akademik (tanpa admin, bkhm, dan mahasiswa)
+        return ['ormawa', 'bem', 'bpm', 'prodi', 'dekanat', 'wr3', 'bendahara', 'sarpras', 'satgas_ppks'];
     }
 
     public function index()
@@ -46,8 +47,10 @@ class UserController extends Controller
             })
             ->values();
         $saldoHistori = SaldoHistori::with(['user', 'actor'])->latest()->take(20)->get();
+        $fakultasList = FakultasProdiConfig::fakultasList();
+        $prodiList = FakultasProdiConfig::prodiList();
 
-        return view('admin.users.index', compact('users', 'roles', 'saldoHistori'));
+        return view('admin.users.index', compact('users', 'roles', 'saldoHistori', 'fakultasList', 'prodiList'));
     }
 
     public function store(Request $request)
@@ -64,6 +67,7 @@ class UserController extends Controller
             'saldo' => ['nullable', 'numeric', 'min:0'],
             'prodi' => ['nullable', 'string', 'max:255'],
             'kode_prodi' => ['nullable', 'string', 'max:20'],
+            'fakultas' => ['nullable', 'string', 'max:150'],
             'jenis_ormawa' => ['nullable', 'string', 'in:hima,ukm,bem,bpm'],
             'file_sk' => [$isOrmawaRole ? 'required' : 'nullable', 'file', 'mimes:pdf', 'max:10240'],
             'nomor_sk' => ['nullable', 'string', 'max:255'],
@@ -88,6 +92,11 @@ class UserController extends Controller
             $jenisOrmawa = 'bpm';
         }
 
+        $prodiMeta = FakultasProdiConfig::resolveProdiData($request->kode_prodi, $request->prodi);
+        $resolvedKodeProdi = $prodiMeta['kode'] ?? ($request->kode_prodi ? strtoupper($request->kode_prodi) : null);
+        $resolvedProdi = $prodiMeta['nama'] ?? ($request->prodi ?: null);
+        $resolvedFakultas = FakultasProdiConfig::resolveFakultas($resolvedKodeProdi, $resolvedProdi, $request->fakultas);
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -95,8 +104,9 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
             'saldo' => $request->saldo ?? 0,
             'saldo_awal' => $request->saldo ?? 0,
-            'prodi' => $request->prodi,
-            'kode_prodi' => $request->kode_prodi ? strtoupper($request->kode_prodi) : null,
+            'prodi' => $resolvedProdi,
+            'kode_prodi' => $resolvedKodeProdi,
+            'fakultas' => $resolvedFakultas,
             'jenis_ormawa' => $jenisOrmawa,
             'file_sk' => $skPath,
             'nomor_sk' => $request->nomor_sk,
@@ -145,6 +155,7 @@ class UserController extends Controller
             'password' => ['nullable', Rules\Password::defaults()],
             'prodi' => ['nullable', 'string', 'max:255'],
             'kode_prodi' => ['nullable', 'string', 'max:20'],
+            'fakultas' => ['nullable', 'string', 'max:150'],
             'jenis_ormawa' => ['nullable', 'string', 'in:hima,ukm,bem,bpm'],
             'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'nomor_sk' => ['nullable', 'string', 'max:255'],
@@ -156,11 +167,17 @@ class UserController extends Controller
         $user->username = $request->username;
         $user->status_akun = $request->status_akun;
 
-        if ($request->has('prodi')) {
-            $user->prodi = $request->prodi ?: null;
+        if ($request->has('prodi') || $request->has('kode_prodi')) {
+            $prodiMeta = FakultasProdiConfig::resolveProdiData($request->input('kode_prodi', $user->kode_prodi), $request->input('prodi', $user->prodi));
+            $user->prodi = $prodiMeta['nama'] ?? ($request->prodi ?: null);
+            $user->kode_prodi = $prodiMeta['kode'] ?? ($request->kode_prodi ? strtoupper($request->kode_prodi) : null);
         }
-        if ($request->has('kode_prodi')) {
-            $user->kode_prodi = $request->kode_prodi ? strtoupper($request->kode_prodi) : null;
+        if ($request->has('fakultas') || $request->has('prodi') || $request->has('kode_prodi')) {
+            $user->fakultas = FakultasProdiConfig::resolveFakultas(
+                $user->kode_prodi,
+                $user->prodi,
+                $request->has('fakultas') ? $request->fakultas : $user->fakultas
+            );
         }
         if ($request->has('jenis_ormawa')) {
             $user->jenis_ormawa = $request->jenis_ormawa ?: null;

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ScopesFakultasProdi;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class Letter extends Model
 {
+    use ScopesFakultasProdi;
     protected $fillable = [
         'user_id',
         'proposal_otomatis_id',

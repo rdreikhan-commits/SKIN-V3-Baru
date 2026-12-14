@@ -83,7 +83,7 @@ class PengajuanSubmitRoutingTest extends TestCase
         $this->assertEquals(WorkflowState::SUBMITTED, $pengajuan->fresh()->state->name);
     }
 
-    public function test_hima_submit_goes_directly_to_bem_without_prodi(): void
+    public function test_hima_submit_goes_to_prodi_sotk_dua_kamar(): void
     {
         $hima = User::factory()->create([
             'name' => 'HIMA Informatika ITG',
@@ -96,8 +96,8 @@ class PengajuanSubmitRoutingTest extends TestCase
         $response = $this->actingAs($hima)->post(route('pengajuan.ajukan', $pengajuan));
 
         $response->assertRedirect(route('pengajuan.index'));
-        $response->assertSessionHas('success', 'Pengajuan berhasil dikirim ke BEM.');
-        $this->assertEquals(WorkflowState::SUBMITTED, $pengajuan->fresh()->state->name);
+        $response->assertSessionHas('success', 'Pengajuan izin kegiatan HIMA berhasil dikirim ke Kaprodi (SOTK Dua Kamar).');
+        $this->assertEquals(WorkflowState::PRODI_REVIEW, $pengajuan->fresh()->state->name);
     }
 
     public function test_bem_submit_goes_to_bpm(): void

@@ -136,7 +136,7 @@ class ProposalGeneratorController extends Controller
 
     public function show(ProposalOtomatis $proposal)
     {
-        if ($proposal->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin'])) {
+        if (! $this->canAccessGeneratedRecord($proposal)) {
             abort(403);
         }
         
@@ -619,7 +619,7 @@ class ProposalGeneratorController extends Controller
 
     public function showLetter(\App\Models\Letter $letter)
     {
-        if ($letter->user_id !== Auth::id() && ! Auth::user()->hasAnyRole(['admin', 'bkhm', 'wr3', 'bem', 'bpm', 'bendahara'])) {
+        if (! $this->canAccessGeneratedRecord($letter)) {
             abort(403);
         }
 
@@ -637,13 +637,20 @@ class ProposalGeneratorController extends Controller
 
     public function archive()
     {
-        $isGlobalViewer = Auth::user()->hasAnyRole(['admin', 'bkhm', 'wr3', 'bem', 'bpm']);
-        $proposals = $isGlobalViewer
-            ? ProposalOtomatis::with('user')->latest()->get()
-            : ProposalOtomatis::where('user_id', Auth::id())->latest()->get();
-        $letters = $isGlobalViewer
-            ? \App\Models\Letter::with('user')->latest()->get()
-            : \App\Models\Letter::where('user_id', Auth::id())->latest()->get();
+        $user = Auth::user();
+        if ($user->hasAnyRole(['admin', 'bkhm', 'wr3', 'bem', 'bpm', 'satgas_ppks'])) {
+            $proposals = ProposalOtomatis::with('user')->latest()->get();
+            $letters = \App\Models\Letter::with('user')->latest()->get();
+        } elseif ($user->hasRole('prodi')) {
+            $proposals = ProposalOtomatis::forProdiUser($user)->with('user')->latest()->get();
+            $letters = \App\Models\Letter::forProdiUser($user)->with('user')->latest()->get();
+        } elseif ($user->hasRole('dekanat')) {
+            $proposals = ProposalOtomatis::forDekanatUser($user)->with('user')->latest()->get();
+            $letters = \App\Models\Letter::forDekanatUser($user)->with('user')->latest()->get();
+        } else {
+            $proposals = ProposalOtomatis::where('user_id', Auth::id())->latest()->get();
+            $letters = \App\Models\Letter::where('user_id', Auth::id())->latest()->get();
+        }
         
         // LPJ usually linked to Proposal, for now we show proposals that have LPJ
         return view('generator.archive', compact('proposals', 'letters'));
@@ -867,7 +874,7 @@ class ProposalGeneratorController extends Controller
 
     public function showLpj(\App\Models\Letter $lpj)
     {
-        if ($lpj->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin'])) {
+        if (! $this->canAccessGeneratedRecord($lpj)) {
             abort(403);
         }
         
@@ -879,7 +886,7 @@ class ProposalGeneratorController extends Controller
 
     public function print(ProposalOtomatis $proposal)
     {
-        if ($proposal->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin'])) {
+        if (! $this->canAccessGeneratedRecord($proposal)) {
             abort(403);
         }
         
@@ -894,7 +901,7 @@ class ProposalGeneratorController extends Controller
      */
     public function pdf(ProposalOtomatis $proposal)
     {
-        if ($proposal->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin'])) {
+        if (! $this->canAccessGeneratedRecord($proposal)) {
             abort(403);
         }
 
@@ -915,7 +922,7 @@ class ProposalGeneratorController extends Controller
      */
     public function pdfLetter(\App\Models\Letter $letter)
     {
-        if ($letter->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['admin', 'bkhm', 'wr3', 'bem', 'bpm', 'bendahara'])) {
+        if (! $this->canAccessGeneratedRecord($letter)) {
             abort(403);
         }
 
@@ -947,7 +954,7 @@ class ProposalGeneratorController extends Controller
      */
     public function pdfLpj(\App\Models\Letter $lpj)
     {
-        if ($lpj->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin'])) {
+        if (! $this->canAccessGeneratedRecord($lpj)) {
             abort(403);
         }
 
@@ -1037,5 +1044,21 @@ class ProposalGeneratorController extends Controller
                 @unlink($tempMainPath);
             }
         }
+    }
+
+    private function canAccessGeneratedRecord($record): bool
+    {
+        $user = Auth::user();
+        if ($record->user_id === $user->id) {
+            return true;
+        }
+        if ($user->hasRole('prodi')) {
+            return $user->matchesProdiUser($record->user);
+        }
+        if ($user->hasRole('dekanat')) {
+            return $user->matchesDekanatUser($record->user);
+        }
+
+        return $user->hasAnyRole(['admin', 'bkhm', 'wr3', 'bem', 'bpm', 'bendahara', 'satgas_ppks']);
     }
 }

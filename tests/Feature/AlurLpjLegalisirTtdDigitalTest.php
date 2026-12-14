@@ -41,7 +41,8 @@ class AlurLpjLegalisirTtdDigitalTest extends TestCase
     public function test_alur_lengkap_lpj_dari_ormawa_ke_bkhm_lalu_wr3_dengan_legalisir_ttd_digital()
     {
         $ormawa = $this->createUser('ormawa', [
-            'name' => 'HIMA Informatika',
+            'name' => 'UKM Informatika ITG',
+            'jenis_ormawa' => 'ukm',
             'nama_ketua' => 'Ahmad Fauzi',
             'nim_ketua' => '2106001',
         ]);

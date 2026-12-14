@@ -54,7 +54,15 @@ class DashboardController extends Controller
                 ->get();
 
             $menungguLpj = Pengajuan::where('user_id', $user->id)
-                ->whereHas('state', fn($q)=>$q->where('name', WorkflowState::FUNDS_DISBURSED))
+                ->where(function ($q) use ($user) {
+                    $q->whereHas('state', fn ($sq) => $sq->where('name', WorkflowState::FUNDS_DISBURSED));
+                    if ($user->isHima()) {
+                        $q->orWhere(function ($hq) {
+                            $hq->whereHas('state', fn ($sq) => $sq->where('name', WorkflowState::WR3_APPROVED))
+                                ->where('dana_diajukan', '<=', 0);
+                        });
+                    }
+                })
                 ->latest()
                 ->get();
 
@@ -73,8 +81,8 @@ class DashboardController extends Controller
                 'verifikasi_proposal' => Pengajuan::whereHas('state', fn($q)=>$q->where('name',WorkflowState::BPM_APPROVED))->count(),
                 'verifikasi_lpj' => Pengajuan::whereHas('state', fn($q)=>$q->where('name', WorkflowState::LPJ_SUBMITTED))->count(),
                 'siap_bendahara' => Pengajuan::whereHas('state', fn($q)=>$q->where('name',WorkflowState::WR3_APPROVED))->count(),
-                'verifikasi_tempat' => PeminjamanTempat::where('status_bkhm','pending')->count(),
-                'verifikasi_barang' => PeminjamanBarang::where('status_bkhm','pending')->count(),
+                'verifikasi_tempat' => PeminjamanTempat::whereNull('status_prodi')->where('status_bkhm','pending')->count(),
+                'verifikasi_barang' => PeminjamanBarang::whereNull('status_prodi')->where('status_bkhm','pending')->count(),
                 'kurasi_berita' => \App\Models\Pengumuman::pendingKurasi()->count(),
                 'tiket_prestasi' => \App\Models\TiketLayanan::where('kategori', 'prestasi')->where('status', 'pending')->count(),
             ];
@@ -82,8 +90,8 @@ class DashboardController extends Controller
             $proposalQueue = Pengajuan::with(['user','state'])->whereHas('state', fn($q)=>$q->where('name',WorkflowState::BPM_APPROVED))->latest()->take(10)->get();
             $lpjQueue = Pengajuan::with(['user','state','dana'])->whereHas('state', fn($q)=>$q->where('name', WorkflowState::LPJ_SUBMITTED))->latest()->take(10)->get();
             $prestasiQueue = \App\Models\TiketLayanan::where('kategori', 'prestasi')->whereIn('status', ['pending', 'diverifikasi_bkhm'])->latest()->take(10)->get();
-            $tempatQueue = PeminjamanTempat::with(['user','ruangan'])->where('status_bkhm','pending')->latest()->take(10)->get();
-            $barangQueue = PeminjamanBarang::with('user')->where('status_bkhm','pending')->latest()->take(10)->get();
+            $tempatQueue = PeminjamanTempat::with(['user','ruangan'])->whereNull('status_prodi')->where('status_bkhm','pending')->latest()->take(10)->get();
+            $barangQueue = PeminjamanBarang::with('user')->whereNull('status_prodi')->where('status_bkhm','pending')->latest()->take(10)->get();
             // kalender terpadu
             $calendarTempat = PeminjamanTempat::with('ruangan')->whereIn('status_akhir',['Selesai / Disetujui','Proses Sarpras'])->get();
             $calendarBarang = PeminjamanBarang::whereIn('status_akhir',['Sedang Digunakan','Proses Sarpras'])->get();
@@ -211,12 +219,20 @@ class DashboardController extends Controller
 
             $antrianTempat = PeminjamanTempat::with(['user', 'ruangan'])
                 ->where('status_sarpras', 'pending')
+                ->where(function ($q) {
+                    $q->where('status_prodi', 'disetujui')
+                        ->orWhere(fn ($sub) => $sub->whereNull('status_prodi')->where('status_bkhm', 'disetujui'));
+                })
                 ->latest()
                 ->take(5)
                 ->get();
 
             $antrianBarang = PeminjamanBarang::with('user')
                 ->where('status_sarpras', 'pending')
+                ->where(function ($q) {
+                    $q->where('status_prodi', 'disetujui')
+                        ->orWhere(fn ($sub) => $sub->whereNull('status_prodi')->where('status_bkhm', 'disetujui'));
+                })
                 ->latest()
                 ->take(5)
                 ->get();
@@ -230,6 +246,97 @@ class DashboardController extends Controller
                 'total_disetujui' => Pengajuan::whereNotNull('verified_ppks_at')->whereMonth('verified_ppks_at', date('m'))->count(),
             ];
             return view('dashboard.verifikator', compact('stats'));
+        }
+
+        elseif (in_array($role, ['prodi', 'dekanat'], true)) {
+            $user = Auth::user();
+            $isProdi = $role === 'prodi';
+            $targetStates = $isProdi
+                ? [WorkflowState::PRODI_REVIEW, WorkflowState::LPJ_PRODI_REVIEW]
+                : [WorkflowState::DEKANAT_REVIEW, WorkflowState::LPJ_DEKANAT_REVIEW];
+            $verifiedColumn = $isProdi ? 'verified_prodi_at' : 'verified_dekanat_at';
+
+            $proposalBase = Pengajuan::whereHas('state', fn($q) => $q->whereIn('name', $targetStates));
+            $approvedBase = Pengajuan::whereNotNull($verifiedColumn)->whereMonth($verifiedColumn, date('m'));
+            $himaQuery = User::whereHas('roles', fn ($q) => $q->where('name', 'ormawa'))
+                ->where(function ($q) {
+                    $q->where('jenis_ormawa', 'hima')->orWhere('name', 'like', '%HIMA%');
+                });
+            $prokerBase = \App\Models\ProgramKerja::query();
+            $lpjBase = Pengajuan::whereHas('state', fn ($q) => $q->whereIn('name', [
+                'funds_disbursed',
+                'lpj_prodi_review',
+                'lpj_dekanat_review',
+                'lpj_submitted',
+                'lpj_wr3_review',
+                'completed',
+            ]));
+            $prestasiBase = \App\Models\Prestasi::query();
+            $agendaBase = Pengajuan::with(['user', 'state'])
+                ->whereNotNull('tanggal_mulai_kegiatan')
+                ->where('tanggal_mulai_kegiatan', '>=', now()->toDateString());
+
+            if ($isProdi) {
+                $proposalBase->forProdiUser($user);
+                $approvedBase->forProdiUser($user);
+                \App\Data\FakultasProdiConfig::applyProdiFilterToUserQuery($himaQuery, $user);
+                $prokerBase->forProdiUser($user);
+                $lpjBase->forProdiUser($user);
+                $prestasiBase->forProdiUser($user);
+                $agendaBase->forProdiUser($user);
+
+                $antrianTempatHima = PeminjamanTempat::with(['user', 'ruangan'])->where('status_prodi', 'pending')->forProdiUser($user)->latest()->get();
+                $antrianBarangHima = PeminjamanBarang::with('user')->where('status_prodi', 'pending')->forProdiUser($user)->latest()->get();
+            } else {
+                $proposalBase->forDekanatUser($user);
+                $approvedBase->forDekanatUser($user);
+                \App\Data\FakultasProdiConfig::applyDekanatFilterToUserQuery($himaQuery, $user);
+                $prokerBase->forDekanatUser($user);
+                $lpjBase->forDekanatUser($user);
+                $prestasiBase->forDekanatUser($user);
+                $agendaBase->forDekanatUser($user);
+
+                $antrianTempatHima = PeminjamanTempat::with(['user', 'ruangan'])->forDekanatUser($user)->latest()->take(5)->get();
+                $antrianBarangHima = PeminjamanBarang::with('user')->forDekanatUser($user)->latest()->take(5)->get();
+            }
+
+            $antrianProposal = (clone $proposalBase)->with(['user', 'state', 'satgasRiskAssessment'])->latest()->take(8)->get();
+            $himaBinaan = $himaQuery->orderBy('name')->get();
+            $jadwalKegiatanHima = $agendaBase->orderBy('tanggal_mulai_kegiatan')->take(8)->get();
+            $jadwalKuliahAktif = \App\Models\JadwalKuliah::with('ruangan')->where('aktif', true)->orderBy('hari')->orderBy('jam_mulai')->take(10)->get();
+
+            $totalPaguHima = (float) $himaBinaan->sum(fn ($u) => (float) ($u->saldo_awal ?? 0));
+            $totalSisaHima = (float) $himaBinaan->sum(fn ($u) => (float) ($u->saldo ?? 0));
+            $totalTerpakaiHima = max(0, $totalPaguHima - $totalSisaHima);
+
+            $stats = [
+                'antrian_verifikasi' => $proposalBase->count(),
+                'total_disetujui' => $approvedBase->count(),
+                'antrian_sarpras' => $isProdi ? ($antrianTempatHima->count() + $antrianBarangHima->count()) : 0,
+                'proker_menunggu' => (clone $prokerBase)->where('status_prodi', 'menunggu')->count(),
+                'total_proker' => (clone $prokerBase)->count(),
+                'total_lpj' => $lpjBase->count(),
+                'total_prestasi' => $prestasiBase->count(),
+                'total_pagu_hima' => $totalPaguHima,
+                'total_terpakai_hima' => $totalTerpakaiHima,
+                'total_sisa_hima' => $totalSisaHima,
+            ];
+
+            $scopeTitle = $isProdi
+                ? ('Program Studi ' . ($user->effectiveProdi() ?? ($user->prodi ?? '-')) . ($user->effectiveFakultas() ? ' — ' . $user->effectiveFakultas() : ''))
+                : ($user->effectiveFakultas() ?? ($user->fakultas ?? 'Fakultas ITG'));
+
+            return view('dashboard.prodi_dekanat', compact(
+                'isProdi',
+                'scopeTitle',
+                'stats',
+                'himaBinaan',
+                'antrianProposal',
+                'antrianTempatHima',
+                'antrianBarangHima',
+                'jadwalKegiatanHima',
+                'jadwalKuliahAktif'
+            ));
         }
 
         elseif ($role === 'admin') {

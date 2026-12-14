@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ScopesFakultasProdi;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Pengajuan extends Model
 {
+    use ScopesFakultasProdi;
+
     protected $table = 'pengajuan';
 
     protected $fillable = [
@@ -29,28 +32,38 @@ class Pengajuan extends Model
         'notif_cair_terlihat',
         'evaluasi_termin_ok',
         'perlu_satgas_ppks',
+        'kategori_risiko',
+        'skor_risiko',
+        'status_risiko',
+        'butuh_izin_orang_tua',
         'terakhir_diingatkan_at',
         'jumlah_nudge',
         'tanggal_mulai_kegiatan',
         'tanggal_selesai_kegiatan',
         'program_kerja_id',
+        'surat_izin_letter_id',
         'file_pakta_ppks',
         'kategori_kegiatan',
         'kontak_pic_ppks',
         'catatan_ppks',
         'catatan_prodi',
+        'catatan_dekanat',
         'verified_prodi_at',
+        'verified_dekanat_at',
         'verified_ppks_at',
     ];
 
     protected $casts = [
         'evaluasi_termin_ok' => 'boolean',
         'perlu_satgas_ppks' => 'boolean',
+        'butuh_izin_orang_tua' => 'boolean',
+        'skor_risiko' => 'integer',
         'terakhir_diingatkan_at' => 'datetime',
         'jumlah_nudge' => 'integer',
         'tanggal_mulai_kegiatan' => 'date',
         'tanggal_selesai_kegiatan' => 'date',
         'verified_prodi_at' => 'datetime',
+        'verified_dekanat_at' => 'datetime',
         'verified_ppks_at' => 'datetime',
     ];
 
@@ -92,7 +105,7 @@ class Pengajuan extends Model
      */
     public function tandaTanganProposal(): \Illuminate\Support\Collection
     {
-        return $this->tandaTanganDigitals->filter(fn ($t) => !in_array($t->role, ['ormawa_lpj', 'bkhm_lpj', 'wr3_lpj']));
+        return $this->tandaTanganDigitals->filter(fn ($t) => !in_array($t->role, ['ormawa_lpj', 'prodi_lpj', 'dekanat_lpj', 'bkhm_lpj', 'wr3_lpj']));
     }
 
     /**
@@ -100,12 +113,22 @@ class Pengajuan extends Model
      */
     public function tandaTanganLpj(): \Illuminate\Support\Collection
     {
-        return $this->tandaTanganDigitals->filter(fn ($t) => in_array($t->role, ['ormawa_lpj', 'bkhm_lpj', 'wr3_lpj']));
+        return $this->tandaTanganDigitals->filter(fn ($t) => in_array($t->role, ['ormawa_lpj', 'prodi_lpj', 'dekanat_lpj', 'bkhm_lpj', 'wr3_lpj']));
     }
 
     public function tandaTanganLpjOrmawa(): ?TandaTanganDigital
     {
         return $this->tandaTanganDigitals->firstWhere('role', 'ormawa_lpj');
+    }
+
+    public function tandaTanganLpjProdi(): ?TandaTanganDigital
+    {
+        return $this->tandaTanganDigitals->firstWhere('role', 'prodi_lpj');
+    }
+
+    public function tandaTanganLpjDekanat(): ?TandaTanganDigital
+    {
+        return $this->tandaTanganDigitals->firstWhere('role', 'dekanat_lpj');
     }
 
     public function tandaTanganLpjBkhm(): ?TandaTanganDigital
@@ -123,9 +146,37 @@ class Pengajuan extends Model
         return $this->tandaTanganDigitals->firstWhere('role', 'prodi');
     }
 
+    public function tandaTanganDekanat(): ?TandaTanganDigital
+    {
+        return $this->tandaTanganDigitals->firstWhere('role', 'dekanat');
+    }
+
     public function tandaTanganPpks(): ?TandaTanganDigital
     {
         return $this->tandaTanganDigitals->firstWhere('role', 'satgas_ppks');
+    }
+
+    public function satgasRiskAssessment(): HasOne
+    {
+        return $this->hasOne(SatgasRiskAssessment::class);
+    }
+
+    public function suratIzinLetter(): BelongsTo
+    {
+        return $this->belongsTo(Letter::class, 'surat_izin_letter_id');
+    }
+
+    public function isHima(): bool
+    {
+        return (bool) ($this->user?->isHima() ?? false);
+    }
+
+    public function canUploadLpj(): bool
+    {
+        $stateName = $this->state?->name;
+
+        return $stateName === WorkflowState::FUNDS_DISBURSED
+            || ($this->isHima() && (float) $this->dana_diajukan <= 0 && $stateName === WorkflowState::WR3_APPROVED);
     }
 
     /**
@@ -158,11 +209,16 @@ class Pengajuan extends Model
     public function targetRoleNudge(): ?string
     {
         return match ($this->state?->name) {
+            WorkflowState::PRODI_REVIEW => 'prodi',
+            WorkflowState::DEKANAT_REVIEW => 'dekanat',
             WorkflowState::SUBMITTED => 'bem',
             WorkflowState::BEM_APPROVED => 'bpm',
+            WorkflowState::PPKS_REVIEW => 'satgas_ppks',
             WorkflowState::BPM_APPROVED => 'bkhm',
             WorkflowState::BKHM_APPROVED => 'wr3',
             WorkflowState::WR3_APPROVED, WorkflowState::TO_TREASURER => 'bendahara',
+            WorkflowState::LPJ_PRODI_REVIEW => 'prodi',
+            WorkflowState::LPJ_DEKANAT_REVIEW => 'dekanat',
             WorkflowState::LPJ_SUBMITTED => 'bkhm',
             WorkflowState::LPJ_WR3_REVIEW => 'wr3',
             default => null,
@@ -175,8 +231,11 @@ class Pengajuan extends Model
     public function targetLembagaLabel(): string
     {
         return match ($this->targetRoleNudge()) {
+            'prodi' => 'Kaprodi (Pembina HIMA)',
+            'dekanat' => 'Dekanat Fakultas',
             'bem' => 'BEM ITG',
             'bpm' => 'BPM ITG',
+            'satgas_ppks' => 'Satgas PPKPT ITG',
             'bkhm' => 'BKHM',
             'wr3' => 'Wakil Rektor III (WR3)',
             'bendahara' => 'Bendahara',
@@ -314,14 +373,25 @@ class Pengajuan extends Model
     }
 
     /**
-     * Cek apakah pengajuan ini mem-bypass verifikasi Satgas PPKS.
-     * 1. Pengadaan barang dan pendanaan lomba selalu mem-bypass Satgas PPKS (dana non-kegiatan fisik).
-     * 2. Untuk kegiatan mahasiswa, jika opsi 'perlu_satgas_ppks' tidak dicentang (false),
-     *    maka pengajuan juga mem-bypass Satgas PPKS dan diteruskan langsung dari BPM ke BKHM.
+     * Cek apakah pengajuan ini mem-bypass verifikasi Satgas PPKPT.
+     * 1. Pengadaan barang murni selalu mem-bypass Satgas PPKPT.
+     * 2. Pendanaan lomba tanpa penilaian risiko kegiatan tetap mem-bypass Satgas.
+     * 3. Jika memiliki hasil klasifikasi Matriks Risiko Satgas (R1-R5):
+     *    - R1 / R2 -> bypass telaah Satgas (R2 mengirim notifikasi otomatis ke Satgas).
+     *    - R3 / R4 -> wajib telaah & rekomendasi tertulis Satgas PPKPT.
+     * 4. Fallback kompatibilitas: jika belum ada assessment, gunakan perlu_satgas_ppks.
      */
     public function isBypassPpks(): bool
     {
-        if (in_array($this->jenis_pengajuan, ['pengadaan_barang', 'pendanaan_lomba'])) {
+        if ($this->jenis_pengajuan === 'pengadaan_barang') {
+            return true;
+        }
+
+        if ($this->satgasRiskAssessment) {
+            return ! $this->satgasRiskAssessment->requiresSatgasReview();
+        }
+
+        if ($this->jenis_pengajuan === 'pendanaan_lomba') {
             return true;
         }
 
@@ -339,6 +409,22 @@ class Pengajuan extends Model
 
     public function getJenisPengajuanBadgeAttribute(): array
     {
+        if ($this->kategori_risiko && $this->jenis_pengajuan !== 'pengadaan_barang') {
+            $meta = \App\Data\SatgasMatrixConfig::labelKategori($this->kategori_risiko);
+            $icon = match ($this->kategori_risiko) {
+                'R5' => '⛔',
+                'R4', 'R3' => '🛡️',
+                'R2' => '📋',
+                default => '🎪',
+            };
+            return [
+                'label' => $this->jenis_pengajuan_label . ' (' . $meta['nama'] . ')',
+                'short_label' => $meta['nama'],
+                'class' => $meta['badge_class'] . ' font-semibold',
+                'icon' => $icon,
+            ];
+        }
+
         return match ($this->jenis_pengajuan) {
             'pengadaan_barang' => [
                 'label' => 'Pengadaan Barang (Bypass PPKS)',
@@ -359,6 +445,30 @@ class Pengajuan extends Model
                 'icon' => $this->perlu_satgas_ppks ? '🛡️' : '🎪',
             ],
         };
+    }
+
+    /**
+     * Cek apakah user berhak melihat detail & dokumen pengajuan ini (enforces Prodi & Dekanat fakultas scope).
+     */
+    public function canBeAccessedBy(User $user, array $allowedRoles = ['admin', 'bkhm', 'wr3', 'bem', 'bpm', 'prodi', 'dekanat', 'satgas_ppks', 'bendahara']): bool
+    {
+        if ($this->user_id === $user->id) {
+            return true;
+        }
+
+        if (! $user->hasAnyRole($allowedRoles)) {
+            return false;
+        }
+
+        $role = $user->roles->first()?->name;
+        if ($role === 'prodi') {
+            return $user->matchesProdiUser($this->user);
+        }
+        if ($role === 'dekanat') {
+            return $user->matchesDekanatUser($this->user);
+        }
+
+        return true;
     }
 }
 

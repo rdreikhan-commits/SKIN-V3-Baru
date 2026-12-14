@@ -36,7 +36,15 @@ class VerifikasiController extends Controller
 
         // Get all pengajuan that are currently in a state that this user can action
         $query = Pengajuan::whereIn('workflow_state_id', $allowedStateIds)
-            ->with(['user', 'state', 'programKerja']);
+            ->with(['user', 'state', 'programKerja', 'satgasRiskAssessment']);
+
+        // Scoping SOTK Dua Kamar untuk Prodi (berdasarkan Prodi/Kode Prodi) & Dekanat (berdasarkan 2 Fakultas ITG)
+        $currentUser = Auth::user();
+        if ($userRole === 'prodi') {
+            $query->forProdiUser($currentUser);
+        } elseif ($userRole === 'dekanat') {
+            $query->forDekanatUser($currentUser);
+        }
 
         if ($request->filled('status')) {
             $status = $request->status;
@@ -45,7 +53,12 @@ class VerifikasiController extends Controller
             } elseif ($status === 'proposal') {
                 $query->whereHas('state', fn($q) => $q->whereIn('name', [WorkflowState::SUBMITTED, WorkflowState::BEM_APPROVED, WorkflowState::BPM_APPROVED]));
             } elseif ($status === 'lpj') {
-                $query->whereHas('state', fn($q) => $q->whereIn('name', [WorkflowState::LPJ_SUBMITTED, WorkflowState::LPJ_WR3_REVIEW]));
+                $query->whereHas('state', fn($q) => $q->whereIn('name', [
+                    WorkflowState::LPJ_PRODI_REVIEW,
+                    WorkflowState::LPJ_DEKANAT_REVIEW,
+                    WorkflowState::LPJ_SUBMITTED,
+                    WorkflowState::LPJ_WR3_REVIEW,
+                ]));
             } else {
                 $query->whereHas('state', fn($q) => $q->where('name', $status));
             }
@@ -60,13 +73,21 @@ class VerifikasiController extends Controller
 
     public function show(Pengajuan $pengajuan)
     {
-        $userRole = Auth::user()->roles->first()->name;
+        $currentUser = Auth::user();
+        $userRole = $currentUser->roles->first()->name;
 
         if ($userRole === 'satgas_ppks' && $pengajuan->isBypassPpks()) {
-            abort(403, 'Pengajuan ini adalah permohonan dana non-kegiatan yang tidak melalui Satgas PPKS.');
+            abort(403, 'Pengajuan ini tidak memerlukan telaah Satgas PPKPT.');
         }
 
-        $pengajuan->load(['user', 'state', 'histori.user', 'histori.state', 'programKerja', 'komunikasi.user', 'tandaTanganDigitals']);
+        if ($userRole === 'prodi' && ! $this->prodiMatchesPengajuan($currentUser, $pengajuan)) {
+            abort(403, 'Pengajuan ini bukan berasal dari HIMA Program Studi Anda.');
+        }
+        if ($userRole === 'dekanat' && ! $this->dekanatMatchesPengajuan($currentUser, $pengajuan)) {
+            abort(403, 'Pengajuan ini bukan berasal dari Fakultas Anda.');
+        }
+
+        $pengajuan->load(['user', 'state', 'histori.user', 'histori.state', 'programKerja', 'komunikasi.user', 'tandaTanganDigitals', 'satgasRiskAssessment.penelaah']);
 
         if ($userRole === 'admin') {
             $availableTransitions = collect();
@@ -87,17 +108,17 @@ class VerifikasiController extends Controller
             fn ($t) => $t->fromState->name === 'draft' && $pengajuan->user_id !== Auth::id()
         );
 
-        // Filter alur Satgas PPKS vs Bypass (Permohonan Dana Non-Kegiatan)
-        if ($userRole === 'bpm') {
+        // Filter alur Satgas PPKPT vs Bypass untuk BPM & Dekanat
+        if (in_array($userRole, ['bpm', 'dekanat'], true)) {
             if ($pengajuan->isBypassPpks()) {
-                // Non-kegiatan (pengadaan barang / pendanaan lomba): bypass Satgas PPKS, langsung ke BKHM
+                // R1 / R2 atau Non-kegiatan: bypass telaah Satgas PPKPT, langsung ke BKHM
                 $availableTransitions = $availableTransitions->reject(
                     fn ($t) => $t->toState->name === 'ppks_review'
                 );
             } else {
-                // Kegiatan: wajib melalui Satgas PPKS
+                // R3 / R4 (atau perlu_satgas_ppks): wajib telaah Satgas PPKPT
                 $availableTransitions = $availableTransitions->reject(
-                    fn ($t) => $t->fromState->name === 'bem_approved' && $t->toState->name === 'bpm_approved'
+                    fn ($t) => in_array($t->fromState->name, ['bem_approved', 'dekanat_review'], true) && $t->toState->name === 'bpm_approved'
                 );
             }
         }
@@ -110,23 +131,35 @@ class VerifikasiController extends Controller
         $request->validate([
             'transition_id' => 'required|exists:workflow_transitions,id',
             'catatan' => 'nullable|string',
-            'nomor_surat' => 'nullable|string|max:255'
+            'nomor_surat' => 'nullable|string|max:255',
+            'satgas_hasil' => 'nullable|in:direkomendasikan,direkomendasikan_dengan_syarat,tidak_direkomendasikan',
+            'satgas_catatan_syarat' => 'nullable|string',
+            'satgas_berita_acara' => 'nullable|string',
+            'satgas_nomor_rekomendasi' => 'nullable|string|max:100',
+            'satgas_masa_berlaku' => 'nullable|string|max:100',
         ]);
 
         $transition = WorkflowTransition::with(['fromState', 'toState'])->findOrFail($request->transition_id);
-        $userRole = Auth::user()->roles->first()->name;
+        $currentUser = Auth::user();
+        $userRole = $currentUser->roles->first()->name;
 
         if ($userRole === 'satgas_ppks' && $pengajuan->isBypassPpks()) {
-            abort(403, 'Pengajuan ini adalah permohonan dana non-kegiatan yang tidak melalui Satgas PPKS.');
+            abort(403, 'Pengajuan ini adalah permohonan non-risiko yang tidak melalui Satgas PPKPT.');
+        }
+        if ($userRole === 'prodi' && ! $this->prodiMatchesPengajuan($currentUser, $pengajuan)) {
+            abort(403, 'Pengajuan ini bukan berasal dari HIMA Program Studi Anda.');
+        }
+        if ($userRole === 'dekanat' && ! $this->dekanatMatchesPengajuan($currentUser, $pengajuan)) {
+            abort(403, 'Pengajuan ini bukan berasal dari Fakultas Anda.');
         }
 
-        // Guard alur Satgas PPKS vs Bypass untuk BPM
-        if ($userRole === 'bpm') {
+        // Guard alur Satgas PPKPT vs Bypass untuk BPM & Dekanat
+        if (in_array($userRole, ['bpm', 'dekanat'], true)) {
             if ($pengajuan->isBypassPpks() && $transition->toState->name === 'ppks_review') {
-                abort(403, 'Pengajuan permohonan dana non-kegiatan tidak melalui Satgas PPKS.');
+                abort(403, 'Pengajuan ini tidak memerlukan telaah Satgas PPKPT.');
             }
-            if (! $pengajuan->isBypassPpks() && $transition->fromState->name === 'bem_approved' && $transition->toState->name === 'bpm_approved') {
-                abort(403, 'Proposal kegiatan mahasiswa wajib diverifikasi oleh Satgas PPKS terlebih dahulu.');
+            if (! $pengajuan->isBypassPpks() && in_array($transition->fromState->name, ['bem_approved', 'dekanat_review'], true) && $transition->toState->name === 'bpm_approved') {
+                abort(403, 'Proposal kegiatan ini berisiko R3/R4 dan wajib ditelaah oleh Satgas PPKPT terlebih dahulu.');
             }
         }
 
@@ -173,17 +206,59 @@ class VerifikasiController extends Controller
             $dataToUpdate['rejected_from_state_id'] = null;
         }
 
-        // BR-11: verifikasi LPJ oleh WR3 sekaligus menandai evaluasi termin selesai,
-        // sehingga pencairan termin berikutnya memungkinkan.
-        if ($userRole === 'wr3' && $transition->toState->name === 'completed') {
+        // BR-11: pengesahan akhir LPJ oleh WR3 (Non-HIMA) atau Dekanat (HIMA) sekaligus menandai evaluasi termin selesai
+        if (in_array($userRole, ['wr3', 'dekanat'], true) && $transition->toState->name === 'completed') {
             $dataToUpdate['evaluasi_termin_ok'] = true;
         }
 
-        // Catat pengesahan spesifik Satgas PPKS
-        if ($userRole === 'satgas_ppks' && ! $isRejecting) {
-            $dataToUpdate['verified_ppks_at'] = now();
+        // Catat pengesahan spesifik Prodi & Dekanat (SOTK Dua Kamar) — hanya untuk tahap proposal
+        if ($userRole === 'prodi' && $transition->fromState?->name === 'prodi_review' && ! $isRejecting) {
+            $dataToUpdate['verified_prodi_at'] = now();
             if ($request->filled('catatan')) {
-                $dataToUpdate['catatan_ppks'] = $request->catatan;
+                $dataToUpdate['catatan_prodi'] = $request->catatan;
+            }
+        }
+        if ($userRole === 'dekanat' && $transition->fromState?->name === 'dekanat_review' && ! $isRejecting) {
+            $dataToUpdate['verified_dekanat_at'] = now();
+            if ($request->filled('catatan')) {
+                $dataToUpdate['catatan_dekanat'] = $request->catatan;
+            }
+        }
+
+        // Catat pengesahan & hasil telaah spesifik Satgas PPKPT (I3)
+        $assessment = $pengajuan->satgasRiskAssessment;
+        if ($userRole === 'satgas_ppks') {
+            if (! $isRejecting) {
+                if ($assessment) {
+                    $hasilSatgas = $request->input('satgas_hasil') ?: 'direkomendasikan';
+                    if ($hasilSatgas === 'tidak_direkomendasikan') {
+                        return back()->withInput()->with('error', 'Hasil telaah "Tidak Direkomendasikan" tidak dapat disetujui lanjut. Gunakan tombol Tolak atau Revisi.');
+                    }
+                    if ($assessment->kategori_akhir === 'R4' && empty($request->input('satgas_berita_acara'))) {
+                        return back()->withInput()->with('error', 'Berita acara telaah mendalam wajib diisi untuk kegiatan kategori R4 Sangat Tinggi.');
+                    }
+                    $assessment->update([
+                        'satgas_hasil' => $hasilSatgas,
+                        'satgas_catatan_syarat' => $request->input('satgas_catatan_syarat') ?: $request->input('catatan'),
+                        'satgas_berita_acara' => $request->input('satgas_berita_acara'),
+                        'satgas_nomor_rekomendasi' => $request->input('satgas_nomor_rekomendasi') ?: ('REK-PPKPT/' . date('Y') . '/' . str_pad((string) $pengajuan->id, 4, '0', STR_PAD_LEFT)),
+                        'satgas_masa_berlaku' => $request->input('satgas_masa_berlaku'),
+                        'satgas_penelaah_id' => Auth::id(),
+                        'satgas_ditelaah_at' => now(),
+                    ]);
+                }
+
+                $dataToUpdate['verified_ppks_at'] = now();
+                if ($request->filled('catatan') || $request->filled('satgas_catatan_syarat')) {
+                    $dataToUpdate['catatan_ppks'] = $request->input('satgas_catatan_syarat') ?: $request->input('catatan');
+                }
+            } elseif ($assessment) {
+                $assessment->update([
+                    'satgas_hasil' => 'tidak_direkomendasikan',
+                    'satgas_catatan_syarat' => $request->input('catatan'),
+                    'satgas_penelaah_id' => Auth::id(),
+                    'satgas_ditelaah_at' => now(),
+                ]);
             }
         }
 
@@ -212,6 +287,8 @@ class VerifikasiController extends Controller
         if (! $isRejecting) {
             // Tentukan role tanda tangan digital: jika LPJ, bedakan agar tanda tangan proposal tidak tertimpa
             $sigRole = match (true) {
+                $transition->fromState?->name === 'lpj_prodi_review' && $userRole === 'prodi' => 'prodi_lpj',
+                $transition->fromState?->name === 'lpj_dekanat_review' && $userRole === 'dekanat' => 'dekanat_lpj',
                 $transition->fromState?->name === 'lpj_submitted' && $userRole === 'bkhm' => 'bkhm_lpj',
                 $transition->fromState?->name === 'lpj_wr3_review' && $userRole === 'wr3' => 'wr3_lpj',
                 default => $userRole,
@@ -224,6 +301,8 @@ class VerifikasiController extends Controller
             \App\Services\LpjDocumentService::clearCache($pengajuan);
 
             $nextRole = match ($transition->toState->name) {
+                'prodi_review' => 'prodi',
+                'dekanat_review' => 'dekanat',
                 'submitted' => 'bem',
                 'bem_approved' => 'bpm',
                 'ppks_review' => 'satgas_ppks',
@@ -231,14 +310,18 @@ class VerifikasiController extends Controller
                 'bkhm_approved' => 'wr3',
                 'wr3_approved' => 'bkhm',
                 'to_treasurer' => 'bendahara',
+                'lpj_prodi_review' => 'prodi',
+                'lpj_dekanat_review' => 'dekanat',
                 'lpj_wr3_review' => 'wr3',
-                'completed' => 'bkhm',
+                'completed' => $pengajuan->isHima() ? 'prodi' : 'bkhm',
                 default => null,
             };
 
             if ($nextRole) {
                 $nextRoleLabel = match ($nextRole) {
-                    'satgas_ppks' => 'Satgas PPKS',
+                    'prodi' => 'Kaprodi',
+                    'dekanat' => 'Dekanat Fakultas',
+                    'satgas_ppks' => 'Satgas PPKPT',
                     'bem' => 'BEM',
                     'bpm' => 'BPM',
                     'bkhm' => 'BKHM',
@@ -248,20 +331,24 @@ class VerifikasiController extends Controller
                 };
 
                 $pesanNotifikasi = match ($transition->toState->name) {
+                    'lpj_dekanat_review' => 'Laporan Pertanggungjawaban (LPJ) HIMA untuk kegiatan "' . $pengajuan->nama_kegiatan . '" telah disetujui oleh Kaprodi dan kini menunggu pengesahan akhir dari Dekanat Fakultas.',
                     'lpj_wr3_review' => 'Laporan Pertanggungjawaban (LPJ) untuk kegiatan "' . $pengajuan->nama_kegiatan . '" telah disetujui & dilegalisir oleh BKHM dan kini menunggu verifikasi akhir dari Wakil Rektor III.',
-                    'completed' => 'Laporan Pertanggungjawaban (LPJ) untuk kegiatan "' . $pengajuan->nama_kegiatan . '" telah diverifikasi & dilegalisir lengkap oleh Wakil Rektor III. Seluruh rangkaian kegiatan telah resmi selesai.',
+                    'completed' => $pengajuan->isHima()
+                        ? 'Laporan Pertanggungjawaban (LPJ) HIMA untuk kegiatan "' . $pengajuan->nama_kegiatan . '" telah disahkan lengkap oleh Dekanat Fakultas.'
+                        : 'Laporan Pertanggungjawaban (LPJ) untuk kegiatan "' . $pengajuan->nama_kegiatan . '" telah diverifikasi & dilegalisir lengkap oleh Wakil Rektor III. Seluruh rangkaian kegiatan telah resmi selesai.',
                     default => 'Pengajuan "' . $pengajuan->nama_kegiatan . '" telah diproses oleh ' . strtoupper($userRole) . ' dan kini masuk ke antrean ' . $nextRoleLabel . '.',
                 };
 
-                \App\Services\NotifikasiService::kirimKeRole(
+                \App\Services\NotifikasiService::kirimKeVerifikatorPengajuan(
                     $nextRole,
+                    $pengajuan,
                     $pesanNotifikasi
                 );
             }
         }
 
-        // FR-022 §22 no.9: penolakan oleh lembaga juga diberitahukan ke akun BEM.
-        if ($isRejecting && $pengajuan->user && $pengajuan->user->hasRole('ormawa')) {
+        // FR-022 §22 no.9: penolakan oleh lembaga Non-HIMA juga diberitahukan ke akun BEM.
+        if ($isRejecting && $pengajuan->user && $pengajuan->user->hasRole('ormawa') && ! $pengajuan->isHima()) {
             \App\Services\NotifikasiService::kirimKeRole(
                 'bem',
                 'Proposal "' . $pengajuan->nama_kegiatan . '" ditolak/dikembalikan pada tahap '
@@ -297,5 +384,15 @@ class VerifikasiController extends Controller
         ]);
 
         return back()->with('success', 'Evaluasi termin ditandai selesai.');
+    }
+
+    private function prodiMatchesPengajuan(\App\Models\User $prodiUser, Pengajuan $pengajuan): bool
+    {
+        return $prodiUser->matchesProdiUser($pengajuan->user);
+    }
+
+    private function dekanatMatchesPengajuan(\App\Models\User $dekanatUser, Pengajuan $pengajuan): bool
+    {
+        return $dekanatUser->matchesDekanatUser($pengajuan->user);
     }
 }

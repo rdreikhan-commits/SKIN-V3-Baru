@@ -133,7 +133,13 @@
         <div class="title-doc">SURAT IZIN & BUKTI PENGAMBILAN BARANG / SARANA</div>
         <div class="nomor-doc">Nomor: IZN-BRG/{{ date('Y') }}/{{ str_pad($peminjaman->id, 4, '0', STR_PAD_LEFT) }}</div>
 
-        <p>Berdasarkan permohonan peminjaman inventaris yang telah diajukan serta ketersediaan stok pada bagian Sarpras, dengan ini disetujui peminjaman barang kepada:</p>
+        <p>
+            @if($peminjaman->isHimaPeminjaman())
+                Berdasarkan permohonan peminjaman perlengkapan/alat HIMA serta persetujuan Ketua Program Studi {{ $peminjaman->user?->effectiveProdi() ?? '-' }} dan ketersediaan stok pada Bagian Sarpras, dengan ini disetujui peminjaman barang kepada:
+            @else
+                Berdasarkan permohonan peminjaman inventaris yang telah diajukan serta ketersediaan stok pada bagian Sarpras, dengan ini disetujui peminjaman barang kepada:
+            @endif
+        </p>
 
         <table class="meta-table">
             <tr>
@@ -192,7 +198,11 @@
             <div>
                 <div class="status-tag">✔ STATUS: RESMI DISETUJUI & TERCATAT</div>
                 <div style="font-size: 9pt; color: #166534; margin-top: 3px;">
-                    Verifikasi BKHM: Disetujui | Verifikasi Sarpras: Disetujui<br>
+                    @if($peminjaman->isHimaPeminjaman())
+                        Verifikasi Program Studi ({{ $peminjaman->user?->effectiveProdi() ?? 'Prodi' }}): {{ ucfirst($peminjaman->status_prodi ?? 'disetujui') }} | Verifikasi Sarpras: {{ ucfirst($peminjaman->status_sarpras ?? 'disetujui') }}<br>
+                    @else
+                        Verifikasi BKHM: Disetujui | Verifikasi Sarpras: Disetujui<br>
+                    @endif
                     Surat izin ini berfungsi sebagai Bukti Serah Terima Sementara Sarana ITG.
                 </div>
             </div>

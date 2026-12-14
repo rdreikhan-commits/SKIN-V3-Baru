@@ -26,8 +26,7 @@
 
                     <form method="POST" action="{{ route('pengajuan.update', $pengajuan) }}" enctype="multipart/form-data"
                           x-data="{ 
-                            jenisPengajuan: '{{ old('jenis_pengajuan', $pengajuan->jenis_pengajuan ?? 'kegiatan') }}',
-                            perluSatgasPpks: {{ old('perlu_satgas_ppks', $pengajuan->perlu_satgas_ppks) ? 'true' : 'false' }}
+                            jenisPengajuan: '{{ old('jenis_pengajuan', $pengajuan->jenis_pengajuan ?? 'kegiatan') }}'
                           }">
                         @csrf
                         @method('PUT')
@@ -153,90 +152,19 @@
                             </div>
                         </div>
 
-                        <!-- Bagian Pengawasan & Kepatuhan Satgas PPKS (Khusus Kegiatan) -->
-                        <div x-show="jenisPengajuan === 'kegiatan'" x-transition class="mb-6 space-y-4">
-                            <!-- Opsi Checkbox Izin Satgas PPKS -->
-                            <div class="p-4 bg-white border-2 rounded-xl transition cursor-pointer select-none"
-                                 :class="perluSatgasPpks ? 'border-rose-500 bg-rose-50/40 shadow-xs' : 'border-slate-200 bg-slate-50/50'">
-                                <label class="flex items-start gap-3 cursor-pointer">
-                                    <input type="checkbox" 
-                                           name="perlu_satgas_ppks" 
-                                           value="1" 
-                                           x-model="perluSatgasPpks"
-                                           class="mt-1 w-5 h-5 text-rose-600 rounded border-gray-300 focus:ring-rose-500 transition">
-                                    <div class="space-y-1">
-                                        <div class="flex items-center gap-2">
-                                            <span class="text-base">🛡️</span>
-                                            <span class="text-sm font-bold text-slate-900">
-                                                Kegiatan Memerlukan Rekomendasi &amp; Izin Satgas PPKS ITG
-                                            </span>
-                                        </div>
-                                        <p class="text-xs text-slate-500 leading-relaxed">
-                                            Beri tanda centang jika kegiatan melibatkan aktivitas fisik khusus, kegiatan di luar kampus, malam hari, perkemahan, atau malam keakraban.
-                                        </p>
-                                        <div class="pt-1 text-[11px] font-semibold">
-                                            <span class="text-rose-700" x-show="perluSatgasPpks">
-                                                &checkmark; Terpilih: Proposal akan diverifikasi Satgas PPKS setelah disetujui BPM sebelum diteruskan ke BKHM.
-                                            </span>
-                                            <span class="text-slate-600" x-show="!perluSatgasPpks">
-                                                &bull; Tidak dicentang: Kegiatan umum/internal diteruskan langsung dari BPM ke BKHM (Bypass Satgas PPKS).
-                                            </span>
-                                        </div>
-                                    </div>
-                                </label>
-                            </div>
-
-                            <!-- Detail Instrumen Satgas PPKS (Tampil jika centang aktif) -->
-                            <div x-show="perluSatgasPpks" x-transition class="p-4 bg-rose-50/70 border border-rose-200 rounded-xl space-y-4">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-rose-600 text-lg">📋</span>
-                                    <div>
-                                        <h4 class="font-bold text-sm text-slate-800">Instrumen Pengawasan &amp; Mitigasi Satgas PPKS</h4>
-                                        <p class="text-xs text-slate-500">Kepatuhan mitigasi pencegahan kekerasan seksual &amp; perundungan (Permendikbudristek No. 30/2021).</p>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                        <x-input-label for="kategori_kegiatan" :value="__('Kategori Lingkup Kegiatan')" />
-                                        <select id="kategori_kegiatan" name="kategori_kegiatan" class="block mt-1 w-full border-gray-300 focus:border-rose-500 focus:ring-rose-500 rounded-md shadow-sm text-sm">
-                                            <option value="dalam_kampus" {{ old('kategori_kegiatan', $pengajuan->kategori_kegiatan) === 'dalam_kampus' ? 'selected' : '' }}>Di Lingkungan Kampus ITG</option>
-                                            <option value="luar_kampus" {{ old('kategori_kegiatan', $pengajuan->kategori_kegiatan) === 'luar_kampus' ? 'selected' : '' }}>Luar Kampus (Studi Tur / Makrab / Baksos)</option>
-                                            <option value="menginap" {{ old('kategori_kegiatan', $pengajuan->kategori_kegiatan) === 'menginap' ? 'selected' : '' }}>Kegiatan Menginap / Berkemah (Camp)</option>
-                                        </select>
-                                        <x-input-error :messages="$errors->get('kategori_kegiatan')" class="mt-2" />
-                                    </div>
-
-                                    <div>
-                                        <x-input-label for="kontak_pic_ppks" :value="__('Narahubung Darurat Panitia (WhatsApp 24 Jam)')" />
-                                        <x-text-input id="kontak_pic_ppks" class="block mt-1 w-full text-sm" type="text" name="kontak_pic_ppks" :value="old('kontak_pic_ppks', $pengajuan->kontak_pic_ppks)" placeholder="Cth: Ahmad (081234567890)" />
-                                        <x-input-error :messages="$errors->get('kontak_pic_ppks')" class="mt-2" />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <x-input-label for="file_pakta_ppks" :value="__('Pakta Integritas / Surat Komitmen Anti-Kekerasan Seksual (PDF maks 5MB)')" />
-                                    <p class="text-sm text-gray-500 mb-1">Kosongkan jika tidak ingin mengganti berkas pakta integritas.</p>
-                                    <input id="file_pakta_ppks" class="block mt-1 w-full border border-gray-300 rounded p-2 text-sm bg-white" type="file" name="file_pakta_ppks" accept=".pdf" />
-                                    <x-input-error :messages="$errors->get('file_pakta_ppks')" class="mt-2" />
-                                    @if($pengajuan->file_pakta_ppks)
-                                        <div class="mt-2 text-sm">
-                                            Berkas saat ini: <a href="{{ route('dokumen.pakta-ppks', $pengajuan) }}" target="_blank" class="text-rose-600 hover:underline">Lihat Pakta PPKS</a>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
+                        <!-- Identifikasi Risiko & Rekomendasi Satgas PPKPT (Otomatis R1-R5) -->
+                        <div class="mb-6">
+                            @include('pengajuan.partials.satgas_risk_form', ['pengajuan' => $pengajuan])
                         </div>
 
-                        <!-- Banner Info Bypass Satgas PPKS untuk Permohonan Dana Non-Kegiatan -->
-                        <div x-show="jenisPengajuan !== 'kegiatan'" x-transition style="display: none;" x-cloak
+                        <!-- Banner Info untuk Pengadaan Barang Murni -->
+                        <div x-show="jenisPengajuan === 'pengadaan_barang'" x-transition style="display: none;" x-cloak
                              class="mb-6 p-4 bg-emerald-50/80 border border-emerald-200 rounded-xl text-emerald-950 flex items-start gap-3">
                             <span class="text-2xl shrink-0 mt-0.5">🚀</span>
                             <div class="space-y-1 text-xs">
-                                <h4 class="font-bold text-sm text-emerald-900">Jalur Khusus Permohonan Dana (Bypass Satgas PPKS)</h4>
+                                <h4 class="font-bold text-sm text-emerald-900">Pengadaan Barang Murni (Tanpa Form Risiko Satgas)</h4>
                                 <p class="text-emerald-800 leading-relaxed">
-                                    Pengajuan ini berkategori <strong x-text="jenisPengajuan === 'pengadaan_barang' ? 'Pengadaan Barang / Inventaris' : 'Pendanaan Lomba / Delegasi'"></strong> (non-kegiatan fisik).
-                                    Alur persetujuan <strong>tidak melalui Satgas PPKS</strong> dan verifikasi dari <strong>BPM akan langsung diteruskan ke BKHM</strong>.
+                                    Barang murni tanpa kegiatan fisik mahasiswa tidak memerlukan identifikasi risiko kegiatan Satgas PPKPT.
                                 </p>
                             </div>
                         </div>

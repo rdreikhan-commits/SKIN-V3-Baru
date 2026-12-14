@@ -15,17 +15,21 @@ class WorkflowSeeder extends Seeder
     {
         $states = [
             ['name' => 'draft', 'label' => 'Draft', 'order_num' => 1, 'pic_role' => 'Ormawa Pengaju', 'pic_contact' => 'Ketua Ormawa / Seskab'],
-            ['name' => 'submitted', 'label' => 'Diajukan ke BEM', 'order_num' => 2, 'pic_role' => 'Pengurus BEM', 'pic_contact' => 'Divisi Administrasi BEM'],
-            ['name' => 'bem_approved', 'label' => 'Verifikasi BPM', 'order_num' => 3, 'pic_role' => 'Pengurus BPM', 'pic_contact' => 'Komisi Pengawasan BPM'],
-            ['name' => 'ppks_review', 'label' => 'Verifikasi Satgas PPKS', 'order_num' => 4, 'pic_role' => 'Satgas PPKS ITG', 'pic_contact' => 'Satgas PPKS ITG'],
-            ['name' => 'bpm_approved', 'label' => 'Verifikasi BKHM (Tahap 1)', 'order_num' => 5, 'pic_role' => 'BKHM', 'pic_contact' => 'Bapak Encep (BKHM)'],
-            ['name' => 'bkhm_approved', 'label' => 'Verifikasi WR3', 'order_num' => 6, 'pic_role' => 'Wakil Rektor III', 'pic_contact' => 'Kantor WR III'],
-            ['name' => 'wr3_approved', 'label' => 'Disetujui WR3 - Siap Diajukan ke Bendahara', 'order_num' => 7, 'pic_role' => 'BKHM (Tahap 2) / Bendahara', 'pic_contact' => 'Bagian Keuangan'],
-            ['name' => 'to_treasurer', 'label' => 'Diajukan ke Bendahara', 'order_num' => 8, 'pic_role' => 'Bendahara Kampus', 'pic_contact' => 'Bagian Keuangan/Bendahara'],
-            ['name' => 'funds_disbursed', 'label' => 'Dana Cair', 'order_num' => 9, 'pic_role' => 'Ormawa Pengaju', 'pic_contact' => 'Pelaksana Kegiatan'],
-            ['name' => 'lpj_submitted', 'label' => 'LPJ Diajukan', 'order_num' => 10, 'pic_role' => 'BKHM', 'pic_contact' => 'Bapak Encep (BKHM)'],
-            ['name' => 'lpj_wr3_review', 'label' => 'Verifikasi LPJ WR3', 'order_num' => 11, 'pic_role' => 'Wakil Rektor III', 'pic_contact' => 'Kantor WR III'],
-            ['name' => 'completed', 'label' => 'Selesai', 'order_num' => 12, 'pic_role' => 'Sistem / Arsip', 'pic_contact' => 'Arsip Digital SKIN'],
+            ['name' => 'prodi_review', 'label' => 'Verifikasi Kaprodi (Pembina HIMA)', 'order_num' => 2, 'pic_role' => 'Ketua Program Studi', 'pic_contact' => 'Kaprodi Terkait'],
+            ['name' => 'dekanat_review', 'label' => 'Verifikasi Dekanat', 'order_num' => 3, 'pic_role' => 'Dekanat Fakultas', 'pic_contact' => 'Dekan / Wakil Dekan'],
+            ['name' => 'submitted', 'label' => 'Diajukan ke BEM', 'order_num' => 4, 'pic_role' => 'Pengurus BEM', 'pic_contact' => 'Divisi Administrasi BEM'],
+            ['name' => 'bem_approved', 'label' => 'Verifikasi BPM', 'order_num' => 5, 'pic_role' => 'Pengurus BPM', 'pic_contact' => 'Komisi Pengawasan BPM'],
+            ['name' => 'ppks_review', 'label' => 'Telaah & Rekomendasi Satgas PPKPT', 'order_num' => 6, 'pic_role' => 'Satgas PPKPT ITG', 'pic_contact' => 'Satgas PPKPT ITG'],
+            ['name' => 'bpm_approved', 'label' => 'Verifikasi / Mengetahui BKHM', 'order_num' => 7, 'pic_role' => 'BKHM', 'pic_contact' => 'Kepala BKHM'],
+            ['name' => 'bkhm_approved', 'label' => 'Persetujuan / Mengetahui WR III', 'order_num' => 8, 'pic_role' => 'Wakil Rektor III', 'pic_contact' => 'Kantor WR III'],
+            ['name' => 'wr3_approved', 'label' => 'Disetujui WR III', 'order_num' => 9, 'pic_role' => 'BKHM (Tahap 2) / Bendahara', 'pic_contact' => 'Bagian Keuangan'],
+            ['name' => 'to_treasurer', 'label' => 'Diajukan ke Bendahara', 'order_num' => 10, 'pic_role' => 'Bendahara Kampus', 'pic_contact' => 'Bagian Keuangan/Bendahara'],
+            ['name' => 'funds_disbursed', 'label' => 'Dana Cair', 'order_num' => 11, 'pic_role' => 'Ormawa Pengaju', 'pic_contact' => 'Pelaksana Kegiatan'],
+            ['name' => 'lpj_prodi_review', 'label' => 'Verifikasi LPJ Kaprodi', 'order_num' => 12, 'pic_role' => 'Ketua Program Studi', 'pic_contact' => 'Kaprodi Terkait'],
+            ['name' => 'lpj_dekanat_review', 'label' => 'Verifikasi LPJ Dekanat', 'order_num' => 13, 'pic_role' => 'Dekanat Fakultas', 'pic_contact' => 'Dekan / Wakil Dekan'],
+            ['name' => 'lpj_submitted', 'label' => 'LPJ Diajukan', 'order_num' => 14, 'pic_role' => 'BKHM', 'pic_contact' => 'Kepala BKHM'],
+            ['name' => 'lpj_wr3_review', 'label' => 'Verifikasi LPJ WR3', 'order_num' => 15, 'pic_role' => 'Wakil Rektor III', 'pic_contact' => 'Kantor WR III'],
+            ['name' => 'completed', 'label' => 'Selesai', 'order_num' => 16, 'pic_role' => 'Sistem / Arsip', 'pic_contact' => 'Arsip Digital SKIN'],
             ['name' => 'cancelled', 'label' => 'Dibatalkan Pengaju', 'order_num' => 98, 'pic_role' => 'Ormawa Pengaju', 'pic_contact' => 'Dibatalkan oleh Pengaju'],
             ['name' => 'rejected', 'label' => 'Ditolak', 'order_num' => 99, 'pic_role' => 'Ormawa Pengaju', 'pic_contact' => 'Lihat Catatan Kendala'],
         ];
@@ -36,8 +40,20 @@ class WorkflowSeeder extends Seeder
 
         // Setup transitions
         $transitions = [
-            // Pengaju Ormawa (HIMA & UKM): langsung ke BEM
+            // Pengaju Ormawa UKM -> BEM, HIMA (SOTK Dua Kamar) -> Prodi
             ['from' => 'draft', 'to' => 'submitted', 'label' => 'Ajukan', 'role' => 'ormawa'],
+            ['from' => 'draft', 'to' => 'prodi_review', 'label' => 'Ajukan ke Prodi', 'role' => 'ormawa'],
+
+            // Kaprodi (HIMA SOTK Dua Kamar)
+            ['from' => 'prodi_review', 'to' => 'dekanat_review', 'label' => 'Setujui & Teruskan ke Dekanat', 'role' => 'prodi'],
+            ['from' => 'prodi_review', 'to' => 'rejected', 'label' => 'Tolak', 'role' => 'prodi'],
+            ['from' => 'prodi_review', 'to' => 'draft', 'label' => 'Revisi', 'role' => 'prodi'],
+
+            // Dekanat (HIMA SOTK Dua Kamar -> Satgas PPKPT bila R3/R4, atau BKHM & WR3 bila R1/R2)
+            ['from' => 'dekanat_review', 'to' => 'ppks_review', 'label' => 'Setujui (Teruskan ke Satgas PPKPT)', 'role' => 'dekanat'],
+            ['from' => 'dekanat_review', 'to' => 'bpm_approved', 'label' => 'Setujui (Teruskan ke BKHM & WR3)', 'role' => 'dekanat'],
+            ['from' => 'dekanat_review', 'to' => 'rejected', 'label' => 'Tolak', 'role' => 'dekanat'],
+            ['from' => 'dekanat_review', 'to' => 'draft', 'label' => 'Revisi', 'role' => 'dekanat'],
 
             // Pengaju BEM: mulai dari BPM (lewati verifikasi BEM sendiri)
             ['from' => 'draft', 'to' => 'bem_approved', 'label' => 'Ajukan ke BPM', 'role' => 'bem'],
@@ -78,9 +94,17 @@ class WorkflowSeeder extends Seeder
             // Treasurer
             ['from' => 'to_treasurer', 'to' => 'funds_disbursed', 'label' => 'Cairkan', 'role' => 'bendahara'],
             
-            // Ormawa
+            // Ormawa (Non-HIMA -> BKHM; HIMA -> Kaprodi -> Dekanat)
             ['from' => 'funds_disbursed', 'to' => 'lpj_submitted', 'label' => 'Kirim LPJ', 'role' => 'ormawa'],
-            
+            ['from' => 'funds_disbursed', 'to' => 'lpj_prodi_review', 'label' => 'Kirim LPJ ke Prodi', 'role' => 'ormawa'],
+            ['from' => 'wr3_approved', 'to' => 'lpj_prodi_review', 'label' => 'Kirim LPJ ke Prodi', 'role' => 'ormawa'],
+
+            // Kaprodi & Dekanat verifikasi LPJ HIMA -> Selesai
+            ['from' => 'lpj_prodi_review', 'to' => 'lpj_dekanat_review', 'label' => 'Setujui & Teruskan LPJ ke Dekanat', 'role' => 'prodi'],
+            ['from' => 'lpj_prodi_review', 'to' => 'funds_disbursed', 'label' => 'Revisi LPJ', 'role' => 'prodi'],
+            ['from' => 'lpj_dekanat_review', 'to' => 'completed', 'label' => 'Sahkan LPJ HIMA', 'role' => 'dekanat'],
+            ['from' => 'lpj_dekanat_review', 'to' => 'funds_disbursed', 'label' => 'Revisi LPJ', 'role' => 'dekanat'],
+
             // BKHM verifikasi LPJ -> diteruskan ke WR3
             ['from' => 'lpj_submitted', 'to' => 'lpj_wr3_review', 'label' => 'Setujui LPJ', 'role' => 'bkhm'],
             ['from' => 'lpj_submitted', 'to' => 'funds_disbursed', 'label' => 'Revisi LPJ', 'role' => 'bkhm'],

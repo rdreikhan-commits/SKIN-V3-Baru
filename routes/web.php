@@ -140,6 +140,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware(['hima.fitur:pengajuan'])->group(function () {
             Route::get('/pengajuan', [PengajuanController::class, 'index'])->name('pengajuan.index');
             Route::get('/pengajuan/create', [PengajuanController::class, 'create'])->name('pengajuan.create');
+            Route::post('/pengajuan/simulasi-risiko', [PengajuanController::class, 'simulasiRisiko'])->name('pengajuan.simulasi-risiko');
             Route::post('/pengajuan', [PengajuanController::class, 'store'])->name('pengajuan.store');
             Route::get('/pengajuan/{pengajuan}', [PengajuanController::class, 'show'])->name('pengajuan.show');
             Route::get('/pengajuan/{pengajuan}/edit', [PengajuanController::class, 'edit'])->name('pengajuan.edit');
@@ -192,20 +193,20 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    // Cetak Surat Izin Peminjaman (bisa diakses ormawa pemohon, BKHM, Sarpras, dan Admin)
-    Route::middleware(['role:ormawa|bem|bpm|bkhm|sarpras|admin', 'admin.readonly'])->group(function () {
+    // Cetak Surat Izin Peminjaman (bisa diakses ormawa pemohon, Prodi pembina HIMA, Dekanat, BKHM, Sarpras, dan Admin)
+    Route::middleware(['role:ormawa|bem|bpm|bkhm|sarpras|prodi|dekanat|admin', 'admin.readonly'])->group(function () {
         Route::get('/peminjaman/tempat/{peminjaman}/cetak', [PeminjamanController::class, 'cetakTempat'])->name('peminjaman.tempat.cetak');
         Route::get('/peminjaman/barang/{peminjaman}/cetak', [PeminjamanController::class, 'cetakBarang'])->name('peminjaman.barang.cetak');
     });
  
     // Modul Monitoring & Arsip LPJ serta Arsip Digital Dokumen (dapat diakses pengaju & verifikator)
-    Route::middleware(['role:ormawa|bem|bpm|bkhm|wr3|admin', 'admin.readonly'])->group(function () {
+    Route::middleware(['role:ormawa|bem|bpm|bkhm|wr3|prodi|dekanat|satgas_ppks|admin', 'admin.readonly'])->group(function () {
         Route::get('/lpj', [LpjController::class, 'index'])->name('lpj.index');
         Route::get('/archive', [ProposalGeneratorController::class, 'archive'])->name('archive.index');
     });
 
     // Rute lihat & unduh PDF surat serta LPJ hasil generator (tetap menjaga batas fitur HIMA & kepemilikan di controller)
-    Route::middleware(['role:ormawa|bem|bpm|bkhm|wr3|bendahara|admin', 'admin.readonly'])->group(function () {
+    Route::middleware(['role:ormawa|bem|bpm|bkhm|wr3|bendahara|prodi|dekanat|satgas_ppks|admin', 'admin.readonly'])->group(function () {
         Route::middleware(['hima.fitur:persuratan'])->group(function () {
             Route::get('/generator/letters/{letter}', [ProposalGeneratorController::class, 'showLetter'])->name('generator.letters.show');
             Route::get('/generator/letters/{letter}/pdf', [ProposalGeneratorController::class, 'pdfLetter'])->name('generator.letters.pdf');
@@ -226,17 +227,19 @@ Route::middleware('auth')->group(function () {
         ->middleware(['auth', 'admin.readonly'])
         ->name('generator.pdf');
 
-    // Dokumen privat (SEC-01): proposal & LPJ diakses via controller ber-RBAC
+    // Dokumen privat (SEC-01): proposal, risiko Satgas, surat izin standar & LPJ diakses via controller ber-RBAC
     Route::get('/dokumen/pengajuan/{pengajuan}/proposal', [DocumentController::class, 'proposal'])->name('dokumen.proposal');
     Route::get('/dokumen/pengajuan/{pengajuan}/pakta-ppks', [DocumentController::class, 'paktaPpks'])->name('dokumen.pakta-ppks');
+    Route::get('/dokumen/pengajuan/{pengajuan}/risiko/{jenis}', [PengajuanController::class, 'dokumenRisiko'])->name('dokumen.risiko');
+    Route::get('/pengajuan/{pengajuan}/surat-izin-pdf', [PengajuanController::class, 'suratIzinPdf'])->name('pengajuan.surat-izin-pdf');
     Route::get('/dokumen/pengajuan/{pengajuan}/lpj', [DocumentController::class, 'lpj'])->name('dokumen.lpj');
     Route::get('/dokumen/dana/{dana}/bukti-transfer', [DocumentController::class, 'buktiTransfer'])->name('dokumen.bukti-transfer');
     Route::get('/dokumen/peminjaman-tempat/{peminjaman}/prodi', [DocumentController::class, 'persetujuanProdiTempat'])->name('dokumen.peminjaman-tempat.prodi');
     Route::get('/dokumen/peminjaman-barang/{peminjaman}/prodi', [DocumentController::class, 'persetujuanProdiBarang'])->name('dokumen.peminjaman-barang.prodi');
     Route::get('/dokumen/sk-ormawa/{user}', [DocumentController::class, 'skOrmawa'])->name('dokumen.sk-ormawa');
 
-    // Verifikator Roles: Modul Verifikasi (BEM, BPM, BKHM, WR3, Bendahara, Satgas PPKS)
-    Route::middleware(['role:bem|bpm|bkhm|wr3|bendahara|admin|satgas_ppks', 'admin.readonly'])->group(function () {
+    // Verifikator Roles: Modul Verifikasi (BEM, BPM, Prodi, Dekanat, BKHM, WR3, Bendahara, Satgas PPKPT)
+    Route::middleware(['role:bem|bpm|prodi|dekanat|bkhm|wr3|bendahara|admin|satgas_ppks', 'admin.readonly'])->group(function () {
         Route::get('/verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi.index');
         Route::get('/verifikasi/{pengajuan}', [VerifikasiController::class, 'show'])->name('verifikasi.show');
         Route::post('/verifikasi/{pengajuan}/process', [VerifikasiController::class, 'process'])->name('verifikasi.process');
@@ -245,12 +248,21 @@ Route::middleware('auth')->group(function () {
     });
 
 
-    // Peminjaman Verifikasi (BKHM & Sarpras)
-    Route::middleware(['role:bkhm|sarpras|admin', 'admin.readonly'])->group(function () {
+    // Peminjaman Verifikasi (Prodi khusus HIMA; BKHM & Sarpras untuk Non-HIMA)
+    Route::middleware(['role:bkhm|sarpras|prodi|admin', 'admin.readonly'])->group(function () {
         Route::get('/verifikasi-peminjaman', [PeminjamanController::class, 'antrian'])->name('peminjaman.verifikasi.index');
         Route::post('/verifikasi-peminjaman/tempat/{peminjaman}', [PeminjamanController::class, 'prosesTempat'])->name('peminjaman.tempat.proses');
         Route::post('/verifikasi-peminjaman/barang/{peminjaman}', [PeminjamanController::class, 'prosesBarang'])->name('peminjaman.barang.proses');
         Route::post('/verifikasi-peminjaman/barang/{peminjaman}/kembali', [PeminjamanController::class, 'kembalikanBarang'])->name('peminjaman.barang.kembali');
+    });
+
+    // Prodi & Dekanat: Monitoring Kegiatan HIMA, Peminjaman Sarpras HIMA, Surat Peringatan & Transparansi Dana
+    Route::middleware(['role:prodi|dekanat|admin', 'admin.readonly'])->prefix('monitoring')->name('monitoring.')->group(function () {
+        Route::get('/kegiatan-hima', [\App\Http\Controllers\ProdiDekanatController::class, 'monitoringKegiatan'])->name('kegiatan-hima');
+        Route::get('/peminjaman-hima', [\App\Http\Controllers\ProdiDekanatController::class, 'monitoringPeminjaman'])->name('peminjaman-hima');
+        Route::get('/surat-peringatan', [\App\Http\Controllers\ProdiDekanatController::class, 'monitoringSp'])->name('sp');
+        Route::get('/transparansi-dana', [\App\Http\Controllers\ProdiDekanatController::class, 'transparansiDana'])->name('dana');
+        Route::get('/transparansi-dana/{user}', [\App\Http\Controllers\ProdiDekanatController::class, 'transparansiDanaDetail'])->name('dana.show');
     });
 
     // Sarpras Khusus: Manajemen Master Barang Inventaris
@@ -367,17 +379,20 @@ Route::middleware('auth')->group(function () {
             Route::get('/proker/tambah', [ProgramKerjaController::class, 'create'])->name('proker.create');
             Route::post('/proker', [ProgramKerjaController::class, 'store'])->name('proker.store');
         });
+        Route::middleware(['role:prodi|admin', 'admin.readonly'])->group(function () {
+            Route::put('/proker/{proker}/acc-prodi', [ProgramKerjaController::class, 'accProdi'])->name('proker.acc-prodi');
+        });
         Route::middleware(['role:bpm|admin'])->group(function () {
             Route::put('/proker/{proker}', [ProgramKerjaController::class, 'update'])->name('proker.update');
         });
     });
 
-    // FR-020: Pelaporan Prestasi / Kompetisi (input hanya untuk pengaju; verifikator memantau & memverifikasi)
+    // FR-020: Pelaporan Prestasi / Kompetisi (input hanya untuk pengaju; verifikator & prodi/dekanat memantau)
     Route::middleware(['role:mahasiswa|ormawa|bem|bpm', 'hima.fitur:prestasi'])->group(function () {
         Route::get('/prestasi/create', [PrestasiController::class, 'create'])->name('prestasi.create');
         Route::post('/prestasi', [PrestasiController::class, 'store'])->name('prestasi.store');
     });
-    Route::middleware(['role:mahasiswa|ormawa|bem|bpm|bkhm|wr3|admin', 'hima.fitur:prestasi'])->group(function () {
+    Route::middleware(['role:mahasiswa|ormawa|bem|bpm|bkhm|wr3|prodi|dekanat|admin', 'hima.fitur:prestasi'])->group(function () {
         Route::get('/prestasi', [PrestasiController::class, 'index'])->name('prestasi.index');
         Route::get('/prestasi/{prestasi}/bukti', [PrestasiController::class, 'bukti'])->name('prestasi.bukti');
     });

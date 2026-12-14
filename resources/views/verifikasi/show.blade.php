@@ -50,8 +50,30 @@
                                 <div class="flex items-start gap-3">
                                     <span class="text-2xl">🎓</span>
                                     <div>
-                                        <h4 class="font-bold text-sm">Panel Verifikasi Pembina Himpunan Mahasiswa (Kaprodi)</h4>
-                                        <p class="text-xs mt-1">Harap telaah keselarasan kegiatan himpunan mahasiswa dengan kompetensi keilmuan program studi, kesiapan dosen pembimbing/pendamping, dan pastikan tidak bentrok dengan jadwal kalender akademik prodi.</p>
+                                        <h4 class="font-bold text-sm">Panel Verifikasi Pembina Himpunan Mahasiswa (Kaprodi — SOTK Dua Kamar)</h4>
+                                        <p class="text-xs mt-1">Harap telaah keselarasan kegiatan HIMA dengan program studi, dosen pendamping, dan pastikan tidak bentrok dengan kalender akademik sebelum diteruskan ke Dekanat.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        @elseif(Auth::user()->hasRole('dekanat'))
+                            <div class="mb-5 p-4 rounded-xl border border-cyan-300 bg-cyan-50/70 text-cyan-950">
+                                <div class="flex items-start gap-3">
+                                    <span class="text-2xl">🏛️</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm">Panel Verifikasi Dekanat Fakultas (SOTK Dua Kamar)</h4>
+                                        <p class="text-xs mt-1">
+                                            Setelah Dekanat menyetujui izin kegiatan HIMA, pengajuan berisiko <strong>R3/R4</strong> diteruskan otomatis ke <strong>Satgas PPKPT</strong>, sedangkan risiko <strong>R1/R2</strong> langsung diteruskan ke <strong>BKHM &amp; WR III (Mengetahui)</strong>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        @elseif($pengajuan->isHima() && Auth::user()->hasAnyRole(['bkhm', 'wr3']))
+                            <div class="mb-5 p-4 rounded-xl border border-sky-300 bg-sky-50/70 text-sky-950">
+                                <div class="flex items-start gap-3">
+                                    <span class="text-2xl">ℹ️</span>
+                                    <div>
+                                        <h4 class="font-bold text-sm">Alur HIMA (SOTK Dua Kamar) — Status Mengetahui</h4>
+                                        <p class="text-xs mt-1">Kegiatan HIMA ini telah melalui verifikasi Prodi &amp; Dekanat. Peran BKHM dan WR III pada jalur perizinan HIMA berstatus <strong>Mengetahui</strong> (serta memastikan rekomendasi Satgas PPKPT bila kategori R3/R4).</p>
                                     </div>
                                 </div>
                             </div>
@@ -146,7 +168,9 @@
                             </div>
                             @endif
 
-                            @if($pengajuan->isKegiatan())
+                            @include('pengajuan.partials.satgas_risk_summary', ['pengajuan' => $pengajuan])
+
+                            @if($pengajuan->isKegiatan() && !$pengajuan->satgasRiskAssessment)
                             <div class="sm:col-span-2 p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 space-y-2">
                                 <div class="flex items-center justify-between flex-wrap gap-2">
                                     <span class="text-xs font-bold text-rose-900 uppercase tracking-wider flex items-center gap-1.5">
@@ -180,6 +204,12 @@
                                         <p class="text-slate-700 mt-0.5">{{ $pengajuan->catatan_prodi }}</p>
                                     </div>
                                     @endif
+                                    @if($pengajuan->catatan_dekanat)
+                                    <div class="sm:col-span-2 bg-white/70 p-2 rounded border border-cyan-100">
+                                        <span class="font-bold text-cyan-900">Catatan Dekanat:</span>
+                                        <p class="text-slate-700 mt-0.5">{{ $pengajuan->catatan_dekanat }}</p>
+                                    </div>
+                                    @endif
                                     @if($pengajuan->catatan_ppks)
                                     <div class="sm:col-span-2 bg-white/70 p-2 rounded border border-rose-100">
                                         <span class="font-bold text-rose-900">Catatan Pengawasan Satgas PPKS:</span>
@@ -188,7 +218,7 @@
                                     @endif
                                 </div>
                             </div>
-                            @else
+                            @elseif(!$pengajuan->isKegiatan() && !$pengajuan->satgasRiskAssessment)
                             <div class="sm:col-span-2 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/60 flex items-start gap-3">
                                 <span class="text-2xl shrink-0 mt-0.5">🚀</span>
                                 <div class="text-xs text-emerald-950 space-y-0.5">
@@ -482,6 +512,43 @@
                                     <div class="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded">
                                         <x-input-label for="nomor_surat" :value="__('Nomor Surat Resmi (Wajib diisi sebelum disetujui BKHM)')" />
                                         <x-text-input id="nomor_surat" name="nomor_surat" type="text" class="mt-1 block w-full" placeholder="Contoh: 001/BEM/ITG/2026" />
+                                    </div>
+                                @endif
+
+                                @if(Auth::user()->hasRole('satgas_ppks') && $pengajuan->satgasRiskAssessment)
+                                    @php $ra = $pengajuan->satgasRiskAssessment; @endphp
+                                    <div class="mb-4 p-4 bg-rose-50/70 border border-rose-200 rounded-xl space-y-3 text-xs">
+                                        <div class="font-bold text-rose-950 text-sm">Isian Hasil Rekomendasi Tertulis Satgas PPKPT (Bagian I3)</div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <div>
+                                                <x-input-label value="Hasil Rekomendasi *" />
+                                                <select name="satgas_hasil" class="mt-1 block w-full border-gray-300 rounded-md text-xs">
+                                                    <option value="direkomendasikan">Direkomendasikan</option>
+                                                    <option value="direkomendasikan_dengan_syarat">Direkomendasikan dengan Persyaratan</option>
+                                                    <option value="tidak_direkomendasikan">Tidak Direkomendasikan</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <x-input-label value="Nomor Rekomendasi" />
+                                                <x-text-input name="satgas_nomor_rekomendasi" type="text" class="mt-1 block w-full text-xs"
+                                                              :value="old('satgas_nomor_rekomendasi', $ra->satgas_nomor_rekomendasi ?: 'REK-PPKPT/' . date('Y') . '/' . str_pad((string)$pengajuan->id, 4, '0', STR_PAD_LEFT))" />
+                                            </div>
+                                            <div>
+                                                <x-input-label value="Masa Berlaku / Ruang Lingkup" />
+                                                <x-text-input name="satgas_masa_berlaku" type="text" class="mt-1 block w-full text-xs"
+                                                              :value="old('satgas_masa_berlaku', $ra->satgas_masa_berlaku)" placeholder="Cth: Pelaksanaan kegiatan ini" />
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <x-input-label value="Catatan &amp; Syarat Mitigasi" />
+                                            <textarea name="satgas_catatan_syarat" rows="2" class="mt-1 block w-full border-gray-300 rounded-md text-xs" placeholder="Tuliskan syarat mitigasi yang wajib dipenuhi panitia...">{{ old('satgas_catatan_syarat', $ra->satgas_catatan_syarat) }}</textarea>
+                                        </div>
+                                        @if($ra->kategori_akhir === 'R4')
+                                        <div>
+                                            <x-input-label value="Berita Acara Telaah Mendalam (Wajib untuk R4 Sangat Tinggi) *" class="text-rose-800 font-bold" />
+                                            <textarea name="satgas_berita_acara" rows="3" class="mt-1 block w-full border-rose-300 rounded-md text-xs" placeholder="Ringkasan hasil telaah mendalam Satgas untuk kegiatan kategori R4...">{{ old('satgas_berita_acara', $ra->satgas_berita_acara) }}</textarea>
+                                        </div>
+                                        @endif
                                     </div>
                                 @endif
 

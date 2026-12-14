@@ -245,6 +245,6 @@ class PengajuanPembatalanTest extends TestCase
         $response->assertSessionHas('success');
 
         $proposalBaru->refresh();
-        $this->assertEquals(WorkflowState::SUBMITTED, $proposalBaru->state->name);
+        $this->assertEquals(WorkflowState::PRODI_REVIEW, $proposalBaru->state->name);
     }
 }

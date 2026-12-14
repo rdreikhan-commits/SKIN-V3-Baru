@@ -205,7 +205,10 @@ class PeminjamanController extends Controller
             return back()->withInput()->with('error', 'Waktu yang dipilih bentrok dengan jadwal perkuliahan di ruangan tersebut.');
         }
 
-        // Seluruh peminjaman ruangan ormawa (HIMA, UKM, BEM, BPM) wajib melalui verifikasi BKHM
+        $user = Auth::user();
+        $isHima = $user->isHima();
+
+        // Peminjaman ruangan HIMA diteruskan ke Prodi; Non-HIMA (UKM, BEM, BPM) melalui BKHM -> Sarpras
         $peminjaman = PeminjamanTempat::create([
             'user_id' => Auth::id(),
             'ruangan_id' => $request->ruangan_id,
@@ -216,13 +219,13 @@ class PeminjamanController extends Controller
             'jam_selesai' => $request->jam_selesai,
             'deskripsi_kegiatan' => $request->deskripsi_kegiatan,
             'file_persetujuan_prodi' => null,
+            'status_prodi' => $isHima ? 'pending' : null,
             'status_bkhm' => 'pending',
             'status_sarpras' => 'pending',
-            'status_akhir' => 'Proses BKHM',
+            'status_akhir' => $isHima ? 'Proses Prodi' : 'Proses BKHM',
         ]);
 
         // Auto-generate surat permohonan resmi ber-KOP ormawa dan tanda tangan digital
-        $user = Auth::user();
         $ruangan = MasterRuangan::find($request->ruangan_id);
         $namaRuangan = $ruangan ? $ruangan->nama_ruangan : 'Ruangan Kampus';
         $waktuFormatted = $request->tgl_mulai . ($request->tgl_mulai !== $request->tgl_selesai ? ' s/d ' . $request->tgl_selesai : '') . ' (' . $request->jam_mulai . ' - ' . $request->jam_selesai . ' WIB)';
@@ -240,6 +243,10 @@ class PeminjamanController extends Controller
             ],
         ];
 
+        $tujuanSurat = $isHima
+            ? 'Ketua Program Studi ' . ($user->effectiveProdi() ?? ($user->prodi ?? '-')) . ' (Pembina HIMA)'
+            : 'Bagian Umum & Perlengkapan (Sarpras) / BKHM ITG';
+
         $letter = Letter::create([
             'user_id'         => $user->id,
             'peminjaman_id'   => $peminjaman->id,
@@ -250,7 +257,7 @@ class PeminjamanController extends Controller
             'lampiran'        => '1 Berkas',
             'content'         => "Sehubungan dengan akan dilaksanakannya kegiatan {$request->nama_kegiatan}, kami memohon izin peminjaman sarana dan prasarana kampus berupa {$namaRuangan} pada {$waktuFormatted}.\n\nAlasan/Tujuan: " . ($request->deskripsi_kegiatan ?: $request->nama_kegiatan),
             'metadata'        => [
-                'tujuan'             => 'Bagian Umum & Perlengkapan (Sarpras) / BKHM ITG',
+                'tujuan'             => $tujuanSurat,
                 'lampiran'           => '1 Berkas',
                 'nama_alat_tempat'   => $namaRuangan,
                 'waktu_penggunaan'   => $waktuFormatted,
@@ -264,7 +271,12 @@ class PeminjamanController extends Controller
 
         DigitalSignatureService::signMany($letter, $penandatanganList, $user);
 
-        \App\Services\NotifikasiService::kirimKeRole('bkhm', 'Peminjaman ruangan baru diajukan oleh ' . Auth::user()->name . ': "' . $request->nama_kegiatan . '".');
+        if ($isHima) {
+            \App\Services\NotifikasiService::kirimKeProdiPengusul($user, 'Peminjaman ruangan HIMA diajukan oleh ' . $user->name . ': "' . $request->nama_kegiatan . '".');
+            return redirect()->route('peminjaman.tempat.index')->with('success', 'Pengajuan peminjaman ruangan HIMA berhasil dikirim ke Program Studi Anda untuk persetujuan.');
+        }
+
+        \App\Services\NotifikasiService::kirimKeRole('bkhm', 'Peminjaman ruangan baru diajukan oleh ' . $user->name . ': "' . $request->nama_kegiatan . '".');
         return redirect()->route('peminjaman.tempat.index')->with('success', 'Pengajuan peminjaman ruangan berhasil dikirim dan menunggu konfirmasi BKHM.');
     }
 
@@ -316,7 +328,10 @@ class PeminjamanController extends Controller
             return back()->withInput()->with('error', 'Harap pilih minimal 1 barang dengan quantity > 0.');
         }
 
-        // Seluruh peminjaman barang (HIMA, UKM, BEM, BPM) masuk ke antrian BKHM terlebih dahulu
+        $user = Auth::user();
+        $isHima = $user->isHima();
+
+        // Peminjaman barang/alat HIMA diteruskan ke Prodi; Non-HIMA (UKM, BEM, BPM) melalui BKHM -> Sarpras
         $peminjaman = PeminjamanBarang::create([
             'user_id' => Auth::id(),
             'nama_kegiatan' => $request->nama_kegiatan,
@@ -324,13 +339,13 @@ class PeminjamanController extends Controller
             'tgl_selesai' => $request->tgl_selesai,
             'kebutuhan_barang' => $kebutuhan,
             'file_persetujuan_prodi' => null,
+            'status_prodi' => $isHima ? 'pending' : null,
             'status_bkhm' => 'pending',
             'status_sarpras' => 'pending',
-            'status_akhir' => 'Proses BKHM',
+            'status_akhir' => $isHima ? 'Proses Prodi' : 'Proses BKHM',
         ]);
 
         // Auto-generate surat permohonan resmi ber-KOP ormawa dan tanda tangan digital
-        $user = Auth::user();
         $daftarBarangStr = collect($kebutuhan)->map(fn($k) => $k['nama_barang'] . ' (' . $k['qty'] . ' unit)')->implode(', ');
         $waktuFormatted = $request->tgl_mulai . ($request->tgl_mulai !== $request->tgl_selesai ? ' s/d ' . $request->tgl_selesai : '');
         $nomorSurat = 'SP/' . strtoupper($user->singkatan ?: ($user->username ?: 'ORMAWA')) . '/' . date('m/Y') . '/' . str_pad($peminjaman->id, 3, '0', STR_PAD_LEFT);
@@ -347,6 +362,10 @@ class PeminjamanController extends Controller
             ],
         ];
 
+        $tujuanSurat = $isHima
+            ? 'Ketua Program Studi ' . ($user->effectiveProdi() ?? ($user->prodi ?? '-')) . ' (Pembina HIMA)'
+            : 'Bagian Umum & Perlengkapan (Sarpras) / BKHM ITG';
+
         $letter = Letter::create([
             'user_id'         => $user->id,
             'peminjaman_id'   => $peminjaman->id,
@@ -357,7 +376,7 @@ class PeminjamanController extends Controller
             'lampiran'        => '1 Berkas',
             'content'         => "Sehubungan dengan akan dilaksanakannya kegiatan {$request->nama_kegiatan}, kami memohon izin peminjaman peralatan sarpras kampus berupa {$daftarBarangStr} pada rentang tanggal {$waktuFormatted}.\n\nAlasan/Tujuan: Pelaksanaan kegiatan {$request->nama_kegiatan}",
             'metadata'        => [
-                'tujuan'             => 'Bagian Umum & Perlengkapan (Sarpras) / BKHM ITG',
+                'tujuan'             => $tujuanSurat,
                 'lampiran'           => '1 Berkas',
                 'nama_alat_tempat'   => $daftarBarangStr,
                 'waktu_penggunaan'   => $waktuFormatted,
@@ -371,14 +390,20 @@ class PeminjamanController extends Controller
 
         DigitalSignatureService::signMany($letter, $penandatanganList, $user);
 
-        \App\Services\NotifikasiService::kirimKeRole('bkhm', 'Peminjaman barang baru diajukan oleh ' . Auth::user()->name . ': "' . $request->nama_kegiatan . '".');
+        if ($isHima) {
+            \App\Services\NotifikasiService::kirimKeProdiPengusul($user, 'Peminjaman barang/alat HIMA diajukan oleh ' . $user->name . ': "' . $request->nama_kegiatan . '".');
+            return redirect()->route('peminjaman.barang.index')->with('success', 'Pengajuan peminjaman barang/alat HIMA berhasil dikirim ke Program Studi Anda untuk persetujuan.');
+        }
+
+        \App\Services\NotifikasiService::kirimKeRole('bkhm', 'Peminjaman barang baru diajukan oleh ' . $user->name . ': "' . $request->nama_kegiatan . '".');
         return redirect()->route('peminjaman.barang.index')->with('success', 'Pengajuan peminjaman barang berhasil dikirim dan menunggu konfirmasi BKHM.');
     }
 
-    // Verifikasi (digunakan oleh BKHM, Sarpras Ruangan, & Sarpras Barang)
+    // Verifikasi (digunakan oleh Prodi untuk HIMA, serta BKHM & Sarpras untuk Non-HIMA)
     public function antrian()
     {
-        $role = Auth::user()->roles->first()->name;
+        $currentUser = Auth::user();
+        $role = $currentUser->roles->first()->name;
         
         $antrian_tempat = collect();
         $antrian_barang = collect();
@@ -388,16 +413,38 @@ class PeminjamanController extends Controller
             $antrian_tempat = PeminjamanTempat::with(['user', 'ruangan'])->latest()->get();
             $antrian_barang = PeminjamanBarang::with('user')->latest()->get();
             $barangDipinjam = PeminjamanBarang::with('user')->where('status_akhir', 'Sedang Digunakan')->latest()->get();
+        } elseif ($role === 'prodi') {
+            $antrian_tempat = PeminjamanTempat::where('status_prodi', 'pending')
+                ->forProdiUser($currentUser)
+                ->with(['user', 'ruangan'])
+                ->latest()
+                ->get();
+            $antrian_barang = PeminjamanBarang::where('status_prodi', 'pending')
+                ->forProdiUser($currentUser)
+                ->with('user')
+                ->latest()
+                ->get();
         } elseif ($role === 'bkhm') {
-            $antrian_tempat = PeminjamanTempat::where('status_bkhm', 'pending')->with(['user', 'ruangan'])->latest()->get();
-            $antrian_barang = PeminjamanBarang::where('status_bkhm', 'pending')->with('user')->latest()->get();
-        }
-        elseif ($role === 'sarpras') {
-            // Q-SAR-01: role Sarpras disatukan (ruangan + barang).
-            // Hanya memproses peminjaman yang sudah ACC BKHM.
-            $antrian_tempat = PeminjamanTempat::where('status_bkhm', 'disetujui')->where('status_sarpras', 'pending')->with(['user', 'ruangan'])->latest()->get();
-            $antrian_barang = PeminjamanBarang::where('status_bkhm', 'disetujui')->where('status_sarpras', 'pending')->with('user')->latest()->get();
-            // BASE-06: barang yang sedang dipinjam & perlu validasi kembali
+            $antrian_tempat = PeminjamanTempat::whereNull('status_prodi')->where('status_bkhm', 'pending')->with(['user', 'ruangan'])->latest()->get();
+            $antrian_barang = PeminjamanBarang::whereNull('status_prodi')->where('status_bkhm', 'pending')->with('user')->latest()->get();
+        } elseif ($role === 'sarpras') {
+            // Q-SAR-01: role Sarpras memproses peminjaman Non-HIMA yang sudah ACC BKHM serta HIMA yang sudah ACC Prodi.
+            $antrian_tempat = PeminjamanTempat::where('status_sarpras', 'pending')
+                ->where(function ($q) {
+                    $q->where('status_prodi', 'disetujui')
+                        ->orWhere(fn ($sub) => $sub->whereNull('status_prodi')->where('status_bkhm', 'disetujui'));
+                })
+                ->with(['user', 'ruangan'])
+                ->latest()
+                ->get();
+            $antrian_barang = PeminjamanBarang::where('status_sarpras', 'pending')
+                ->where(function ($q) {
+                    $q->where('status_prodi', 'disetujui')
+                        ->orWhere(fn ($sub) => $sub->whereNull('status_prodi')->where('status_bkhm', 'disetujui'));
+                })
+                ->with('user')
+                ->latest()
+                ->get();
             $barangDipinjam = PeminjamanBarang::with('user')->where('status_akhir', 'Sedang Digunakan')->latest()->get();
         }
 
@@ -406,13 +453,39 @@ class PeminjamanController extends Controller
 
     public function prosesTempat(Request $request, PeminjamanTempat $peminjaman)
     {
-        $role = Auth::user()->roles->first()->name;
+        $currentUser = Auth::user();
+        $role = $currentUser->roles->first()->name;
         $status = $request->aksi === 'setuju' ? 'disetujui' : 'ditolak';
-        
+
+        if ($role === 'prodi') {
+            abort_unless($peminjaman->status_prodi === 'pending' && $currentUser->matchesProdiUser($peminjaman->user), 403, 'Anda tidak berhak memproses peminjaman ruangan HIMA ini.');
+
+            $peminjaman->status_prodi = $status;
+            $peminjaman->status_akhir = $status === 'ditolak' ? 'Ditolak Prodi' : 'Proses Sarpras';
+
+            if ($status === 'ditolak') {
+                $peminjaman->catatan_penolakan = $request->catatan;
+                \App\Services\NotifikasiService::kirim($peminjaman->user_id, 'Permohonan peminjaman ruangan "' . $peminjaman->nama_kegiatan . '" ditolak oleh Kaprodi. Alasan: ' . ($request->catatan ?: '-'));
+            } else {
+                \App\Services\DigitalSignatureService::sign($peminjaman, $currentUser, 'prodi');
+                \App\Services\NotifikasiService::kirim($peminjaman->user_id, 'Permohonan peminjaman ruangan "' . $peminjaman->nama_kegiatan . '" telah disetujui Kaprodi dan diteruskan ke Sarpras.');
+                \App\Services\NotifikasiService::kirimKeRole('sarpras', 'Peminjaman ruangan HIMA "' . $peminjaman->nama_kegiatan . '" (' . ($peminjaman->ruangan?->nama_ruangan ?? '-') . ') dari ' . ($peminjaman->user?->name ?? 'HIMA') . ' telah disetujui Kaprodi dan menunggu verifikasi Sarpras.');
+            }
+
+            $peminjaman->save();
+            return redirect()->back()->with('success', 'Verifikasi peminjaman tempat oleh Prodi berhasil disimpan.');
+        }
+
         if ($role === 'bkhm') {
+            abort_if(! empty($peminjaman->status_prodi), 403, 'Peminjaman fasilitas HIMA diproses melalui Program Studi ke Sarpras.');
             $peminjaman->status_bkhm = $status;
             $peminjaman->status_akhir = $status === 'ditolak' ? 'Ditolak BKHM' : 'Proses Sarpras';
         } elseif ($role === 'sarpras') {
+            if (! empty($peminjaman->status_prodi)) {
+                abort_unless($peminjaman->status_prodi === 'disetujui', 403, 'Peminjaman ruangan HIMA harus disetujui Program Studi terlebih dahulu.');
+            } else {
+                abort_unless($peminjaman->status_bkhm === 'disetujui', 403, 'Peminjaman ruangan harus disetujui BKHM terlebih dahulu.');
+            }
             $peminjaman->status_sarpras = $status;
             $peminjaman->status_akhir = $status === 'ditolak' ? 'Ditolak Sarpras' : 'Selesai / Disetujui';
         }
@@ -429,17 +502,43 @@ class PeminjamanController extends Controller
 
     public function prosesBarang(Request $request, PeminjamanBarang $peminjaman)
     {
-        $role = Auth::user()->roles->first()->name;
+        $currentUser = Auth::user();
+        $role = $currentUser->roles->first()->name;
         $status = $request->aksi === 'setuju' ? 'disetujui' : 'ditolak';
-        
+
+        if ($role === 'prodi') {
+            abort_unless($peminjaman->status_prodi === 'pending' && $currentUser->matchesProdiUser($peminjaman->user), 403, 'Anda tidak berhak memproses peminjaman barang HIMA ini.');
+
+            $peminjaman->status_prodi = $status;
+            $peminjaman->status_akhir = $status === 'ditolak' ? 'Ditolak Prodi' : 'Proses Sarpras';
+
+            if ($status === 'ditolak') {
+                $peminjaman->catatan_penolakan = $request->catatan;
+                \App\Services\NotifikasiService::kirim($peminjaman->user_id, 'Permohonan peminjaman barang/alat "' . $peminjaman->nama_kegiatan . '" ditolak oleh Kaprodi. Alasan: ' . ($request->catatan ?: '-'));
+            } else {
+                \App\Services\DigitalSignatureService::sign($peminjaman, $currentUser, 'prodi');
+                \App\Services\NotifikasiService::kirim($peminjaman->user_id, 'Permohonan peminjaman barang/alat "' . $peminjaman->nama_kegiatan . '" telah disetujui Kaprodi dan diteruskan ke Sarpras.');
+                \App\Services\NotifikasiService::kirimKeRole('sarpras', 'Peminjaman alat/barang HIMA "' . $peminjaman->nama_kegiatan . '" oleh ' . ($peminjaman->user?->name ?? 'HIMA') . ' telah disetujui Kaprodi dan menunggu verifikasi Sarpras.');
+            }
+
+            $peminjaman->save();
+            return redirect()->back()->with('success', 'Verifikasi peminjaman barang oleh Prodi berhasil disimpan.');
+        }
+
         if ($role === 'bkhm') {
+            abort_if(! empty($peminjaman->status_prodi), 403, 'Peminjaman peralatan HIMA diproses melalui Program Studi ke Sarpras.');
             $peminjaman->status_bkhm = $status;
             $peminjaman->status_akhir = $status === 'ditolak' ? 'Ditolak BKHM' : 'Proses Sarpras';
         } elseif ($role === 'sarpras') {
+            if (! empty($peminjaman->status_prodi)) {
+                abort_unless($peminjaman->status_prodi === 'disetujui', 403, 'Peminjaman peralatan HIMA harus disetujui Program Studi terlebih dahulu.');
+            } else {
+                abort_unless($peminjaman->status_bkhm === 'disetujui', 403, 'Peminjaman peralatan harus disetujui BKHM terlebih dahulu.');
+            }
             $peminjaman->status_sarpras = $status;
             $peminjaman->status_akhir = $status === 'ditolak' ? 'Ditolak Sarpras' : 'Sedang Digunakan';
 
-            // BASE-06: stok berkurang saat barang divalidasi keluar.
+            // BASE-06: stok berkurang saat barang divalidasi keluar oleh Sarpras.
             if ($status === 'disetujui') {
                 foreach ($peminjaman->kebutuhan_barang as $item) {
                     $barang = MasterBarang::find($item['id_barang']);
@@ -460,7 +559,7 @@ class PeminjamanController extends Controller
         return redirect()->back()->with('success', 'Verifikasi peminjaman barang berhasil disimpan.');
     }
 
-    // BASE-06: validasi barang kembali & pemulihan stok
+    // BASE-06: validasi barang kembali & pemulihan stok (Sarpras)
     public function kembalikanBarang(PeminjamanBarang $peminjaman)
     {
         $role = Auth::user()->roles->first()->name;
@@ -488,17 +587,25 @@ class PeminjamanController extends Controller
 
     public function cetakTempat(PeminjamanTempat $peminjaman)
     {
-        if ($peminjaman->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['admin', 'bkhm', 'sarpras'])) {
+        $user = Auth::user();
+        $allowed = $peminjaman->user_id === $user->id
+            || $user->hasAnyRole(['admin', 'bkhm', 'sarpras'])
+            || ($user->hasRole('prodi') && $user->matchesProdiUser($peminjaman->user))
+            || ($user->hasRole('dekanat') && $user->matchesDekanatUser($peminjaman->user));
+        if (! $allowed) {
             abort(403);
         }
 
         $peminjaman->load(['user', 'ruangan']);
         $konfig = \App\Models\Konfigurasi::pluck('nilai_konfigurasi', 'nama_konfigurasi');
 
-        $signature = \App\Models\TandaTanganDigital::where('signable_type', get_class($peminjaman))
+        $signatures = \App\Models\TandaTanganDigital::where('signable_type', get_class($peminjaman))
             ->where('signable_id', $peminjaman->id)
             ->latest()
-            ->first();
+            ->get();
+
+        $signature = $signatures->firstWhere('role', 'sarpras') ?? $signatures->first();
+        $prodiSignature = $signatures->firstWhere('role', 'prodi');
 
         if (! $signature && in_array($peminjaman->status_akhir, ['Selesai / Disetujui', 'Disetujui'])) {
             $signature = \App\Services\DigitalSignatureService::sign($peminjaman, Auth::user(), 'sarpras');
@@ -506,22 +613,30 @@ class PeminjamanController extends Controller
 
         $qrCodeDataUri = $signature ? \App\Services\DigitalSignatureService::generateQrCodeDataUri($signature->verification_url, 120) : null;
 
-        return view('peminjaman.cetak_tempat', compact('peminjaman', 'konfig', 'signature', 'qrCodeDataUri'));
+        return view('peminjaman.cetak_tempat', compact('peminjaman', 'konfig', 'signature', 'prodiSignature', 'qrCodeDataUri'));
     }
 
     public function cetakBarang(PeminjamanBarang $peminjaman)
     {
-        if ($peminjaman->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['admin', 'bkhm', 'sarpras'])) {
+        $user = Auth::user();
+        $allowed = $peminjaman->user_id === $user->id
+            || $user->hasAnyRole(['admin', 'bkhm', 'sarpras'])
+            || ($user->hasRole('prodi') && $user->matchesProdiUser($peminjaman->user))
+            || ($user->hasRole('dekanat') && $user->matchesDekanatUser($peminjaman->user));
+        if (! $allowed) {
             abort(403);
         }
 
         $peminjaman->load('user');
         $konfig = \App\Models\Konfigurasi::pluck('nilai_konfigurasi', 'nama_konfigurasi');
 
-        $signature = \App\Models\TandaTanganDigital::where('signable_type', get_class($peminjaman))
+        $signatures = \App\Models\TandaTanganDigital::where('signable_type', get_class($peminjaman))
             ->where('signable_id', $peminjaman->id)
             ->latest()
-            ->first();
+            ->get();
+
+        $signature = $signatures->firstWhere('role', 'sarpras') ?? $signatures->first();
+        $prodiSignature = $signatures->firstWhere('role', 'prodi');
 
         if (! $signature && in_array($peminjaman->status_akhir, ['Disetujui', 'Sedang Digunakan', 'Dikembalikan'])) {
             $signature = \App\Services\DigitalSignatureService::sign($peminjaman, Auth::user(), 'sarpras');
@@ -529,7 +644,7 @@ class PeminjamanController extends Controller
 
         $qrCodeDataUri = $signature ? \App\Services\DigitalSignatureService::generateQrCodeDataUri($signature->verification_url, 120) : null;
 
-        return view('peminjaman.cetak_barang', compact('peminjaman', 'konfig', 'signature', 'qrCodeDataUri'));
+        return view('peminjaman.cetak_barang', compact('peminjaman', 'konfig', 'signature', 'prodiSignature', 'qrCodeDataUri'));
     }
 }
 

@@ -70,7 +70,7 @@ class TandaTanganDigital extends Model
         $jabatan = strtolower($this->jabatan_penandatangan ?? '');
 
         // Kategori Dosen / Pimpinan / Pembina (WR3, BKHM, Bendahara, Satgas, dsb)
-        if (in_array($role, ['wr3', 'bkhm', 'bendahara', 'wr3_lpj', 'bkhm_lpj', 'satgas_ppks', 'pembina', 'pembimbing', 'kaprodi', 'dekan', 'dosen']) 
+        if (in_array($role, ['wr3', 'bkhm', 'bendahara', 'wr3_lpj', 'bkhm_lpj', 'prodi_lpj', 'dekanat_lpj', 'satgas_ppks', 'pembina', 'pembimbing', 'kaprodi', 'prodi', 'dekan', 'dekanat', 'dosen']) 
             || str_contains($jabatan, 'rektor') 
             || str_contains($jabatan, 'bkhm') 
             || str_contains($jabatan, 'bendahara kampus')
@@ -106,8 +106,11 @@ class TandaTanganDigital extends Model
     public function getRoleBadgeLabelAttribute(): string
     {
         return match (strtolower($this->role ?? '')) {
-            'prodi'      => 'Pembina Himpunan (Kaprodi)',
-            'satgas_ppks'=> 'Satgas PPKS ITG',
+            'prodi'       => 'Pembina Himpunan (Kaprodi)',
+            'dekanat'     => 'Dekanat Fakultas',
+            'prodi_lpj'   => 'Verifikasi LPJ (Kaprodi)',
+            'dekanat_lpj' => 'Pengesahan LPJ (Dekanat)',
+            'satgas_ppks' => 'Satgas PPKPT ITG',
             'ormawa_lpj' => 'Pelapor LPJ (Ormawa)',
             'bkhm_lpj'   => 'Verifikasi LPJ (BKHM)',
             'wr3_lpj'    => 'Pengesahan LPJ (WR3)',

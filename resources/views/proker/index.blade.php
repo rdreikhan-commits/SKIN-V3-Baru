@@ -5,13 +5,17 @@
                 <h2 class="font-bold text-xl text-slate-900 leading-tight">
                     @hasrole('prodi')
                         {{ __('Monitoring Program Kerja Himpunan Mahasiswa') }}
+                    @elseif(auth()->user()->hasRole('dekanat'))
+                        {{ __('Monitoring Program Kerja HIMA Fakultas') }}
                     @else
                         {{ __('Daftar Program Kerja Tahunan') }}
                     @endhasrole
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
                     @hasrole('prodi')
-                        Pemantauan rencana kegiatan dan program kerja Himpunan Mahasiswa binaan Program Studi {{ auth()->user()->prodi ?? '' }}.
+                        Pemantauan &amp; persetujuan rencana kegiatan Himpunan Mahasiswa binaan Program Studi {{ auth()->user()->effectiveProdi() ?? auth()->user()->prodi ?? '' }}.
+                    @elseif(auth()->user()->hasRole('dekanat'))
+                        Pemantauan program kerja seluruh HIMA di lingkungan {{ auth()->user()->effectiveFakultas() ?? auth()->user()->fakultas ?? 'Fakultas' }}.
                     @else
                         Rencana program kerja organisasi mahasiswa dan monitoring pengawasan oleh Badan Perwakilan Mahasiswa (BPM).
                     @endhasrole

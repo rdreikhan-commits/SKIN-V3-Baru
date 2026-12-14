@@ -39,9 +39,9 @@ class NudgeController extends Controller
         $targetLabel = $pengajuan->targetLembagaLabel();
         $pengajuName = $user->name;
 
-        // 1. Kirim notifikasi in-app ke seluruh akun lembaga pemeriksa
+        // 1. Kirim notifikasi in-app ke akun lembaga pemeriksa yang membawahi pengajuan ini
         $pesanNotif = "🔔 [PENGINGAT CEPAT] {$pengajuName} mengirimkan pengingat untuk peninjauan proposal \"{$pengajuan->nama_kegiatan}\".";
-        NotifikasiService::kirimKeRole($targetRole, $pesanNotif);
+        NotifikasiService::kirimKeVerifikatorPengajuan($targetRole, $pengajuan, $pesanNotif);
 
         // 2. Catat jejak audit di thread komunikasi pengajuan
         KomunikasiPengajuan::create([

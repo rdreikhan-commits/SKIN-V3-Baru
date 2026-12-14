@@ -54,7 +54,11 @@
                                 @elserole('bpm')
                                     Panduan verifikasi anggaran legislatif, pengawasan anggaran seluruh ormawa, dan penerbitan surat peringatan untuk pengurus BPM.
                                 @elserole('satgas_ppks')
-                                    Panduan audit pakta integritas kegiatan berisiko dan penerbitan Surat Peringatan (SP) etika oleh Satgas PPKS.
+                                    Panduan telaah matriks risiko R1–R5, berita acara R4, dan penerbitan Surat Peringatan (SP) etika oleh Satgas PPKPT.
+                                @elserole('prodi')
+                                    Panduan verifikasi izin kegiatan Himpunan Mahasiswa (HIMA) di tingkat Program Studi pada jalur SOTK Dua Kamar.
+                                @elserole('dekanat')
+                                    Panduan verifikasi izin kegiatan Himpunan Mahasiswa (HIMA) di tingkat Fakultas/Dekanat dan routing ke Satgas PPKPT (R3/R4) atau BKHM &amp; WR3 (R1/R2).
                                 @elserole('bkhm')
                                     Panduan verifikasi tingkat institusi, verifikasi prestasi lomba, pengelolaan saldo kas ormawa, dan kurasi berita kampus.
                                 @elserole('wr3')
@@ -134,7 +138,7 @@
                                     <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Pengajuan Proposal &amp; RAB (Ormawa)</h4>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800">Ormawa</span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-1">Ormawa mengisi formulir atau <strong>Generator Proposal Otomatis (3 Format: Kegiatan, Barang, Lomba)</strong>. Untuk kegiatan berisiko tinggi / menginap, centang opsi <em>Izin Satgas PPKS</em>.</p>
+                                <p class="text-xs text-slate-600 mt-1">Ormawa mengisi formulir serta instrumen <strong>Identifikasi Risiko &amp; Rekomendasi Satgas PPKPT (R1–R5)</strong> otomatis (tanpa centang manual). Barang murni tidak memerlukan form risiko kegiatan.</p>
                             </div>
                         </div>
 
@@ -143,10 +147,10 @@
                             <span class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[10px] flex items-center justify-center ring-4 ring-white">2</span>
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-100/70 transition">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Telaah Awal &amp; Sinkronisasi Kalender (BEM)</h4>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800">BEM</span>
+                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Jalur Dua Kamar: HIMA (Prodi &rarr; Dekanat) vs UKM (BEM &rarr; BPM)</h4>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800">Prodi/Dekanat &amp; BEM/BPM</span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-1">Kementerian BEM menelaah seluruh usulan kegiatan ormawa (HIMA &amp; UKM) untuk keselarasan kalender kampus sebelum diteruskan ke parlemen BPM.</p>
+                                <p class="text-xs text-slate-600 mt-1"><strong>HIMA</strong> diverifikasi oleh <strong>Kaprodi &rarr; Dekanat</strong> (tanpa BEM/BPM). <strong>UKM / Non-HIMA</strong> diverifikasi berjenjang melalui <strong>BEM &rarr; BPM</strong>.</p>
                             </div>
                         </div>
 
@@ -155,10 +159,10 @@
                             <span class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-indigo-700 text-white font-bold text-[10px] flex items-center justify-center ring-4 ring-white">3</span>
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-100/70 transition">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Verifikasi Anggaran &amp; Routing Jalur (BPM)</h4>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800">BPM</span>
+                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Klasifikasi Otomatis R1–R5 &amp; Lapisan Satgas PPKPT</h4>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800">Otomatis R1–R5</span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-1">Komisi Anggaran BPM memeriksa pos biaya RAB dan mengarahkan: jika dicentang butuh izin PPKS diteruskan ke <strong>Satgas PPKS</strong>, atau langsung bypass ke <strong>BKHM</strong> jika berisiko rendah/pengadaan/lomba.</p>
+                                <p class="text-xs text-slate-600 mt-1"><strong>R1</strong> jalur reguler, <strong>R2</strong> kirim notifikasi &amp; checklist ke Satgas, <strong>R3/R4</strong> wajib telaah &amp; rekomendasi tertulis Satgas PPKPT (R4 wajib berita acara), <strong>R5</strong> diblokir otomatis.</p>
                             </div>
                         </div>
 
@@ -167,10 +171,10 @@
                             <span class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-amber-600 text-white font-bold text-[10px] flex items-center justify-center ring-4 ring-white">4</span>
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-100/70 transition">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Audit Mitigasi PPKS &amp; Administrasi Institusi (BKHM)</h4>
+                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Telaah Satgas PPKPT &amp; Verifikasi / Mengetahui BKHM</h4>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">Satgas &amp; BKHM</span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-1">Satgas PPKS mengaudit pakta integritas (bila dicentang), dilanjutkan BKHM yang memverifikasi kelayakan legalitas, ketersediaan sarana, dan alokasi saldo kas ormawa ke WR3.</p>
+                                <p class="text-xs text-slate-600 mt-1">BKHM menyetujui pengajuan UKM (dan berstatus <em>Mengetahui</em> pada izin kegiatan HIMA SOTK Dua Kamar) serta meneruskan berkas ke WR III.</p>
                             </div>
                         </div>
 
@@ -204,9 +208,9 @@
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-100/70 transition">
                                 <div class="flex items-center justify-between">
                                     <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Pelaporan Pertanggungjawaban (LPJ 3 Format)</h4>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-100 text-rose-800">Ormawa &amp; Verifikator</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-100 text-rose-800">Kaprodi &amp; Dekanat / BKHM</span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-1">Ormawa mengunggah LPJ maksimal 14 hari kalender menggunakan 3 template khusus (Kegiatan, Barang, atau Lomba) untuk diverifikasi oleh BKHM.</p>
+                                <p class="text-xs text-slate-600 mt-1">Ormawa mengunggah LPJ maksimal 14 hari kalender (Kegiatan, Barang, atau Lomba). Khusus <strong>HIMA</strong>, LPJ disahkan oleh <strong>Kaprodi &rarr; Dekanat</strong>; sedangkan <strong>UKM/Non-HIMA</strong> diverifikasi hingga BKHM.</p>
                             </div>
                         </div>
                     </div>
@@ -220,20 +224,20 @@
                         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50">
                             <h4 class="font-bold text-slate-900 flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center text-xs font-bold">1</span>
-                                Pengajuan Proposal Cepat &amp; Generator Naskah
+                                Pengajuan Proposal Cepat &amp; Generator Naskah (+ TOR)
                             </h4>
                             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                                Anda memiliki dua opsi: mengunggah naskah proposal PDF mandiri di menu <strong>Daftar Pengajuan</strong>, atau menggunakan menu <strong>Generator Dokumen Proposal</strong> untuk menghasilkan naskah dinas resmi ber-kop dan lembar penandatangan otomatis.
+                                Anda dapat mengunggah naskah proposal PDF mandiri di menu <strong>Daftar Pengajuan</strong> atau memakai <strong>Generator Dokumen Proposal</strong> (dilengkapi opsi lampiran <strong>TOR Kegiatan</strong>). Untuk HIMA, alur persetujuan berjalan melalui <strong>Kaprodi &rarr; Dekanat</strong> dan lapisan Satgas PPKPT sesuai tingkat risiko (R1–R5).
                             </p>
                         </div>
 
                         <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/50">
                             <h4 class="font-bold text-slate-900 flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center text-xs font-bold">2</span>
-                                Peminjaman Ruangan &amp; Sarana Sarpras
+                                Peminjaman Ruangan &amp; Sarana Prasarana
                             </h4>
                             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                                Cek jadwal okupansi ruangan sebelum mengajukan kegiatan melalui menu <strong>Peminjaman Tempat &amp; Barang</strong>. Pengajuan ruangan akan diverifikasi secara paralel oleh BKHM dan Bagian Sarpras.
+                                Cek jadwal okupansi ruangan sebelum mengajukan kegiatan melalui menu <strong>Peminjaman Tempat &amp; Barang</strong>. Khusus <strong>HIMA</strong>, permohonan ruangan &amp; alat diverifikasi terlebih dahulu oleh <strong>Kaprodi</strong> sebelum ke Bagian <strong>Sarpras</strong>.
                             </p>
                         </div>
 
@@ -243,7 +247,53 @@
                                 Monitoring Pencairan &amp; Disiplin LPJ
                             </h4>
                             <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                                Perhatikan status tahapan termin dana Anda. Unggah berkas LPJ tepat waktu di menu <strong>Monitoring LPJ</strong> untuk menghindari sanksi penangguhan hak pengajuan atau Surat Peringatan (SP) dari BPM/BKHM.
+                                Perhatikan status tahapan termin dana Anda. Unggah berkas LPJ tepat waktu di menu <strong>Monitoring LPJ</strong> (HIMA disahkan oleh <strong>Kaprodi &rarr; Dekanat</strong>, UKM oleh BKHM) untuk menghindari Surat Peringatan (SP).
+                            </p>
+                        </div>
+                    </div>
+                    @endrole
+
+                    @role('prodi')
+                    <div class="space-y-3">
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-indigo-50/50 border-indigo-200">
+                            <h4 class="font-bold text-indigo-950 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-200 text-indigo-900 flex items-center justify-center text-xs font-bold">1</span>
+                                Pembina HIMA: ACC Proker, Proposal &amp; Peminjaman Sarpras
+                            </h4>
+                            <p class="text-xs text-indigo-900 mt-1 leading-relaxed">
+                                Kaprodi menyetujui <strong>Program Kerja HIMA</strong>, menelaah proposal kegiatan HIMA Prodi sebelum ke Dekanat, serta memverifikasi permohonan <strong>Peminjaman Sarpras &amp; Alat HIMA</strong> sebelum diteruskan ke Bagian Sarpras.
+                            </p>
+                        </div>
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-emerald-50/50 border-emerald-200">
+                            <h4 class="font-bold text-emerald-950 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-200 text-emerald-900 flex items-center justify-center text-xs font-bold">2</span>
+                                Pengesahan LPJ &amp; Transparansi Dana HIMA Binaan
+                            </h4>
+                            <p class="text-xs text-emerald-900 mt-1 leading-relaxed">
+                                Kaprodi memverifikasi tahap awal <strong>LPJ HIMA</strong> sebelum ke Dekanat, memantau realisasi pagu, sisa kas, &amp; bukti transfer pada menu <strong>Transparansi Dana HIMA</strong>, serta memonitor kegiatan, prestasi, arsip, dan SP di lingkup Prodi.
+                            </p>
+                        </div>
+                    </div>
+                    @endrole
+
+                    @role('dekanat')
+                    <div class="space-y-3">
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-indigo-50/50 border-indigo-200">
+                            <h4 class="font-bold text-indigo-950 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-indigo-200 text-indigo-900 flex items-center justify-center text-xs font-bold">1</span>
+                                Otorisasi Tingkat Fakultas (2 Fakultas &amp; 5 Prodi/HIMA)
+                            </h4>
+                            <p class="text-xs text-indigo-900 mt-1 leading-relaxed">
+                                Dekanat mengesahkan izin kegiatan HIMA lintas prodi di fakultasnya. Risiko <strong>R1/R2</strong> diteruskan ke <strong>BKHM (Mengetahui) &rarr; WR3</strong>, sedangkan <strong>R3/R4</strong> melalui telaah <strong>Satgas PPKPT</strong> terlebih dahulu.
+                            </p>
+                        </div>
+                        <div class="border border-slate-200 rounded-2xl p-4 bg-emerald-50/50 border-emerald-200">
+                            <h4 class="font-bold text-emerald-950 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-emerald-200 text-emerald-900 flex items-center justify-center text-xs font-bold">2</span>
+                                Pengesahan Final LPJ HIMA &amp; Transparansi Anggaran
+                            </h4>
+                            <p class="text-xs text-emerald-900 mt-1 leading-relaxed">
+                                Dekanat memberikan pengesahan akhir (TTD Digital QR) untuk <strong>LPJ HIMA</strong> setelah diverifikasi Kaprodi, serta mengawasi serapan pagu, saldo kas, mutasi anggaran, dan prestasi seluruh HIMA di fakultas melalui <strong>Transparansi Dana HIMA</strong>.
                             </p>
                         </div>
                     </div>

@@ -18,10 +18,10 @@ class KomunikasiController extends Controller
         $user = Auth::user();
         $role = $user->roles->first()?->name;
 
-        $isVerifikator = in_array($role, ['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin'], true);
+        $isVerifikator = in_array($role, ['prodi', 'dekanat', 'satgas_ppks', 'bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin'], true);
         $isOwner = $pengajuan->user_id === $user->id;
 
-        abort_unless($isOwner || $isVerifikator, 403, 'Aksi tidak diizinkan.');
+        abort_unless($isOwner || ($isVerifikator && $pengajuan->canBeAccessedBy($user)), 403, 'Aksi tidak diizinkan.');
 
         $request->validate([
             'pesan' => 'required|string|max:2000',
@@ -37,14 +37,17 @@ class KomunikasiController extends Controller
         if ($isOwner) {
             // Beri tahu verifikator yang relevan saat ini.
             $targetRole = match ($pengajuan->state->name) {
+                'prodi_review', 'lpj_prodi_review' => 'prodi',
+                'dekanat_review', 'lpj_dekanat_review' => 'dekanat',
+                'ppks_review' => 'satgas_ppks',
                 'submitted' => 'bem',
                 'bem_approved' => 'bpm',
                 'bpm_approved' => 'bkhm',
-                'bkhm_approved' => 'wr3',
+                'bkhm_approved', 'lpj_wr3_review' => 'wr3',
                 'to_treasurer' => 'bendahara',
                 default => 'bkhm',
             };
-            NotifikasiService::kirimKeRole($targetRole, 'Pesan baru pada pengajuan "' . $pengajuan->nama_kegiatan . '".');
+            NotifikasiService::kirimKeVerifikatorPengajuan($targetRole, $pengajuan, 'Pesan baru pada pengajuan "' . $pengajuan->nama_kegiatan . '".');
         } else {
             NotifikasiService::kirim($pengajuan->user_id, 'Pesan baru dari verifikator pada pengajuan "' . $pengajuan->nama_kegiatan . '".');
         }

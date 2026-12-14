@@ -21,7 +21,7 @@
     <div class="py-8 bg-slate-50/50 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             
-            @php $isVerifikator = Auth::user()->hasAnyRole(['admin', 'bkhm', 'wr3', 'bpm']); @endphp
+            @php $isVerifikator = Auth::user()->hasAnyRole(['admin', 'bkhm', 'wr3', 'bpm', 'prodi', 'dekanat']); @endphp
 
             {{-- Main Table Card --}}
             <div class="bg-white border border-slate-200/80 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] p-6 space-y-4">
@@ -95,7 +95,7 @@
                                         $dotClass = 'bg-slate-400';
                                         $statusText = $pengajuan->state->label;
 
-                                        if ($pengajuan->state->name === 'funds_disbursed') {
+                                        if ($pengajuan->state->name === 'funds_disbursed' || ($pengajuan->isHima() && (float) $pengajuan->dana_diajukan <= 0 && $pengajuan->state->name === 'wr3_approved')) {
                                             if ($pengajuan->file_lpj) {
                                                 $chipClass = 'bg-amber-50 text-amber-800 border-amber-200/90';
                                                 $dotClass = 'bg-amber-500 animate-pulse';
@@ -109,6 +109,14 @@
                                             $chipClass = 'bg-emerald-50 text-emerald-700 border-emerald-200/90';
                                             $dotClass = 'bg-emerald-500';
                                             $statusText = 'Selesai & Dilegalisir';
+                                        } elseif ($pengajuan->state->name === 'lpj_prodi_review') {
+                                            $chipClass = 'bg-cyan-50 text-cyan-800 border-cyan-200/90';
+                                            $dotClass = 'bg-cyan-600 animate-pulse';
+                                            $statusText = 'Review Kaprodi';
+                                        } elseif ($pengajuan->state->name === 'lpj_dekanat_review') {
+                                            $chipClass = 'bg-indigo-50 text-indigo-800 border-indigo-200/90';
+                                            $dotClass = 'bg-indigo-600 animate-pulse';
+                                            $statusText = 'Verifikasi Dekanat';
                                         } elseif ($pengajuan->state->name === 'lpj_submitted') {
                                             $chipClass = 'bg-blue-50 text-blue-700 border-blue-200/90';
                                             $dotClass = 'bg-blue-600 animate-pulse';
@@ -123,6 +131,8 @@
                                         }
 
                                         $hasTtdOrmawa = (bool) $pengajuan->tandaTanganLpjOrmawa();
+                                        $hasTtdProdi = (bool) $pengajuan->tandaTanganLpjProdi();
+                                        $hasTtdDekanat = (bool) $pengajuan->tandaTanganLpjDekanat();
                                         $hasTtdBkhm = (bool) $pengajuan->tandaTanganLpjBkhm();
                                         $hasTtdWr3 = (bool) $pengajuan->tandaTanganLpjWr3();
                                     @endphp
@@ -132,14 +142,21 @@
                                             {{ $statusText }}
                                         </span>
 
-                                        @if($pengajuan->file_lpj || in_array($pengajuan->state->name, ['lpj_submitted', 'lpj_wr3_review', 'completed']))
+                                        @if($pengajuan->file_lpj || in_array($pengajuan->state->name, ['lpj_prodi_review', 'lpj_dekanat_review', 'lpj_submitted', 'lpj_wr3_review', 'completed']))
                                         <div class="inline-flex items-center gap-1 text-[10px] text-slate-500 font-medium bg-slate-100/80 px-2 py-0.5 rounded-md border border-slate-200/60" title="Status Legalisir TTD Digital">
                                             <span class="font-semibold text-slate-600">TTD:</span>
                                             <span class="{{ $hasTtdOrmawa ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="Ormawa (Pelapor)">Ormawa {!! $hasTtdOrmawa ? '&#10003;' : '&#8943;' !!}</span>
-                                            <span class="text-slate-300">&bull;</span>
-                                            <span class="{{ $hasTtdBkhm ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="BKHM (Konfirmasi)">BKHM {!! $hasTtdBkhm ? '&#10003;' : '&#8943;' !!}</span>
-                                            <span class="text-slate-300">&bull;</span>
-                                            <span class="{{ $hasTtdWr3 ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="WR3 (Pengesahan Akhir)">WR3 {!! $hasTtdWr3 ? '&#10003;' : '&#8943;' !!}</span>
+                                            @if($pengajuan->isHima())
+                                                <span class="text-slate-300">&bull;</span>
+                                                <span class="{{ $hasTtdProdi ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="Kaprodi (Verifikasi)">Kaprodi {!! $hasTtdProdi ? '&#10003;' : '&#8943;' !!}</span>
+                                                <span class="text-slate-300">&bull;</span>
+                                                <span class="{{ $hasTtdDekanat ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="Dekanat (Pengesahan Akhir)">Dekanat {!! $hasTtdDekanat ? '&#10003;' : '&#8943;' !!}</span>
+                                            @else
+                                                <span class="text-slate-300">&bull;</span>
+                                                <span class="{{ $hasTtdBkhm ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="BKHM (Konfirmasi)">BKHM {!! $hasTtdBkhm ? '&#10003;' : '&#8943;' !!}</span>
+                                                <span class="text-slate-300">&bull;</span>
+                                                <span class="{{ $hasTtdWr3 ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="WR3 (Pengesahan Akhir)">WR3 {!! $hasTtdWr3 ? '&#10003;' : '&#8943;' !!}</span>
+                                            @endif
                                         </div>
                                         @endif
                                     </div>
@@ -172,7 +189,7 @@
                                 {{-- Kolom Aksi --}}
                                 <x-table.td align="center" class="whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        @if($pengajuan->state->name === 'funds_disbursed' && $pengajuan->user_id === Auth::id())
+                                        @if($pengajuan->canUploadLpj() && $pengajuan->user_id === Auth::id())
                                             <a href="{{ route('lpj.create', $pengajuan) }}" 
                                                class="inline-flex items-center gap-1 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95">
                                                 <svg class="w-3.5 h-3.5 text-emerald-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
@@ -181,7 +198,12 @@
                                         @elseif($isVerifikator)
                                             <a href="{{ route('verifikasi.show', $pengajuan) }}" 
                                                class="inline-flex items-center gap-1 px-3.5 py-1.5 bg-[#0B1528] hover:bg-[#1E3A8A] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95">
-                                                @if(($pengajuan->state->name === 'lpj_submitted' && Auth::user()->hasRole('bkhm')) || ($pengajuan->state->name === 'lpj_wr3_review' && Auth::user()->hasRole('wr3')))
+                                                @if(
+                                                    ($pengajuan->state->name === 'lpj_prodi_review' && Auth::user()->hasRole('prodi'))
+                                                    || ($pengajuan->state->name === 'lpj_dekanat_review' && Auth::user()->hasRole('dekanat'))
+                                                    || ($pengajuan->state->name === 'lpj_submitted' && Auth::user()->hasRole('bkhm'))
+                                                    || ($pengajuan->state->name === 'lpj_wr3_review' && Auth::user()->hasRole('wr3'))
+                                                )
                                                     <span>Verifikasi LPJ</span>
                                                 @else
                                                     <span>Detail</span>

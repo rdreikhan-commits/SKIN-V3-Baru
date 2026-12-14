@@ -12,7 +12,9 @@
         'bpm' => 'Pengurus BPM ITG',
         'ormawa' => 'Pengurus Ormawa',
         'bendahara' => 'Bendahara Kampus',
-        'satgas_ppks' => 'Satgas PPKS ITG',
+        'satgas_ppks' => 'Satgas PPKPT ITG',
+        'prodi' => 'Ketua Program Studi',
+        'dekanat' => 'Dekanat Fakultas',
     ];
     $userRoleTitle = $roleMap[$rawRole] ?? (ucwords(str_replace('_', ' ', $rawRole ?? 'Pengguna Sistem')));
     $unreadNotifCount = \App\Models\Notifikasi::where('user_id', $avatarUser->id)->where('status_baca', 'belum')->count();

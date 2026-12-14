@@ -105,71 +105,95 @@
                         </div>
                         @endif
 
-                        @if($pengajuan->isKegiatan())
-                            @if($pengajuan->perlu_satgas_ppks)
-                            <div class="sm:col-span-2 p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 space-y-2">
-                                <div class="flex items-center justify-between flex-wrap gap-2">
-                                    <span class="text-xs font-bold text-rose-900 uppercase tracking-wider flex items-center gap-1.5">
-                                        🛡️ Instrumen Pengawasan Satgas PPKS (Wajib Izin Satgas)
-                                    </span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold {{ $pengajuan->kategori_kegiatan === 'menginap' ? 'bg-rose-100 text-rose-800' : ($pengajuan->kategori_kegiatan === 'luar_kampus' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') }}">
-                                        Lingkup: {{ ucwords(str_replace('_', ' ', $pengajuan->kategori_kegiatan ?? 'dalam_kampus')) }}
-                                    </span>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                    <div>
-                                        <span class="text-slate-500">Narahubung PIC Panitia:</span>
-                                        <p class="font-semibold text-slate-800">{{ $pengajuan->kontak_pic_ppks ?: '- Belum Ditentukan -' }}</p>
-                                    </div>
-                                    <div>
-                                        <span class="text-slate-500">Pakta Integritas Bebas Kekerasan Seksual:</span>
-                                        @if($pengajuan->file_pakta_ppks)
-                                            <p class="mt-0.5">
-                                                <a href="{{ route('dokumen.pakta-ppks', $pengajuan) }}" target="_blank" class="inline-flex items-center gap-1 font-bold text-rose-700 hover:text-rose-900 underline">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                                    Unduh / Lihat Pakta PPKS
-                                                </a>
-                                            </p>
-                                        @else
-                                            <p class="text-slate-400 italic">Tidak ada lampiran berkas khusus</p>
-                                        @endif
-                                    </div>
-                                    @if($pengajuan->catatan_prodi)
-                                    <div class="sm:col-span-2 bg-white/70 p-2 rounded border border-indigo-100">
-                                        <span class="font-bold text-indigo-900">Catatan Pembina Prodi:</span>
+                        @include('pengajuan.partials.satgas_risk_summary', ['pengajuan' => $pengajuan])
+
+                        @if($pengajuan->catatan_prodi || $pengajuan->catatan_dekanat || $pengajuan->catatan_ppks)
+                            <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                                @if($pengajuan->catatan_prodi)
+                                    <div class="bg-indigo-50/70 p-2.5 rounded-lg border border-indigo-200">
+                                        <span class="font-bold text-indigo-900">Catatan Kaprodi:</span>
                                         <p class="text-slate-700 mt-0.5">{{ $pengajuan->catatan_prodi }}</p>
                                     </div>
-                                    @endif
-                                    @if($pengajuan->catatan_ppks)
-                                    <div class="sm:col-span-2 bg-white/70 p-2 rounded border border-rose-100">
-                                        <span class="font-bold text-rose-900">Catatan Satgas PPKS:</span>
+                                @endif
+                                @if($pengajuan->catatan_dekanat)
+                                    <div class="bg-cyan-50/70 p-2.5 rounded-lg border border-cyan-200">
+                                        <span class="font-bold text-cyan-900">Catatan Dekanat:</span>
+                                        <p class="text-slate-700 mt-0.5">{{ $pengajuan->catatan_dekanat }}</p>
+                                    </div>
+                                @endif
+                                @if($pengajuan->catatan_ppks)
+                                    <div class="bg-rose-50/70 p-2.5 rounded-lg border border-rose-200">
+                                        <span class="font-bold text-rose-900">Catatan Satgas PPKPT:</span>
                                         <p class="text-slate-700 mt-0.5">{{ $pengajuan->catatan_ppks }}</p>
                                     </div>
-                                    @endif
-                                </div>
+                                @endif
                             </div>
-                            @else
-                            <div class="sm:col-span-2 p-3.5 rounded-xl border border-blue-200 bg-blue-50/60 flex items-start gap-3">
-                                <span class="text-2xl shrink-0 mt-0.5">🎪</span>
-                                <div class="text-xs text-blue-950 space-y-0.5">
-                                    <div class="font-bold text-blue-900">Kegiatan Internal / Rutin (Bypass Satgas PPKS)</div>
-                                    <p class="text-blue-800">
-                                        Pengusul menandai kegiatan ini tidak memerlukan rekomendasi/izin khusus Satgas PPKS ITG. Setelah disetujui BPM, berkas langsung diteruskan ke BKHM.
-                                    </p>
+                        @endif
+
+                        @if(!$pengajuan->satgasRiskAssessment)
+                            @if($pengajuan->jenis_pengajuan !== 'pengadaan_barang')
+                                <div class="sm:col-span-2 flex justify-end">
+                                    <a href="{{ route('pengajuan.surat-izin-pdf', $pengajuan) }}" target="_blank"
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+                                        📄 Unduh Surat Izin Standar (PDF)
+                                    </a>
                                 </div>
-                            </div>
                             @endif
-                        @else
-                        <div class="sm:col-span-2 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/60 flex items-start gap-3">
-                            <span class="text-2xl shrink-0 mt-0.5">🚀</span>
-                            <div class="text-xs text-emerald-950 space-y-0.5">
-                                <div class="font-bold text-emerald-900">Permohonan Dana Non-Kegiatan (Bypass Satgas PPKS)</div>
-                                <p class="text-emerald-800">
-                                    Pengajuan ini berkategori <strong>{{ $pengajuan->jenis_pengajuan_label }}</strong>. 
-                                    Karena tidak melibatkan aktivitas fisik/kerumunan mahasiswa, verifikasi tidak melalui Satgas PPKS dan diteruskan langsung dari BPM ke BKHM.
-                                </p>
-                            </div>
-                        </div>
+
+                            @if($pengajuan->isKegiatan())
+                                @if($pengajuan->perlu_satgas_ppks)
+                                <div class="sm:col-span-2 p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 space-y-2">
+                                    <div class="flex items-center justify-between flex-wrap gap-2">
+                                        <span class="text-xs font-bold text-rose-900 uppercase tracking-wider flex items-center gap-1.5">
+                                            🛡️ Instrumen Pengawasan Satgas PPKS (Wajib Izin Satgas)
+                                        </span>
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold {{ $pengajuan->kategori_kegiatan === 'menginap' ? 'bg-rose-100 text-rose-800' : ($pengajuan->kategori_kegiatan === 'luar_kampus' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') }}">
+                                            Lingkup: {{ ucwords(str_replace('_', ' ', $pengajuan->kategori_kegiatan ?? 'dalam_kampus')) }}
+                                        </span>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                        <div>
+                                            <span class="text-slate-500">Narahubung PIC Panitia:</span>
+                                            <p class="font-semibold text-slate-800">{{ $pengajuan->kontak_pic_ppks ?: '- Belum Ditentukan -' }}</p>
+                                        </div>
+                                        <div>
+                                            <span class="text-slate-500">Pakta Integritas Bebas Kekerasan Seksual:</span>
+                                            @if($pengajuan->file_pakta_ppks)
+                                                <p class="mt-0.5">
+                                                    <a href="{{ route('dokumen.pakta-ppks', $pengajuan) }}" target="_blank" class="inline-flex items-center gap-1 font-bold text-rose-700 hover:text-rose-900 underline">
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                                        Unduh / Lihat Pakta PPKS
+                                                    </a>
+                                                </p>
+                                            @else
+                                                <p class="text-slate-400 italic">Tidak ada lampiran berkas khusus</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                                @else
+                                <div class="sm:col-span-2 p-3.5 rounded-xl border border-blue-200 bg-blue-50/60 flex items-start gap-3">
+                                    <span class="text-2xl shrink-0 mt-0.5">🎪</span>
+                                    <div class="text-xs text-blue-950 space-y-0.5">
+                                        <div class="font-bold text-blue-900">Kegiatan Internal / Rutin (Bypass Satgas PPKS)</div>
+                                        <p class="text-blue-800">
+                                            Pengusul menandai kegiatan ini tidak memerlukan rekomendasi/izin khusus Satgas PPKS ITG. Setelah disetujui BPM, berkas langsung diteruskan ke BKHM.
+                                        </p>
+                                    </div>
+                                </div>
+                                @endif
+                            @else
+                                <div class="sm:col-span-2 p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/60 flex items-start gap-3">
+                                    <span class="text-2xl shrink-0 mt-0.5">🚀</span>
+                                    <div class="text-xs text-emerald-950 space-y-0.5">
+                                        <div class="font-bold text-emerald-900">Permohonan Dana Non-Kegiatan (Bypass Satgas PPKS)</div>
+                                        <p class="text-emerald-800">
+                                            Pengajuan ini berkategori <strong>{{ $pengajuan->jenis_pengajuan_label }}</strong>. 
+                                            Karena tidak melibatkan aktivitas fisik/kerumunan mahasiswa, verifikasi tidak melalui Satgas PPKS dan diteruskan langsung dari BPM ke BKHM.
+                                        </p>
+                                    </div>
+                                </div>
+                            @endif
                         @endif
                     </div>
 
@@ -239,7 +263,7 @@
                                 <span class="text-purple-600 font-bold">📑</span> Legalisir TTD Digital LPJ Kegiatan ({{ $sigLpj->count() }}/3)
                             </h4>
                             <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">
-                                {{ $sigLpj->count() === 3 ? 'Legalisir Penuh (Ormawa, BKHM, WR3)' : 'Proses Legalisir' }}
+                                {{ $sigLpj->count() === 3 ? ($pengajuan->isHima() ? 'Legalisir Penuh (HIMA, Kaprodi, Dekanat)' : 'Legalisir Penuh (Ormawa, BKHM, WR3)') : 'Proses Legalisir' }}
                             </span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -282,7 +306,9 @@
 
                     @if($pengajuan->state->name === 'draft')
                     @php
-                        $submitTarget = auth()->user()->hasRole('bpm') ? 'BKHM' : (auth()->user()->hasRole('bem') ? 'BPM' : 'BEM');
+                        $submitTarget = (auth()->user()->isHima() && $pengajuan->isKegiatan())
+                            ? 'Prodi (SOTK Dua Kamar)'
+                            : (auth()->user()->hasRole('bpm') ? 'BKHM' : (auth()->user()->hasRole('bem') ? 'BPM' : 'BEM'));
                     @endphp
                     <div class="mt-8 pt-4 border-t flex justify-end">
                         <form action="{{ route('pengajuan.ajukan', $pengajuan) }}" method="POST">
@@ -295,7 +321,7 @@
                     @endif
 
                     @php
-                        $canCancelInVerification = in_array($pengajuan->state->name, ['submitted', 'bem_approved', 'ppks_review', 'bpm_approved', 'bkhm_approved', 'wr3_approved', 'to_treasurer']) && $pengajuan->user_id === Auth::id();
+                        $canCancelInVerification = in_array($pengajuan->state->name, ['prodi_review', 'dekanat_review', 'submitted', 'bem_approved', 'ppks_review', 'bpm_approved', 'bkhm_approved', 'wr3_approved', 'to_treasurer']) && $pengajuan->user_id === Auth::id();
                     @endphp
                     @if($canCancelInVerification)
                     <div class="mt-8 pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200" x-data="{ showCancelModal: false }">
@@ -346,18 +372,22 @@
                     </div>
                     @endif
 
-                    @if($pengajuan->state->name === 'funds_disbursed' && $pengajuan->user_id === Auth::id())
+                    @if($pengajuan->canUploadLpj() && $pengajuan->user_id === Auth::id())
                     <div class="mt-8 pt-4 border-t">
                         <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                                        💰 Dana Telah Dicairkan
+                                        {{ $pengajuan->state->name === 'wr3_approved' ? '📋 Kegiatan Disahkan — Siap Pelaporan LPJ' : '💰 Dana Telah Dicairkan' }}
                                     </span>
                                 </div>
                                 <h4 class="font-bold text-emerald-950 text-sm mt-1.5">Langkah Selanjutnya: Unggah Laporan Pertanggungjawaban (LPJ)</h4>
                                 <p class="text-xs text-emerald-800 mt-0.5">
-                                    Dana kas sebesar <strong>Rp {{ number_format($pengajuan->dana_diajukan, 0, ',', '.') }}</strong> telah dicairkan oleh Bendahara. Setelah kegiatan selesai dilaksanakan, segera unggah dokumen LPJ format PDF beserta bukti transaksi/dokumentasi untuk menyelesaikan siklus anggaran dan membuka kembali akses pengajuan baru.
+                                    @if($pengajuan->isHima())
+                                        Setelah kegiatan HIMA selesai dilaksanakan, unggah dokumen LPJ format PDF untuk diverifikasi oleh <strong>Kaprodi</strong> dan disahkan oleh <strong>Dekanat Fakultas</strong>.
+                                    @else
+                                        Dana kas sebesar <strong>Rp {{ number_format($pengajuan->dana_diajukan, 0, ',', '.') }}</strong> telah dicairkan oleh Bendahara. Setelah kegiatan selesai dilaksanakan, segera unggah dokumen LPJ format PDF beserta bukti transaksi/dokumentasi untuk menyelesaikan siklus anggaran dan membuka kembali akses pengajuan baru.
+                                    @endif
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
@@ -376,7 +406,7 @@
                     </div>
                     @endif
 
-                    @if(in_array($pengajuan->state->name, ['lpj_submitted', 'lpj_wr3_review', 'completed']))
+                    @if(in_array($pengajuan->state->name, ['lpj_prodi_review', 'lpj_dekanat_review', 'lpj_submitted', 'lpj_wr3_review', 'completed']))
                     <div class="mt-8 pt-4 border-t">
                         <div class="p-4 {{ $pengajuan->state->name === 'completed' ? 'bg-green-50 border border-green-200' : 'bg-indigo-50 border border-indigo-200' }} rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                             <div>

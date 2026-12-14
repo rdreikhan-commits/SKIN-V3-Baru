@@ -21,12 +21,12 @@ class ProdiDanSatgasExpansionTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_admin_cannot_create_prodi_account_since_prodi_is_removed()
+    public function test_admin_can_create_prodi_and_dekanat_accounts_for_sotk_dua_kamar()
     {
         $admin = User::factory()->create();
         $admin->assignRole('admin');
 
-        $response = $this->actingAs($admin)->post(route('admin.users.store'), [
+        $responseProdi = $this->actingAs($admin)->post(route('admin.users.store'), [
             'name' => 'Program Studi Teknik Sipil',
             'email' => 'prodi.ts@itg.ac.id',
             'username' => 'prodi_ts',
@@ -34,12 +34,29 @@ class ProdiDanSatgasExpansionTest extends TestCase
             'role' => 'prodi',
             'prodi' => 'Teknik Sipil',
             'kode_prodi' => 'TS',
+            'fakultas' => 'Fakultas Teknik',
         ]);
 
-        $response->assertSessionHasErrors('role');
-        $this->assertDatabaseMissing('users', [
-            'username' => 'prodi_ts',
+        $responseProdi->assertSessionHasNoErrors();
+        $responseProdi->assertRedirect(route('admin.users.index'));
+        $prodiUser = User::where('username', 'prodi_ts')->first();
+        $this->assertNotNull($prodiUser);
+        $this->assertTrue($prodiUser->hasRole('prodi'));
+
+        $responseDekanat = $this->actingAs($admin)->post(route('admin.users.store'), [
+            'name' => 'Dekanat Fakultas Teknik',
+            'email' => 'dekanat.ft@itg.ac.id',
+            'username' => 'dekanat_ft',
+            'password' => 'Password123#',
+            'role' => 'dekanat',
+            'fakultas' => 'Fakultas Teknik',
         ]);
+
+        $responseDekanat->assertSessionHasNoErrors();
+        $responseDekanat->assertRedirect(route('admin.users.index'));
+        $dekanatUser = User::where('username', 'dekanat_ft')->first();
+        $this->assertNotNull($dekanatUser);
+        $this->assertTrue($dekanatUser->hasRole('dekanat'));
     }
 
     public function test_admin_can_create_satgas_ppks_account()

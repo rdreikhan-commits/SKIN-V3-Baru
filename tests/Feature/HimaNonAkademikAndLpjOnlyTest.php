@@ -58,13 +58,15 @@ class HimaNonAkademikAndLpjOnlyTest extends TestCase
         return $user;
     }
 
-    public function test_prodi_role_does_not_exist(): void
+    public function test_prodi_and_dekanat_roles_exist_for_sotk_dua_kamar(): void
     {
-        $this->assertDatabaseMissing('roles', ['name' => 'prodi']);
-        $this->assertDatabaseMissing('workflow_states', ['name' => 'prodi_review']);
+        $this->assertDatabaseHas('roles', ['name' => 'prodi']);
+        $this->assertDatabaseHas('roles', ['name' => 'dekanat']);
+        $this->assertDatabaseHas('workflow_states', ['name' => 'prodi_review']);
+        $this->assertDatabaseHas('workflow_states', ['name' => 'dekanat_review']);
     }
 
-    public function test_hima_can_access_pengajuan_dana_non_akademik_and_submits_directly_to_bem(): void
+    public function test_hima_can_access_pengajuan_and_submits_to_prodi_sotk_dua_kamar(): void
     {
         $hima = $this->createHimaUser();
 
@@ -72,7 +74,7 @@ class HimaNonAkademikAndLpjOnlyTest extends TestCase
         $this->actingAs($hima)->get(route('pengajuan.index'))->assertStatus(200);
         $this->actingAs($hima)->get(route('pengajuan.create'))->assertStatus(200);
 
-        // 2. Draft submission goes directly to BEM (submitted)
+        // 2. Draft submission goes to Kaprodi (prodi_review) under SOTK Dua Kamar
         $draftState = WorkflowState::where('name', WorkflowState::DRAFT)->firstOrFail();
         $pengajuan = Pengajuan::create([
             'user_id' => $hima->id,
@@ -84,10 +86,10 @@ class HimaNonAkademikAndLpjOnlyTest extends TestCase
 
         $response = $this->actingAs($hima)->post(route('pengajuan.ajukan', $pengajuan));
         $response->assertRedirect(route('pengajuan.index'));
-        $response->assertSessionHas('success', 'Pengajuan berhasil dikirim ke BEM.');
+        $response->assertSessionHas('success', 'Pengajuan izin kegiatan HIMA berhasil dikirim ke Kaprodi (SOTK Dua Kamar).');
 
         $pengajuan->refresh();
-        $this->assertEquals(WorkflowState::SUBMITTED, $pengajuan->state->name);
+        $this->assertEquals(WorkflowState::PRODI_REVIEW, $pengajuan->state->name);
     }
 
     public function test_hima_can_access_lpj_generator_and_lpj_monitoring(): void

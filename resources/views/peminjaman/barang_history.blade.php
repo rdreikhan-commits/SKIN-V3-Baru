@@ -71,12 +71,28 @@
                         <div class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-slate-100 flex-wrap">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[10px] text-slate-400">Status:</span>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border {{ $bkhmClass }}">
-                                    BKHM: {{ ucfirst($p->status_bkhm) }}
-                                </span>
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border {{ $sarprasClass }}">
-                                    Sarpras: {{ ucfirst($p->status_sarpras) }}
-                                </span>
+                                @if(!empty($p->status_prodi))
+                                    @php
+                                        $prodiClass = match($p->status_prodi) {
+                                            'disetujui' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                            'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                            default => 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border {{ $prodiClass }}">
+                                        Prodi: {{ ucfirst($p->status_prodi) }}
+                                    </span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border {{ $sarprasClass }}">
+                                        Sarpras: {{ ucfirst($p->status_sarpras) }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border {{ $bkhmClass }}">
+                                        BKHM: {{ ucfirst($p->status_bkhm) }}
+                                    </span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border {{ $sarprasClass }}">
+                                        Sarpras: {{ ucfirst($p->status_sarpras) }}
+                                    </span>
+                                @endif
                             </div>
 
                             <div class="inline-flex items-center gap-2 flex-wrap">
@@ -118,7 +134,7 @@
                             <x-table.th>Kegiatan</x-table.th>
                             <x-table.th>Barang Dipinjam</x-table.th>
                             <x-table.th>Waktu Penggunaan</x-table.th>
-                            <x-table.th align="center">Status BKHM</x-table.th>
+                            <x-table.th align="center">Status BKHM / Prodi</x-table.th>
                             <x-table.th align="center">Status Sarpras</x-table.th>
                             <x-table.th align="center">Status Akhir</x-table.th>
                             <x-table.th align="center">Aksi</x-table.th>
@@ -143,16 +159,29 @@
                                 </span>
                             </x-table.td>
                             <x-table.td align="center">
-                                @php
-                                    $bkhmClass = match($p->status_bkhm) {
-                                        'disetujui' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                        'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
-                                        default => 'bg-amber-50 text-amber-700 border-amber-200'
-                                    };
-                                @endphp
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border {{ $bkhmClass }}">
-                                    {{ ucfirst($p->status_bkhm) }}
-                                </span>
+                                @if(!empty($p->status_prodi))
+                                    @php
+                                        $prodiClass = match($p->status_prodi) {
+                                            'disetujui' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                            'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                            default => 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border {{ $prodiClass }}">
+                                        Prodi: {{ ucfirst($p->status_prodi) }}
+                                    </span>
+                                @else
+                                    @php
+                                        $bkhmClass = match($p->status_bkhm) {
+                                            'disetujui' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                            'ditolak' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                            default => 'bg-amber-50 text-amber-700 border-amber-200'
+                                        };
+                                    @endphp
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border {{ $bkhmClass }}">
+                                        {{ ucfirst($p->status_bkhm) }}
+                                    </span>
+                                @endif
                             </x-table.td>
                             <x-table.td align="center">
                                 @php

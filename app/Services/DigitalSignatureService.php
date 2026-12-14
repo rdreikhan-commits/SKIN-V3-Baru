@@ -57,15 +57,20 @@ class DigitalSignatureService
                 $nama = ($user?->nama_ketua ?? null) ?: ($user?->name ?? 'Presiden Mahasiswa ITG');
                 $nidn = ($user?->nim_ketua ?? null) ?: '-';
                 $jabatan = 'Presiden Mahasiswa BEM ITG';
-            } elseif ($role === 'prodi') {
+            } elseif ($role === 'prodi' || $role === 'prodi_lpj') {
                 $nama = ($user?->nama_ketua ?? null) ?: ($user?->name ?? 'Ketua Program Studi');
                 $nidn = ($user?->nim_ketua ?? null) ?: '-';
                 $prodiName = $user?->prodi ?? 'Program Studi';
-                $jabatan = 'Ketua Program Studi ' . $prodiName . ' (Pembina Himpunan)';
-            } elseif ($role === 'satgas_ppks') {
-                $nama = ($user?->nama_ketua ?? null) ?: ($user?->name ?? 'Ketua Satgas PPKS ITG');
+                $jabatan = 'Ketua Program Studi ' . $prodiName;
+            } elseif ($role === 'dekanat' || $role === 'dekanat_lpj') {
+                $nama = ($user?->nama_ketua ?? null) ?: ($user?->name ?? 'Dekan / Wakil Dekan');
                 $nidn = ($user?->nim_ketua ?? null) ?: '-';
-                $jabatan = 'Ketua Satgas PPKS Institut Teknologi Garut';
+                $fakultasName = $user?->fakultas ? (' ' . $user->fakultas) : '';
+                $jabatan = 'Dekanat' . $fakultasName . ' Institut Teknologi Garut';
+            } elseif ($role === 'satgas_ppks') {
+                $nama = ($user?->nama_ketua ?? null) ?: ($user?->name ?? 'Ketua Satgas PPKPT ITG');
+                $nidn = ($user?->nim_ketua ?? null) ?: '-';
+                $jabatan = 'Ketua Satgas PPKPT Institut Teknologi Garut';
             } elseif ($role === 'ormawa' || $role === 'ormawa_lpj') {
                 $nama = ($user?->nama_ketua ?? null) ?: ($user?->name ?? 'Ketua Ormawa');
                 $nidn = ($user?->nim_ketua ?? null) ?: '-';
@@ -258,15 +263,17 @@ class DigitalSignatureService
         }
 
         if ($model instanceof Pengajuan) {
-            $isLpj = in_array($role, ['ormawa_lpj', 'bkhm_lpj', 'wr3_lpj'])
-                || (!empty($model->file_lpj) && (in_array($model->state?->name, ['lpj_submitted', 'lpj_wr3_review', 'completed']) || str_contains($model->state?->name ?? '', 'lpj')));
+            $isLpj = in_array($role, ['ormawa_lpj', 'prodi_lpj', 'dekanat_lpj', 'bkhm_lpj', 'wr3_lpj'])
+                || (!empty($model->file_lpj) && (in_array($model->state?->name, ['lpj_prodi_review', 'lpj_dekanat_review', 'lpj_submitted', 'lpj_wr3_review', 'completed']) || str_contains($model->state?->name ?? '', 'lpj')));
             $docType = $isLpj ? 'Pengesahan Laporan Pertanggungjawaban (LPJ)' : 'Pengesahan Proposal Kegiatan';
 
             $tahapLabel = match ($role) {
-                'ormawa_lpj' => 'Pelapor / Pengunggah LPJ (Ormawa)',
-                'bkhm_lpj'   => 'Verifikasi & Legalisir LPJ (BKHM)',
-                'wr3_lpj'    => 'Pengesahan Akhir LPJ (Wakil Rektor III)',
-                default      => strtoupper($role),
+                'ormawa_lpj'  => 'Pelapor / Pengunggah LPJ (Ormawa)',
+                'prodi_lpj'   => 'Verifikasi LPJ HIMA (Kaprodi)',
+                'dekanat_lpj' => 'Pengesahan Akhir LPJ HIMA (Dekanat Fakultas)',
+                'bkhm_lpj'    => 'Verifikasi & Legalisir LPJ (BKHM)',
+                'wr3_lpj'     => 'Pengesahan Akhir LPJ (Wakil Rektor III)',
+                default       => strtoupper($role),
             };
 
             return [

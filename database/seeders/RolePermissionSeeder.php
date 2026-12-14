@@ -22,7 +22,9 @@ class RolePermissionSeeder extends Seeder
             'bendahara',
             'sarpras',
             'mahasiswa',
-            'satgas_ppks'
+            'satgas_ppks',
+            'prodi',
+            'dekanat'
         ];
 
         foreach ($roles as $role) {

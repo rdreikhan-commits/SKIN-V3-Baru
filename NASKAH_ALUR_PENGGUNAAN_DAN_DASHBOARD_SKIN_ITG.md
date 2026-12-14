@@ -1,101 +1,62 @@
 # NASKAH PANDUAN LENGKAP: ALUR PENGGUNAAN FITUR & PENJELASAN DASHBOARD (SKIN ITG)
 **Sistem Informasi Kemahasiswaan Terpadu — Institut Teknologi Garut**  
-*Panduan Operasional Komprehensif: Dari Mahasiswa Umum, Ormawa (HIMA & UKM), BEM, BPM, Satgas PPKS, Sarpras, BKHM, WR3, Bendahara, hingga Admin IT*
+*Panduan Operasional Komprehensif (SOTK Dua Kamar & Satgas PPKPT R1–R5): Mahasiswa Umum, Ormawa (HIMA & UKM), Kaprodi, Dekanat Fakultas, BEM, BPM, Satgas PPKPT, Sarpras, BKHM, WR3, Bendahara, hingga Admin IT*
 
 ---
 
 ## DAFTAR ISI NASKAH PANDUAN
-1. [Struktur Ekosistem & Peta Peran Pengguna (10 Aktor)](#1-struktur-ekosistem--peta-peran-pengguna-10-aktor)
+1. [Struktur Ekosistem & Peta Peran Pengguna (12 Aktor & SOTK Dua Kamar)](#1-struktur-ekosistem--peta-peran-pengguna-12-aktor--sotk-dua-kamar)
 2. [Aktor 1: Mahasiswa Umum (Portal Publik & Guest Services)](#2-aktor-1-mahasiswa-umum-portal-publik--guest-services)
-   - [2.1 Tampilan & Komponen Dashboard Portal Mahasiswa](#21-tampilan--komponen-dashboard-portal-mahasiswa)
-   - [2.2 Naskah Alur Penggunaan Fitur Layanan Mahasiswa](#22-naskah-alur-penggunaan-fitur-layanan-mahasiswa)
 3. [Aktor 2: Organisasi Mahasiswa / ORMAWA (HIMA & UKM)](#3-aktor-2-organisasi-mahasiswa--ormawa-hima--ukm)
-   - [3.1 Tampilan & Komponen Dashboard Ormawa](#31-tampilan--komponen-dashboard-ormawa)
-   - [3.2 Karakteristik & Fokus Khusus HIMA (Dana Non-Akademik & Pelaporan LPJ)](#32-karakteristik--fokus-khusus-hima-dana-non-akademik--pelaporan-lpj)
-   - [3.3 Naskah Alur Generator Proposal Otomatis (3 Format Terstandar)](#33-naskah-alur-generator-proposal-otomatis-3-format-terstandar)
-   - [3.4 Naskah Alur Pengajuan Proposal: Checkbox Satgas PPKS & Jalur Bypass Otomatis](#34-naskah-alur-pengajuan-proposal-checkbox-satgas-ppks--jalur-bypass-otomatis)
-   - [3.5 Naskah Alur Generator 13 Kategori Surat Resmi & Pengamanan Tanda Tangan Ormawa](#35-naskah-alur-generator-13-kategori-surat-resmi--pengamanan-tanda-tangan-ormawa)
-   - [3.6 Naskah Alur Peminjaman Sarana & Prasarana Kampus](#36-naskah-alur-peminjaman-sarana--prasarana-kampus)
-   - [3.7 Naskah Alur Pelaporan LPJ (3 Template Khusus: Kegiatan, Barang, & Lomba)](#37-naskah-alur-pelaporan-lpj-3-template-khusus-kegiatan-barang--lomba)
-4. [Aktor 3: Badan Eksekutif Mahasiswa (BEM)](#4-aktor-3-badan-eksekutif-mahasiswa-bem)
-   - [4.1 Tampilan & Komponen Dashboard BEM](#41-tampilan--komponen-dashboard-bem)
-   - [4.2 Naskah Alur Verifikasi Tahap 1 Proposal Seluruh Ormawa (HIMA & UKM)](#42-naskah-alur-verifikasi-tahap-1-proposal-seluruh-ormawa-hima--ukm)
-   - [4.3 Naskah Alur Kurasi & Publikasi Warta Ormawa](#43-naskah-alur-kurasi--publikasi-warta-ormawa)
-   - [4.4 Naskah Alur Penjadwalan Rapat Koordinasi Ormawa](#44-naskah-alur-penjadwalan-rapat-koordinasi-ormawa)
-5. [Aktor 4: Badan Perwakilan Mahasiswa (BPM)](#5-aktor-4-badan-perwakilan-mahasiswa-bpm)
-   - [5.1 Tampilan & Komponen Dashboard BPM](#51-tampilan--komponen-dashboard-bpm)
-   - [5.2 Naskah Alur Verifikasi Tahap 2: Routing Berbasis Checkbox PPKS vs Direct BKHM](#52-naskah-alur-verifikasi-tahap-2-routing-berbasis-checkbox-ppks-vs-direct-bkhm)
-   - [5.3 Fitur Monitoring Anggaran Seluruh Organisasi Mahasiswa ITG (`/bpm/anggaran`)](#53-fitur-monitoring-anggaran-seluruh-organisasi-mahasiswa-itg-bpmanggaran)
-   - [5.4 Naskah Alur Pengelolaan & Advokasi Aspirasi Kampus](#54-naskah-alur-pengelolaan--advokasi-aspirasi-kampus)
-   - [5.5 Naskah Alur Penerbitan Surat Peringatan (SP) Parlemen](#55-naskah-alur-penerbitan-surat-peringatan-sp-parlemen)
-6. [Aktor 5: Satuan Tugas Pencegahan & Penanganan Kekerasan Seksual (SATGAS PPKS)](#6-aktor-5-satuan-tugas-ppks)
-   - [6.1 Tampilan & Komponen Dashboard Satgas PPKS](#61-tampilan--komponen-dashboard-satgas-ppks)
-   - [6.2 Naskah Alur Verifikasi Pakta Integritas Izin Kegiatan](#62-naskah-alur-verifikasi-pakta-integritas-izin-kegiatan)
-   - [6.3 Naskah Alur Penerbitan Surat Peringatan (SP) Ganda: Mahasiswa & Ormawa](#63-naskah-alur-penerbitan-surat-peringatan-sp-ganda-mahasiswa--ormawa)
-7. [Aktor 6: Bagian Sarana & Prasarana (SARPRAS)](#7-aktor-6-bagian-sarana--prasarana-sarpras)
-   - [7.1 Tampilan & Komponen Dashboard Sarpras](#71-tampilan--komponen-dashboard-sarpras)
-   - [7.2 Naskah Alur Validasi Peminjaman Ruangan & Jadwal Kuliah Anti-Bentrok](#72-naskah-alur-validasi-peminjaman-ruangan--jadwal-kuliah-anti-bentrok)
-   - [7.3 Naskah Alur Peminjaman Barang & Surat Izin Keluar Kampus](#73-naskah-alur-peminjaman-barang--surat-izin-keluar-kampus)
-8. [Aktor 7: Biro Kemahasiswaan & Hubungan Alumni (BKHM)](#8-aktor-7-biro-kemahasiswaan--hubungan-alumni-bkhm)
-   - [8.1 Tampilan & Komponen Dashboard BKHM (Pusat Kendali Operasional)](#81-tampilan--komponen-dashboard-bkhm)
-   - [8.2 Fitur Dashboard Verifikasi Prestasi & Bantuan Delegasi Lomba (`/bkhm/tiket-prestasi`)](#82-fitur-dashboard-verifikasi-prestasi--bantuan-delegasi-lomba-bkhmtiket-prestasi)
-   - [8.3 Naskah Alur Verifikasi Kelayakan Administratif Proposal ke WR3](#83-naskah-alur-verifikasi-kelayakan-administratif-proposal-ke-wr3)
-   - [8.4 Naskah Alur Alokasi Saldo Pagu & Rekonsiliasi Kas Ormawa](#84-naskah-alur-alokasi-saldo-pagu--rekonsiliasi-kas-ormawa)
-   - [8.5 Naskah Alur Verifikasi & Pengesahan LPJ Kegiatan](#85-naskah-alur-verifikasi--pengesahan-lpj-kegiatan)
-9. [Aktor 8: Wakil Rektor III Bidang Kemahasiswaan (WR3)](#9-aktor-8-wakil-rektor-iii-bidang-kemahasiswaan-wr3)
-   - [9.1 Tampilan & Komponen Dashboard WR3 (Executive Command Center)](#91-tampilan--komponen-dashboard-wr3)
-   - [9.2 Naskah Alur Pengesahan Proposal & TTD Digital Kriptografis (SHA-256)](#92-naskah-alur-pengesahan-proposal--ttd-digital-kriptografis-sha-256)
-   - [9.3 Aturan Keamanan Tanda Tangan Digital (Security Guard Mahasiswa vs Pimpinan)](#93-aturan-keamanan-tanda-tangan-digital-security-guard-mahasiswa-vs-pimpinan)
-   - [9.4 Naskah Alur Validasi & Pengesahan Surat Peringatan Institusional](#94-naskah-alur-validasi--pengesahan-surat-peringatan-institusional)
-10. [Aktor 9: Bagian Keuangan / Bendahara Kampus](#10-aktor-9-bagian-keuangan--bendahara-kampus)
-    - [10.1 Tampilan & Komponen Dashboard Bendahara](#101-tampilan--komponen-dashboard-bendahara)
-    - [10.2 Naskah Alur Pencairan Anggaran Bertahap & Upload Bukti Transfer](#102-naskah-alur-pencairan-anggaran-bertahap--upload-bukti-transfer)
-11. [Aktor 10: Administrator Sistem (ADMIN IT)](#11-aktor-10-administrator-sistem-admin-it)
-    - [11.1 Tampilan & Komponen Dashboard Admin](#111-tampilan--komponen-dashboard-admin)
-    - [11.2 Naskah Alur Manajemen Pengguna, Konfigurasi Pejabat, & Penanganan Bug](#112-naskah-alur-manajemen-pengguna-konfigurasi-pejabat--penanganan-bug)
-12. [Rangkuman Matriks Navigasi Cepat (10 Aktor)](#12-rangkuman-matriks-navigasi-cepat-10-aktor)
+4. [Aktor 3 & 4: Pembina HIMA (Kaprodi) & Dekanat Fakultas (2 Fakultas, 5 Prodi)](#3a-aktor-pembina-hima-kaprodi--dekanat-fakultas)
+5. [Aktor Lainnya (BEM, BPM, Satgas PPKPT, Sarpras, BKHM, WR3, Bendahara, Admin IT)](#4-aktor-3-badan-eksekutif-mahasiswa-bem)
 
 ---
 
-## 1. STRUKTUR EKOSISTEM & PETA PERAN PENGGUNA (10 AKTOR)
+## 1. STRUKTUR EKOSISTEM & PETA PERAN PENGGUNA (12 AKTOR & SOTK DUA KAMAR)
 
-Sistem Informasi Kemahasiswaan Terpadu (**SKIN ITG**) mengadopsi prinsip **Role-Based Access Control (RBAC)** mutakhir yang membagi tata kelola kemahasiswaan ke dalam **10 Aktor Terintegrasi**. Sistem telah disederhanakan dengan menghapus peran birokrasi Program Studi (Prodi) pada portal institut, sehingga seluruh ormawa (HIMA dan UKM) memiliki rantai birokrasi yang ramping, transparan, dan terukur.
+Sistem Informasi Kemahasiswaan Terpadu (**SKIN ITG**) mengadopsi prinsip **Role-Based Access Control (RBAC)** dengan arsitektur **SOTK Dua Kamar**:
+- **Kamar HIMA (Akademik–Kemahasiswaan):** `HIMA` &rarr; `Kaprodi (Prodi)` &rarr; `Dekanat Fakultas` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `BKHM (Mengetahui)` &rarr; `WR3` &rarr; `Bendahara (jika ada dana)` &rarr; `LPJ HIMA (Kaprodi -> Dekanat)`.
+  - **Fakultas Ilmu Komputer (`dekanat_ilkom`)**: `prodi_si` (`himasi`) & `prodi_if` (`himaif`).
+  - **Fakultas Teknik Perencanaan (`dekanat_ftp`)**: `prodi_ti` (`himati`), `prodi_ts` (`himats`), & `prodi_ar` (`himaar`).
+- **Kamar UKM / Tingkat Institut (Eksekutif–Legislatif):** `UKM` &rarr; `BEM` &rarr; `BPM` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `BKHM (Persetujuan)` &rarr; `WR3` &rarr; `Bendahara` &rarr; `LPJ UKM (BKHM)`.
 
 ```mermaid
 flowchart TD
     Public([1. Mahasiswa Umum / Tamu]) -.->|Layanan Publik, Prestasi & Tiket| Portal[Portal Layanan & Verifikasi QR]
     
     subgraph Pengusul
-        Ormawa([2. Ormawa: HIMA & UKM])
+        HIMA([2a. HIMA 5 Prodi])
+        UKM([2b. UKM Institut])
     end
     
-    subgraph Jalur Persetujuan Bertingkat
-        BEM([3. BEM ITG - Tahap 1])
-        BPM([4. BPM ITG - Tahap 2])
-        PPKS([5. Satgas PPKS - Audit Izin])
-        BKHM([7. BKHM - Verifikasi Legal])
-        WR3([8. Wakil Rektor III - Pengesahan TTD])
-        Bendahara([9. Bendahara - Pencairan Dana])
+    subgraph Kamar HIMA Prodi & Dekanat
+        Prodi([3a. Kaprodi - 5 Prodi])
+        Dekan([3b. Dekanat - 2 Fakultas])
     end
-    
-    subgraph Fasilitas & Tata Kelola
-        Sarpras([6. Bagian Sarpras Kampus])
-        Admin([10. Admin IT Sistem])
+
+    subgraph Kamar UKM BEM & BPM
+        BEM([4. BEM ITG])
+        BPM([5. BPM ITG])
     end
-    
-    Ormawa -->|Usulan Proposal HIMA & UKM| BEM
-    BEM --> BPM
-    
-    BPM -->|Kegiatan: Dicentang Butuh Izin PPKS| PPKS
-    PPKS --> BKHM
-    BPM -.->|Kegiatan: Unchecked PPKS ATAU Pengadaan / Lomba| BKHM
-    
-    BKHM --> WR3
-    WR3 -->|Pengesahan TTD Digital SHA-256| Bendahara
-    Bendahara -->|Pencairan Kas ke Rekening Ormawa| Ormawa
-    
-    Ormawa -.->|Permohonan Fasilitas & Ruangan| Sarpras
-    Admin -.->|Tata Kelola Sistem & Konfigurasi Pejabat| Jalur
+
+    subgraph Lapisan Risiko & Otorisasi Kampus
+        PPKS([6. Satgas PPKPT - R3/R4])
+        BKHM([7. BKHM - Mengetahui HIMA / Verifikasi UKM])
+        WR3([8. WR3 - TTD Digital QR SHA-256])
+        Bendahara([9. Bendahara - Pencairan Termin])
+    end
+
+    HIMA -->|Proker, Proposal, Sarpras & LPJ| Prodi
+    Prodi -->|Proposal & LPJ| Dekan
+    Dekan -->|R3/R4| PPKS
+    Dekan -.->|R1/R2| BKHM
+
+    UKM --> BEM --> BPM
+    BPM -->|R3/R4| PPKS
+    BPM -.->|R1/R2| BKHM
+
+    PPKS --> BKHM --> WR3 --> Bendahara
 ```
 
 ---
@@ -189,14 +150,13 @@ Dashboard Ormawa dirancang dengan tema *Modern Academic Executive* yang informat
 
 ---
 
-### 3.2 Karakteristik & Fokus Khusus HIMA (Dana Non-Akademik & Pelaporan LPJ)
+### 3.2 Karakteristik & Jalur Khusus HIMA vs UKM (SOTK Dua Kamar)
 
-Dalam arsitektur sistem SKIN ITG yang telah disederhanakan:
-1. **Peniadaan Peran Prodi di Sistem:** Seluruh urusan kepengurusan ormawa kini terpusat langsung pada institut. Usulan HIMA tidak lagi tertahan di antrean Prodi, melainkan langsung diteruskan ke **BEM** dan **BPM**.
-2. **Spesialisasi HIMA untuk Dana Non-Akademik & LPJ:**
-   - HIMA difokuskan untuk mengelola pengajuan **Dana Kegiatan Non-Akademik** (seperti malam keakraban, inaugurasi angkatan, seminar kepemimpinan, dan kegiatan non-kurikuler lainnya) serta **Pelaporan LPJ**.
-   - Pengajuan anggaran akademik murni dikelola melalui struktur operasional jurusan di luar sistem ormawa kampus, memastikan tidak terjadi tumpang tindih anggaran antara pagu kemahasiswaan institut dan anggaran akademik fakultas.
-3. **Rantai Verifikasi Langsung:** Setiap proposal yang dibuat HIMA langsung masuk ke antrean **BEM (Tahap 1)** dengan status awal `SUBMITTED`, menyamakan status dan kecepatan layanan antara HIMA dan UKM.
+Dalam arsitektur **SOTK Dua Kamar**:
+1. **Jalur HIMA (`prodi` &rarr; `dekanat`):** Seluruh pengajuan kegiatan, Program Kerja, peminjaman sarpras/alat, serta LPJ HIMA dibina oleh **Kaprodi** masing-masing (`SI`, `IF`, `TI`, `TS`, `AR`) dan disahkan di tingkat Fakultas (**Dekanat Ilkom** atau **Dekanat FTP**), tanpa melalui BEM/BPM.
+2. **Kontrol Fitur HIMA oleh BKHM:** Menu dan fitur layanan yang tampil untuk HIMA dapat diaktifkan/dinonaktifkan secara terpusat oleh **BKHM**.
+3. **Jalur UKM (`bem` &rarr; `bpm`):** Organisasi tingkat institut tetap melewati peninjauan BEM &rarr; BPM &rarr; BKHM &rarr; WR3.
+4. **Cetak Surat Izin & Lampiran TOR Kegiatan:** Pada generator proposal (`/proposal-otomatis`), pengurus dapat menambahkan **TOR Kegiatan** yang otomatis di-merge ke dokumen proposal PDF, serta mencetak **Surat Izin Kegiatan PDF** resmi dari detail pengajuan.
 
 ---
 
@@ -219,23 +179,18 @@ Ormawa tidak perlu menyusun proposal secara manual di Microsoft Word. Sistem men
 
 ---
 
-### 3.4 Naskah Alur Pengajuan Proposal: Checkbox Satgas PPKS & Jalur Bypass Otomatis
+### 3.4 Naskah Alur Pengajuan Proposal: Mesin Risiko Satgas PPKPT (R1–R5)
 
-#### A. Alur Pengajuan Kategori Kegiatan (Opsi Rekomendasi/Izin Satgas PPKS)
+#### A. Alur Pengajuan Kategori Kegiatan (Klasifikasi Otomatis `SatgasRiskEngine`)
 1. Buka menu **"Pengajuan" > "Buat Pengajuan Baru"** (`/pengajuan/create`).
-2. Pilih Kategori: **Kegiatan Mahasiswa**.
-3. Masukkan nama kegiatan, tanggal mulai, tanggal selesai, lokasi pelaksanaan, dan nominal dana diajukan.
-4. **Fitur Checkbox Izin Satgas PPKS (`perlu_satgas_ppks`):**
-   - Pada formulir, terdapat kotak interaktif:  
-     ☑️ **"Kegiatan Memerlukan Rekomendasi/Izin Satgas PPKS ITG"**
-   - **Kapan Harus Dicentang?**  
-     Wajib dicentang jika kegiatan melibatkan aktivitas bermalam (*menginap/camping*), kegiatan di luar area kampus (*outdoor/villa*), kegiatan dengan interaksi intensif antar peserta, atau orientasi pengkaderan mahasiswa.
-   - **Jika Dicentang:**  
-     Formulir akan memunculkan isian dokumen wajib: **Upload Berkas Pakta Integritas / Mitigasi PPKS (PDF)** serta nama narahubung darurat panitia. Proposal ini nantinya akan dialirkan oleh BPM ke **Satgas PPKS** (`PPKS_REVIEW`) untuk audit keamanan sebelum ke BKHM.
-   - **Jika Tidak Dicentang (Unchecked - Default):**  
-     Untuk kegiatan akademik ringan, webinar online, workshop ruang kelas, atau rapat kerja internal. Proposal akan **melewati (bypass) Satgas PPKS** dan dari BPM langsung melompat ke **BKHM**, memangkas waktu tunggu secara signifikan!
-5. **Unggah Dokumen Wajib:** File Proposal Lengkap & RAB (PDF).
-6. Klik **"Kirim Pengajuan Proposal"**. Status proposal berubah menjadi `SUBMITTED` dan langsung masuk ke meja verifikasi BEM.
+2. Pilih Kategori (Kegiatan / Izin Kegiatan / Lomba / Pengadaan Barang) dan lengkapi jadwal, lokasi, serta nominal dana.
+3. Untuk pengajuan selain pengadaan barang murni, isi instrumen **Identifikasi Risiko & Rekomendasi Satgas PPKPT** (tersedia tombol **Simulasikan Risiko R1–R5**):
+   - **R1:** Kegiatan rutin dalam kampus risiko sangat rendah &rarr; langsung ke jalur reguler (`Dekanat -> BKHM -> WR3` untuk HIMA, `BPM -> BKHM -> WR3` untuk UKM).
+   - **R2:** Wajib lampiran **Pakta Integritas PPKPT**; notifikasi & checklist terkirim otomatis ke Satgas PPKPT.
+   - **R3:** Wajib **Pakta Integritas + SOP Kegiatan** dan wajib melalui telaah tertulis **Satgas PPKPT** (`ppks_review`).
+   - **R4:** Wajib **Pakta Integritas + SOP Kegiatan + Rencana Tanggap Darurat** (+ Izin Orang Tua jika dipersyaratkan) serta **Berita Acara R4** dari Satgas PPKPT.
+   - **R5:** Diblokir otomatis apabila terdapat unsur terlarang `B01–B22` = `Ya` atau indikator larangan mutlak.
+4. **Unggah Dokumen Wajib** (Proposal/TOR PDF + lampiran risiko sesuai kelas `R1–R4`), lalu klik **"Kirim Pengajuan"**. HIMA otomatis masuk ke antrean **Kaprodi** (`prodi_review`), sedangkan UKM masuk ke **BEM** (`bem_review`).
 
 #### B. Alur Pengajuan Kategori Non-Kegiatan (Pengadaan Barang & Pendanaan Lomba - Total Bypass)
 1. Buka menu **"Pengajuan" > "Buat Pengajuan Baru"**.
@@ -287,22 +242,36 @@ Ormawa dapat menerbitkan surat dinas resmi dengan nomor surat otomatis, KOP ters
 3. **Peminjaman Barang:**
    - Memilih barang inventaris (misal: *Proyektor Epson, Kabel Roll, Sound Portable, Mic Wireless*).
    - Memasukkan kuantitas unit dan estimasi tanggal pengembalian.
-4. Klik **"Ajukan Peminjaman"**. Permohonan masuk ke antrean **Sarpras** dan **BKHM** untuk verifikasi fisik.
+4. Klik **"Ajukan Peminjaman"**.
+   - **Khusus HIMA:** Permohonan ruangan & alat masuk terlebih dahulu ke antrean **Kaprodi** (`/peminjaman/verifikasi`), baru setelah di-ACC Prodi diteruskan ke bagian **Sarpras** (`HIMA -> Prodi -> Sarpras`).
+   - **Khusus UKM / BEM / BPM:** Permohonan masuk sesuai jalur Sarpras/BKHM untuk validasi ketersediaan & cetak izin.
 
 ---
 
-### 3.7 Naskah Alur Pelaporan LPJ (3 Template Khusus: Kegiatan, Barang, & Lomba)
+### 3.7 Naskah Alur Pelaporan LPJ (HIMA vs UKM — 3 Template Khusus)
 
-Setelah kegiatan terlaksana dan dana dicairkan oleh Bendahara, ormawa memiliki waktu maksimal 14 hari kalender untuk pelaporan:
-1. Buka menu **"Pengajuan"**, klik proposal yang berstatus `Dana Dicairkan (FUNDS_DISBURSED)`.
-2. Klik tombol **"Unggah LPJ Kegiatan"**.
-3. **Sistem Menyesuaikan 3 Template LPJ Spesifik Sesuai Kategori Proposal:**
-   - 🎪 **Template LPJ Kegiatan:** Form ringkasan jalannya acara, jumlah peserta riil, kendala teknis lapangan, dokumentasi foto acara, presensi kehadiran, dan nota kuitansi belanja operasional.
-   - 📦 **Template LPJ Pengadaan Barang:** Form Berita Acara Serah Terima (BAST) aset, spesifikasi unit fisik yang terbeli, foto kondisi barang, lokasi penempatan/inventaris di sekretariat, dan SOP pemeliharaan alat.
-   - 🏆 **Template LPJ Pendanaan Lomba:** Form pencapaian hasil kompetisi (medali/piala), scan sertifikat juara/peserta, foto penyerahan hadiah, serta bukti tiket transportasi, penginapan, dan kwitansi pendaftaran resmi.
-4. **Pengembalian Sisa Kas Otomatis:**
-   - Jika realisasi belanja lebih kecil dari dana yang dicairkan, sistem secara otomatis menghitung sisa dana kas dan mengembalikannya ke plafon saldo pagu ormawa setelah bukti setor transfer pengembalian diunggah.
-5. Klik **"Kirim LPJ"**. Status proposal berubah menjadi `LPJ_SUBMITTED` dan masuk ke meja evaluasi BEM dan BKHM.
+Setelah kegiatan terlaksana dan dana dicairkan (atau kegiatan non-dana selesai dilaksanakan), pengurus mengunggah LPJ maksimal 14 hari kalender:
+1. Buka menu **Monitoring LPJ** (`/lpj`) atau detail pengajuan terkait.
+2. Pilih 3 template LPJ sesuai jenis pengajuan: Kegiatan, Pengadaan Barang, atau Lomba/Delegasi.
+3. **Alur Verifikasi LPJ:**
+   - **Khusus HIMA:** `HIMA` &rarr; **Kaprodi** (`lpj_prodi_review`) &rarr; **Dekanat Fakultas** (`lpj_dekanat_review` + TTD Digital QR) &rarr; **Selesai** (`completed`). HIMA & pimpinan dapat mencetak **Lembar Pengesahan LPJ PDF** ber-QR Code.
+   - **Khusus UKM / Non-HIMA:** `Ormawa` &rarr; **BKHM** (`lpj_review`) &rarr; **Selesai** (`completed`).
+
+---
+
+## 3A. AKTOR PEMBINA HIMA (KAPRODI) & DEKANAT FAKULTAS
+
+- **Dashboard Pembina HIMA (Kaprodi) & Dekanat Fakultas (`/dashboard`):** Menampilkan ringkasan antrean proposal HIMA, antrean peminjaman sarpras HIMA (khusus Kaprodi), status Program Kerja HIMA, agregasi **Transparansi Dana HIMA**, kartu HIMA binaan beserta progress bar serapan kas, serta agenda kegiatan vs jadwal perkuliahan aktif.
+- **Fitur Utama Kaprodi (`prodi`):**
+  1. **ACC Program Kerja HIMA** (`/proker/{proker}/acc-prodi`) sebelum dilaksanakan.
+  2. **Verifikasi Proposal Kegiatan HIMA** tahap pertama sebelum ke Dekanat.
+  3. **Verifikasi Peminjaman Sarpras & Alat HIMA** sebelum ke tim Sarpras.
+  4. **Verifikasi LPJ HIMA** sebelum pengesahan akhir Dekanat.
+  5. **Transparansi Dana HIMA** (`/monitoring/dana-hima`) & Monitoring Kegiatan, Sarpras, Prestasi, Arsip, dan SP sesuai Prodi.
+- **Fitur Utama Dekanat (`dekanat` — `dekanat_ilkom` & `dekanat_ftp`):**
+  1. **Otorisasi Kegiatan HIMA Lintas Prodi** di Fakultasnya & routing otomatis ke Satgas PPKPT (R3/R4) atau BKHM (R1/R2).
+  2. **Pengesahan Akhir LPJ HIMA** disertai pembubuhan Tanda Tangan Digital QR pada Lembar Pengesahan LPJ.
+  3. **Transparansi Dana HIMA Lintas Prodi Fakultas** (`/monitoring/dana-hima`), mutasi kas, bukti transfer Bendahara, serta monitoring kegiatan, sarpras, prestasi, arsip, dan SP.
 
 ---
 

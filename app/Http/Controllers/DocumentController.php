@@ -99,7 +99,7 @@ class DocumentController extends Controller
         $user = Auth::user();
         $pengajuan = $dana->pengajuan;
         abort_unless(
-            $user->id === $pengajuan->user_id || $user->hasAnyRole(['bendahara', 'bkhm', 'wr3', 'bpm', 'admin']),
+            $pengajuan && $pengajuan->canBeAccessedBy($user, ['bendahara', 'bkhm', 'wr3', 'bpm', 'prodi', 'dekanat', 'admin']),
             403,
             'Aksi tidak diizinkan.'
         );
@@ -115,8 +115,12 @@ class DocumentController extends Controller
     public function skOrmawa(User $user, Request $request): StreamedResponse
     {
         $currentUser = Auth::user();
+        $canViewSk = $currentUser->id === $user->id
+            || $currentUser->hasAnyRole(['bkhm', 'wr3', 'admin', 'bem', 'bpm'])
+            || ($currentUser->hasRole('prodi') && $currentUser->matchesProdiUser($user))
+            || ($currentUser->hasRole('dekanat') && $currentUser->matchesDekanatUser($user));
         abort_unless(
-            $currentUser->id === $user->id || $currentUser->hasAnyRole(['bkhm', 'wr3', 'admin', 'bem', 'bpm']),
+            $canViewSk,
             403,
             'Aksi tidak diizinkan.'
         );
@@ -167,13 +171,13 @@ class DocumentController extends Controller
         }
 
         $allowed = match ($type) {
-            // Proposal & Dokumen Mitigasi PPKS: verifikator, prodi, satgas ppks, admin.
-            'proposal' => ['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin', 'prodi', 'satgas_ppks'],
-            // LPJ: BKHM, WR3, BPM (monitoring), admin. Bendahara tidak memeriksa LPJ.
-            'lpj' => ['bkhm', 'wr3', 'bpm', 'admin'],
+            // Proposal & Dokumen Mitigasi PPKS: verifikator, prodi, dekanat, satgas ppks, admin.
+            'proposal' => ['bem', 'bpm', 'bkhm', 'wr3', 'bendahara', 'admin', 'prodi', 'dekanat', 'satgas_ppks'],
+            // LPJ: BKHM, WR3, BPM (monitoring), prodi/dekanat (monitoring binaan), admin. Bendahara tidak memeriksa LPJ.
+            'lpj' => ['bkhm', 'wr3', 'bpm', 'prodi', 'dekanat', 'admin'],
             default => [],
         };
 
-        abort_unless($user->hasAnyRole($allowed), 403, 'Aksi tidak diizinkan.');
+        abort_unless($pengajuan->canBeAccessedBy($user, $allowed), 403, 'Aksi tidak diizinkan.');
     }
 }

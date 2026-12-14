@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'username', 'status_akun', 'jenis_ormawa', 'kode_prodi', 'saldo', 'saldo_awal', 'file_sk', 'nomor_sk', 'tanggal_sk', 'foto_profil', 'logo_ormawa', 'nama_ketua', 'nim_ketua', 'nama_sekretaris', 'nim_sekretaris', 'nama_bendahara', 'nim_bendahara', 'ttd_ketua', 'ttd_sekretaris', 'ttd_bendahara', 'alamat', 'telepon', 'prodi', 'website', 'periode_kepengurusan', 'nama_kop', 'email_kop'])]
+#[Fillable(['name', 'email', 'password', 'username', 'status_akun', 'jenis_ormawa', 'kode_prodi', 'fakultas', 'saldo', 'saldo_awal', 'file_sk', 'nomor_sk', 'tanggal_sk', 'foto_profil', 'logo_ormawa', 'nama_ketua', 'nim_ketua', 'nama_sekretaris', 'nim_sekretaris', 'nama_bendahara', 'nim_bendahara', 'ttd_ketua', 'ttd_sekretaris', 'ttd_bendahara', 'alamat', 'telepon', 'prodi', 'website', 'periode_kepengurusan', 'nama_kop', 'email_kop'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -65,6 +65,63 @@ class User extends Authenticatable
         return $this->hasRole('ormawa') && preg_match('/\bHIMA/i', $this->name ?? '') === 1;
     }
 
+    public function effectiveKodeProdi(): ?string
+    {
+        return \App\Data\FakultasProdiConfig::resolveProdiKode($this->kode_prodi, $this->prodi);
+    }
+
+    public function effectiveProdi(): ?string
+    {
+        $data = \App\Data\FakultasProdiConfig::resolveProdiData($this->kode_prodi, $this->prodi);
+        return $data['nama'] ?? ($this->prodi ?: null);
+    }
+
+    public function effectiveFakultas(): ?string
+    {
+        return \App\Data\FakultasProdiConfig::resolveFakultas($this->kode_prodi, $this->prodi, $this->fakultas);
+    }
+
+    /**
+     * Cek apakah user Kaprodi ini membawahi user/HIMA pemilik pengajuan.
+     */
+    public function matchesProdiUser(?User $owner): bool
+    {
+        if (! $this->kode_prodi && ! $this->prodi) {
+            return true;
+        }
+
+        if (! $owner) {
+            return false;
+        }
+
+        $myKode = $this->effectiveKodeProdi();
+        $ownerKode = $owner->effectiveKodeProdi();
+        if ($myKode && $ownerKode) {
+            return strcasecmp($myKode, $ownerKode) === 0;
+        }
+
+        return ($this->kode_prodi && strcasecmp((string) $this->kode_prodi, (string) $owner->kode_prodi) === 0)
+            || ($this->prodi && strcasecmp((string) $this->prodi, (string) $owner->prodi) === 0);
+    }
+
+    /**
+     * Cek apakah user Dekanat Fakultas ini membawahi user/HIMA pemilik pengajuan.
+     */
+    public function matchesDekanatUser(?User $owner): bool
+    {
+        $myFakultas = \App\Data\FakultasProdiConfig::normalizeFakultas($this->fakultas);
+        if (! $myFakultas) {
+            return true;
+        }
+
+        if (! $owner) {
+            return false;
+        }
+
+        $ownerFakultas = $owner->effectiveFakultas();
+        return $ownerFakultas !== null && strcasecmp($myFakultas, $ownerFakultas) === 0;
+    }
+
     public function suratPeringatans()
     {
         return $this->hasMany(SuratPeringatan::class, 'target_user_id');
@@ -90,7 +147,7 @@ class User extends Authenticatable
             return true;
         }
 
-        return in_array($this->username, ['bkhm', 'admin', 'wr3', 'bendahara', 'sarpras']) || $this->hasAnyRole(['prodi', 'satgas_ppks']);
+        return in_array($this->username, ['bkhm', 'admin', 'wr3', 'bendahara', 'sarpras']) || $this->hasAnyRole(['prodi', 'dekanat', 'satgas_ppks']);
     }
 
     /**
@@ -110,7 +167,7 @@ class User extends Authenticatable
         }
 
         // Fallback institusi kampus resmi ke logo ITG
-        if ((in_array($this->username, ['bkhm', 'admin', 'wr3', 'bendahara', 'sarpras']) || $this->hasAnyRole(['prodi', 'satgas_ppks'])) && file_exists(public_path('images/logo_itg.png'))) {
+        if ((in_array($this->username, ['bkhm', 'admin', 'wr3', 'bendahara', 'sarpras']) || $this->hasAnyRole(['prodi', 'dekanat', 'satgas_ppks'])) && file_exists(public_path('images/logo_itg.png'))) {
             return asset('images/logo_itg.png');
         }
 

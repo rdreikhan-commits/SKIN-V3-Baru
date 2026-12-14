@@ -83,15 +83,19 @@
                                     'wr3', 'bkhm', 'bendahara', 'sarpras' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                                     'bem', 'bpm' => 'bg-amber-50 text-amber-700 border-amber-200',
                                     'ormawa' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'prodi', 'dekanat' => 'bg-cyan-50 text-cyan-800 border-cyan-200',
                                     'satgas_ppks' => 'bg-purple-50 text-purple-700 border-purple-200',
                                     default => 'bg-slate-100 text-slate-600 border-slate-200'
                                 };
                             @endphp
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border {{ $roleClass }}">
-                                {{ $roleName === 'satgas_ppks' ? 'SATGAS PPKS' : $roleName }}
+                                {{ $roleName === 'satgas_ppks' ? 'SATGAS PPKPT' : $roleName }}
                             </span>
                             @if($user->kode_prodi)
                                 <div class="text-[10px] text-cyan-800 font-mono mt-0.5 font-bold">[{{ $user->kode_prodi }}]</div>
+                            @endif
+                            @if($user->fakultas)
+                                <div class="text-[10px] text-slate-500 mt-0.5">{{ $user->fakultas }}</div>
                             @endif
                         </x-table.td>
                         <x-table.td align="center">
@@ -114,7 +118,7 @@
                         <x-table.td align="center">
                             <div class="flex items-center justify-center gap-2">
                                 @if(auth()->user()?->hasRole('admin') || !$user->hasRole('admin'))
-                                    <button @click="showEditModal = true; editUser = {{ json_encode(['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'username' => $user->username, 'status_akun' => $user->status_akun, 'role' => $user->roles->first()?->name, 'nomor_sk' => $user->nomor_sk, 'prodi' => $user->prodi, 'kode_prodi' => $user->kode_prodi, 'jenis_ormawa' => $user->jenis_ormawa]) }}" class="inline-flex items-center px-2.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">Edit</button>
+                                    <button @click="showEditModal = true; editUser = {{ json_encode(['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'username' => $user->username, 'status_akun' => $user->status_akun, 'role' => $user->roles->first()?->name, 'nomor_sk' => $user->nomor_sk, 'prodi' => $user->effectiveProdi() ?? $user->prodi, 'kode_prodi' => $user->effectiveKodeProdi() ?? $user->kode_prodi, 'fakultas' => $user->effectiveFakultas() ?? $user->fakultas, 'jenis_ormawa' => $user->jenis_ormawa]) }}" class="inline-flex items-center px-2.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">Edit</button>
                                     
                                     <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline">
                                         @csrf
@@ -177,7 +181,9 @@
                                                 'sarpras' => 'SARANA & PRASARANA (SARPRAS)',
                                                 'bkhm' => 'BKHM',
                                                 'admin' => 'ADMINISTRATOR SISTEM',
-                                                'satgas_ppks' => 'SATGAS PPKS (PENGAWAS & VERIFIKATOR PPKS)',
+                                                'prodi' => 'KAPRODI (PEMBINA HIMA)',
+                                                'dekanat' => 'DEKANAT FAKULTAS',
+                                                'satgas_ppks' => 'SATGAS PPKPT (PENGAWAS & VERIFIKATOR)',
                                                 default => strtoupper($role->name)
                                             } }}
                                         </option>
@@ -197,28 +203,54 @@
                             <div x-show="selectedRole === 'ormawa'" x-transition class="space-y-3 pt-2 border-t border-slate-200">
                                 <div>
                                     <x-input-label for="add_jenis_ormawa" value="Jenis Organisasi Mahasiswa" />
-                                    <select id="add_jenis_ormawa" name="jenis_ormawa" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs" x-model="selectedJenisOrmawa">
+                                    <select id="add_jenis_ormawa" name="jenis_ormawa" :disabled="selectedRole !== 'ormawa'" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs" x-model="selectedJenisOrmawa">
                                         <option value="hima">HIMA (Himpunan Mahasiswa Jurusan/Prodi)</option>
                                         <option value="ukm">UKM (Unit Kegiatan Mahasiswa)</option>
                                     </select>
                                 </div>
-                                <div x-show="selectedJenisOrmawa === 'hima'" class="space-y-3">
+                            </div>
+
+                            <!-- Bidang Prodi / Kode Prodi / Fakultas (HIMA, Prodi, Dekanat) pada Tambah -->
+                            <div x-show="['prodi', 'dekanat'].includes(selectedRole) || (selectedRole === 'ormawa' && selectedJenisOrmawa === 'hima')" x-transition class="space-y-3 pt-2 border-t border-slate-200">
+                                <div x-show="selectedRole === 'prodi' || (selectedRole === 'ormawa' && selectedJenisOrmawa === 'hima')" class="space-y-3">
                                     <div>
-                                        <x-input-label for="add_ormawa_prodi" value="Program Studi Asal HIMA" />
-                                        <select id="add_ormawa_prodi" name="prodi" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs"
-                                                @change="$refs.addOrmawaKodeProdi.value = $event.target.selectedOptions[0].getAttribute('data-kode') || ''">
+                                        <x-input-label for="add_ormawa_prodi" value="Program Studi" />
+                                        <select id="add_ormawa_prodi" name="prodi"
+                                                :disabled="!(selectedRole === 'prodi' || (selectedRole === 'ormawa' && selectedJenisOrmawa === 'hima'))"
+                                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs"
+                                                @change="
+                                                    const opt = $event.target.selectedOptions[0];
+                                                    $refs.addOrmawaKodeProdi.value = opt.getAttribute('data-kode') || '';
+                                                    if (opt.getAttribute('data-fakultas')) { $refs.addFakultas.value = opt.getAttribute('data-fakultas'); }
+                                                ">
                                             <option value="">-- Pilih Program Studi --</option>
-                                            <option value="Teknik Informatika" data-kode="IF">S1 Teknik Informatika (IF)</option>
-                                            <option value="Sistem Informasi" data-kode="SI">S1 Sistem Informasi (SI)</option>
-                                            <option value="Teknik Sipil" data-kode="TS">S1 Teknik Sipil (TS)</option>
-                                            <option value="Teknik Industri" data-kode="TI">S1 Teknik Industri (TI)</option>
-                                            <option value="Arsitektur" data-kode="AR">S1 Arsitektur (AR)</option>
+                                            <optgroup label="Fakultas Ilmu Komputer (Ilkom)">
+                                                <option value="Sistem Informasi" data-kode="SI" data-fakultas="Fakultas Ilmu Komputer">S1 Sistem Informasi / SISFO (SI)</option>
+                                                <option value="Teknik Informatika" data-kode="IF" data-fakultas="Fakultas Ilmu Komputer">S1 Teknik Informatika / INFOR (IF)</option>
+                                            </optgroup>
+                                            <optgroup label="Fakultas Teknik Perencanaan">
+                                                <option value="Teknik Industri" data-kode="TI" data-fakultas="Fakultas Teknik Perencanaan">S1 Teknik Industri (TI)</option>
+                                                <option value="Teknik Sipil" data-kode="TS" data-fakultas="Fakultas Teknik Perencanaan">S1 Teknik Sipil (TS)</option>
+                                                <option value="Arsitektur" data-kode="AR" data-fakultas="Fakultas Teknik Perencanaan">S1 Arsitektur (AR)</option>
+                                            </optgroup>
                                         </select>
                                     </div>
                                     <div>
-                                        <x-input-label for="add_ormawa_kode_prodi" value="Kode Prodi HIMA" />
-                                        <x-text-input id="add_ormawa_kode_prodi" name="kode_prodi" type="text" x-ref="addOrmawaKodeProdi" class="mt-1 block w-full text-xs font-mono uppercase" placeholder="Cth: IF" />
+                                        <x-input-label for="add_ormawa_kode_prodi" value="Kode Prodi" />
+                                        <x-text-input id="add_ormawa_kode_prodi" name="kode_prodi" type="text" x-ref="addOrmawaKodeProdi"
+                                                      ::disabled="!(selectedRole === 'prodi' || (selectedRole === 'ormawa' && selectedJenisOrmawa === 'hima'))"
+                                                      class="mt-1 block w-full text-xs font-mono uppercase" placeholder="Otomatis terisi (SI / IF / TI / TS / AR)" />
                                     </div>
+                                </div>
+                                <div>
+                                    <x-input-label for="add_fakultas" value="Fakultas (Jalur Dekanat SOTK Dua Kamar)" />
+                                    <select id="add_fakultas" name="fakultas" x-ref="addFakultas"
+                                            :disabled="!(['prodi', 'dekanat'].includes(selectedRole) || (selectedRole === 'ormawa' && selectedJenisOrmawa === 'hima'))"
+                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs">
+                                        <option value="">-- Pilih Fakultas --</option>
+                                        <option value="Fakultas Ilmu Komputer">Fakultas Ilmu Komputer (Ilkom: SISFO &amp; INFOR)</option>
+                                        <option value="Fakultas Teknik Perencanaan">Fakultas Teknik Perencanaan (Industri, Sipil &amp; Arsitektur)</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -298,7 +330,9 @@
                                                 'sarpras' => 'SARANA & PRASARANA (SARPRAS)',
                                                 'bkhm' => 'BKHM',
                                                 'admin' => 'ADMINISTRATOR SISTEM',
-                                                'satgas_ppks' => 'SATGAS PPKS (PENGAWAS & VERIFIKATOR PPKS)',
+                                                'prodi' => 'KAPRODI (PEMBINA HIMA)',
+                                                'dekanat' => 'DEKANAT FAKULTAS',
+                                                'satgas_ppks' => 'SATGAS PPKPT (PENGAWAS & VERIFIKATOR)',
                                                 default => strtoupper($role->name)
                                             } }}
                                         </option>
@@ -310,28 +344,54 @@
                             <div x-show="editUser?.role === 'ormawa'" x-transition class="space-y-3 pt-2 border-t border-slate-200">
                                 <div>
                                     <x-input-label for="edit_jenis_ormawa" value="Jenis Organisasi Mahasiswa" />
-                                    <select id="edit_jenis_ormawa" name="jenis_ormawa" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs" x-model="editUser.jenis_ormawa">
+                                    <select id="edit_jenis_ormawa" name="jenis_ormawa" :disabled="editUser?.role !== 'ormawa'" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs" x-model="editUser.jenis_ormawa">
                                         <option value="hima">HIMA (Himpunan Mahasiswa Jurusan/Prodi)</option>
                                         <option value="ukm">UKM (Unit Kegiatan Mahasiswa)</option>
                                     </select>
                                 </div>
-                                <div x-show="editUser?.jenis_ormawa === 'hima'" class="space-y-3">
+                            </div>
+
+                            <!-- Bidang Prodi / Kode Prodi / Fakultas pada Edit -->
+                            <div x-show="['prodi', 'dekanat'].includes(editUser?.role) || (editUser?.role === 'ormawa' && editUser?.jenis_ormawa === 'hima')" x-transition class="space-y-3 pt-2 border-t border-slate-200">
+                                <div x-show="editUser?.role === 'prodi' || (editUser?.role === 'ormawa' && editUser?.jenis_ormawa === 'hima')" class="space-y-3">
                                     <div>
-                                        <x-input-label for="edit_ormawa_prodi" value="Program Studi Asal HIMA" />
-                                        <select id="edit_ormawa_prodi" name="prodi" class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs" x-model="editUser.prodi"
-                                                @change="editUser.kode_prodi = $event.target.selectedOptions[0].getAttribute('data-kode') || editUser.kode_prodi">
+                                        <x-input-label for="edit_ormawa_prodi" value="Program Studi" />
+                                        <select id="edit_ormawa_prodi" name="prodi"
+                                                :disabled="!(editUser?.role === 'prodi' || (editUser?.role === 'ormawa' && editUser?.jenis_ormawa === 'hima'))"
+                                                class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs" x-model="editUser.prodi"
+                                                @change="
+                                                    const opt = $event.target.selectedOptions[0];
+                                                    editUser.kode_prodi = opt.getAttribute('data-kode') || editUser.kode_prodi;
+                                                    if (opt.getAttribute('data-fakultas')) { editUser.fakultas = opt.getAttribute('data-fakultas'); }
+                                                ">
                                             <option value="">-- Pilih Program Studi --</option>
-                                            <option value="Teknik Informatika" data-kode="IF">S1 Teknik Informatika (IF)</option>
-                                            <option value="Sistem Informasi" data-kode="SI">S1 Sistem Informasi (SI)</option>
-                                            <option value="Teknik Sipil" data-kode="TS">S1 Teknik Sipil (TS)</option>
-                                            <option value="Teknik Industri" data-kode="TI">S1 Teknik Industri (TI)</option>
-                                            <option value="Arsitektur" data-kode="AR">S1 Arsitektur (AR)</option>
+                                            <optgroup label="Fakultas Ilmu Komputer (Ilkom)">
+                                                <option value="Sistem Informasi" data-kode="SI" data-fakultas="Fakultas Ilmu Komputer">S1 Sistem Informasi / SISFO (SI)</option>
+                                                <option value="Teknik Informatika" data-kode="IF" data-fakultas="Fakultas Ilmu Komputer">S1 Teknik Informatika / INFOR (IF)</option>
+                                            </optgroup>
+                                            <optgroup label="Fakultas Teknik Perencanaan">
+                                                <option value="Teknik Industri" data-kode="TI" data-fakultas="Fakultas Teknik Perencanaan">S1 Teknik Industri (TI)</option>
+                                                <option value="Teknik Sipil" data-kode="TS" data-fakultas="Fakultas Teknik Perencanaan">S1 Teknik Sipil (TS)</option>
+                                                <option value="Arsitektur" data-kode="AR" data-fakultas="Fakultas Teknik Perencanaan">S1 Arsitektur (AR)</option>
+                                            </optgroup>
                                         </select>
                                     </div>
                                     <div>
-                                        <x-input-label for="edit_ormawa_kode_prodi" value="Kode Prodi HIMA" />
-                                        <x-text-input id="edit_ormawa_kode_prodi" name="kode_prodi" type="text" class="mt-1 block w-full text-xs font-mono uppercase" x-model="editUser.kode_prodi" placeholder="Cth: IF" />
+                                        <x-input-label for="edit_ormawa_kode_prodi" value="Kode Prodi" />
+                                        <x-text-input id="edit_ormawa_kode_prodi" name="kode_prodi" type="text"
+                                                      ::disabled="!(editUser?.role === 'prodi' || (editUser?.role === 'ormawa' && editUser?.jenis_ormawa === 'hima'))"
+                                                      class="mt-1 block w-full text-xs font-mono uppercase" x-model="editUser.kode_prodi" placeholder="SI / IF / TI / TS / AR" />
                                     </div>
+                                </div>
+                                <div>
+                                    <x-input-label for="edit_fakultas" value="Fakultas (Jalur Dekanat SOTK Dua Kamar)" />
+                                    <select id="edit_fakultas" name="fakultas" x-model="editUser.fakultas"
+                                            :disabled="!(['prodi', 'dekanat'].includes(editUser?.role) || (editUser?.role === 'ormawa' && editUser?.jenis_ormawa === 'hima'))"
+                                            class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm block mt-1 w-full text-xs">
+                                        <option value="">-- Pilih Fakultas --</option>
+                                        <option value="Fakultas Ilmu Komputer">Fakultas Ilmu Komputer (Ilkom: SISFO &amp; INFOR)</option>
+                                        <option value="Fakultas Teknik Perencanaan">Fakultas Teknik Perencanaan (Industri, Sipil &amp; Arsitektur)</option>
+                                    </select>
                                 </div>
                             </div>
                             <div>

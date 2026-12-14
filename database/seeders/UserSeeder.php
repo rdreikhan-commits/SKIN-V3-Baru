@@ -116,7 +116,7 @@ class UserSeeder extends Seeder
                 'role' => 'sarpras'
             ],
             [
-                'name' => 'Satuan Tugas PPKS ITG',
+                'name' => 'Satuan Tugas PPKPT ITG',
                 'username' => 'satgas_ppks',
                 'email' => env('SATGAS_PPKS_EMAIL', 'satgas.ppks@' . $domain),
                 'password' => Hash::make(env('SATGAS_PPKS_PASSWORD', $defaultPassword)),
@@ -126,6 +126,109 @@ class UserSeeder extends Seeder
                 'nama_ketua' => 'Dr. Hj. Aas Siti Sholichah, M.Pd.',
                 'nim_ketua' => '0420107501',
                 'role' => 'satgas_ppks'
+            ],
+            [
+                'name' => 'Dekanat Fakultas Ilmu Komputer',
+                'username' => 'dekanat_ilkom',
+                'email' => env('DEKANAT_ILKOM_EMAIL', 'dekanat.ilkom@' . $domain),
+                'password' => Hash::make(env('DEKANAT_PASSWORD', $defaultPassword)),
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'fakultas' => 'Fakultas Ilmu Komputer',
+                'role' => 'dekanat'
+            ],
+            [
+                'name' => 'Dekanat Fakultas Teknik Perencanaan',
+                'username' => 'dekanat_ftp',
+                'email' => env('DEKANAT_FTP_EMAIL', 'dekanat.ftp@' . $domain),
+                'password' => Hash::make(env('DEKANAT_PASSWORD', $defaultPassword)),
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'fakultas' => 'Fakultas Teknik Perencanaan',
+                'role' => 'dekanat'
+            ],
+            [
+                'name' => 'Kaprodi Sistem Informasi (SISFO)',
+                'username' => 'prodi_si',
+                'email' => env('PRODI_SI_EMAIL', 'prodi.si@' . $domain),
+                'password' => Hash::make(env('PRODI_PASSWORD', $defaultPassword)),
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Sistem Informasi',
+                'kode_prodi' => 'SI',
+                'fakultas' => 'Fakultas Ilmu Komputer',
+                'role' => 'prodi'
+            ],
+            [
+                'name' => 'Kaprodi Teknik Informatika (INFOR)',
+                'username' => 'prodi_if',
+                'email' => env('PRODI_IF_EMAIL', 'prodi.if@' . $domain),
+                'password' => Hash::make(env('PRODI_IF_PASSWORD', $defaultPassword)),
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Teknik Informatika',
+                'kode_prodi' => 'IF',
+                'fakultas' => 'Fakultas Ilmu Komputer',
+                'role' => 'prodi'
+            ],
+            [
+                'name' => 'Kaprodi Teknik Industri',
+                'username' => 'prodi_ti',
+                'email' => env('PRODI_TI_EMAIL', 'prodi.ti@' . $domain),
+                'password' => Hash::make(env('PRODI_PASSWORD', $defaultPassword)),
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Teknik Industri',
+                'kode_prodi' => 'TI',
+                'fakultas' => 'Fakultas Teknik Perencanaan',
+                'role' => 'prodi'
+            ],
+            [
+                'name' => 'Kaprodi Teknik Sipil',
+                'username' => 'prodi_ts',
+                'email' => env('PRODI_TS_EMAIL', 'prodi.ts@' . $domain),
+                'password' => Hash::make(env('PRODI_PASSWORD', $defaultPassword)),
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Teknik Sipil',
+                'kode_prodi' => 'TS',
+                'fakultas' => 'Fakultas Teknik Perencanaan',
+                'role' => 'prodi'
+            ],
+            [
+                'name' => 'Kaprodi Arsitektur',
+                'username' => 'prodi_ar',
+                'email' => env('PRODI_AR_EMAIL', 'prodi.ar@' . $domain),
+                'password' => Hash::make(env('PRODI_PASSWORD', $defaultPassword)),
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Arsitektur',
+                'kode_prodi' => 'AR',
+                'fakultas' => 'Fakultas Teknik Perencanaan',
+                'role' => 'prodi'
+            ],
+            [
+                'name' => 'HIMA Sistem Informasi (HIMASI)',
+                'username' => 'himasi',
+                'email' => env('HIMASI_EMAIL', 'himasi@' . $domain),
+                'password' => Hash::make(env('HIMA_PASSWORD', $defaultPassword)),
+                'saldo' => 10000000,
+                'saldo_awal' => 10000000,
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Sistem Informasi',
+                'kode_prodi' => 'SI',
+                'fakultas' => 'Fakultas Ilmu Komputer',
+                'jenis_ormawa' => 'hima',
+                'role' => 'ormawa'
             ],
             [
                 'name' => 'HIMA Informatika ITG',
@@ -139,6 +242,55 @@ class UserSeeder extends Seeder
                 'alamat' => $defaultAlamat,
                 'prodi' => 'Teknik Informatika',
                 'kode_prodi' => 'IF',
+                'fakultas' => 'Fakultas Ilmu Komputer',
+                'jenis_ormawa' => 'hima',
+                'role' => 'ormawa'
+            ],
+            [
+                'name' => 'HIMA Teknik Industri ITG',
+                'username' => 'himati',
+                'email' => env('HIMATI_EMAIL', 'himati@' . $domain),
+                'password' => Hash::make(env('HIMA_PASSWORD', $defaultPassword)),
+                'saldo' => 10000000,
+                'saldo_awal' => 10000000,
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Teknik Industri',
+                'kode_prodi' => 'TI',
+                'fakultas' => 'Fakultas Teknik Perencanaan',
+                'jenis_ormawa' => 'hima',
+                'role' => 'ormawa'
+            ],
+            [
+                'name' => 'HIMA Teknik Sipil ITG',
+                'username' => 'himats',
+                'email' => env('HIMATS_EMAIL', 'himats@' . $domain),
+                'password' => Hash::make(env('HIMA_PASSWORD', $defaultPassword)),
+                'saldo' => 10000000,
+                'saldo_awal' => 10000000,
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Teknik Sipil',
+                'kode_prodi' => 'TS',
+                'fakultas' => 'Fakultas Teknik Perencanaan',
+                'jenis_ormawa' => 'hima',
+                'role' => 'ormawa'
+            ],
+            [
+                'name' => 'HIMA Arsitektur ITG',
+                'username' => 'himaar',
+                'email' => env('HIMAAR_EMAIL', 'himaar@' . $domain),
+                'password' => Hash::make(env('HIMA_PASSWORD', $defaultPassword)),
+                'saldo' => 10000000,
+                'saldo_awal' => 10000000,
+                'foto_profil' => 'profil/logo_itg.png',
+                'logo_ormawa' => 'profil/logo_itg.png',
+                'alamat' => $defaultAlamat,
+                'prodi' => 'Arsitektur',
+                'kode_prodi' => 'AR',
+                'fakultas' => 'Fakultas Teknik Perencanaan',
                 'jenis_ormawa' => 'hima',
                 'role' => 'ormawa'
             ],
@@ -154,6 +306,19 @@ class UserSeeder extends Seeder
                 'role' => 'ormawa'
             ],
         ];
+
+        // Konversi akun dekanat_ft dev lama menjadi dekanat_ftp bila belum diganti
+        if (! $isProduction) {
+            $legacyDekan = User::where('username', 'dekanat_ft')->first();
+            if ($legacyDekan && ! User::where('username', 'dekanat_ftp')->exists()) {
+                $legacyDekan->update([
+                    'username' => 'dekanat_ftp',
+                    'email' => env('DEKANAT_FTP_EMAIL', 'dekanat.ftp@' . $domain),
+                    'name' => 'Dekanat Fakultas Teknik Perencanaan',
+                    'fakultas' => 'Fakultas Teknik Perencanaan',
+                ]);
+            }
+        }
 
         // Di lingkungan produksi hanya buat akun bootstrap (Admin & BKHM).
         // Di lokal/dev buat seluruh akun lengkap untuk keperluan testing dan fixture.

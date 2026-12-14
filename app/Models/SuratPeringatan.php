@@ -183,4 +183,43 @@ class SuratPeringatan extends Model
         }
         return 'Organisasi Kemahasiswaan ITG';
     }
+
+    public function scopeForProdiUser($query, User $prodiUser)
+    {
+        if (! $prodiUser->kode_prodi && ! $prodiUser->prodi) {
+            return $query;
+        }
+
+        $prodiMeta = \App\Data\FakultasProdiConfig::resolveProdiData($prodiUser->kode_prodi, $prodiUser->prodi);
+        $terms = array_filter(array_unique(array_merge(
+            [$prodiUser->prodi, $prodiUser->kode_prodi],
+            $prodiMeta['aliases'] ?? []
+        )));
+
+        return $query->where(function ($q) use ($prodiUser, $terms) {
+            $q->whereHas('target', fn ($uq) => \App\Data\FakultasProdiConfig::applyProdiFilterToUserQuery($uq, $prodiUser));
+            foreach ($terms as $term) {
+                $q->orWhere('target_prodi', 'like', '%' . $term . '%');
+            }
+        });
+    }
+
+    public function scopeForDekanatUser($query, User $dekanatUser)
+    {
+        if (! $dekanatUser->fakultas) {
+            return $query;
+        }
+
+        $criteria = \App\Data\FakultasProdiConfig::prodiCriteriaForFakultas($dekanatUser->fakultas);
+        $terms = array_filter(array_unique($criteria['prodi_aliases'] ?? []));
+
+        return $query->where(function ($q) use ($dekanatUser, $terms) {
+            $q->whereHas('target', fn ($uq) => \App\Data\FakultasProdiConfig::applyDekanatFilterToUserQuery($uq, $dekanatUser));
+            foreach ($terms as $term) {
+                if (strlen($term) > 3) {
+                    $q->orWhere('target_prodi', 'like', '%' . $term . '%');
+                }
+            }
+        });
+    }
 }

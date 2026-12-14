@@ -15,13 +15,32 @@ class LpjController extends Controller
     {
         $user = Auth::user();
 
-        // Menampilkan daftar pengajuan yang sudah cair dan siap upload LPJ, atau sedang proses LPJ
-        $query = Pengajuan::whereHas('state', function ($q) {
-            $q->whereIn('name', ['funds_disbursed', 'lpj_submitted', 'lpj_wr3_review', 'completed']);
+        // Menampilkan daftar pengajuan yang sudah cair atau izin HIMA disetujui (dana = 0) dan siap/sedang proses LPJ
+        $query = Pengajuan::where(function ($q) {
+            $q->whereHas('state', function ($sq) {
+                $sq->whereIn('name', [
+                    'funds_disbursed',
+                    'lpj_prodi_review',
+                    'lpj_dekanat_review',
+                    'lpj_submitted',
+                    'lpj_wr3_review',
+                    'completed',
+                ]);
+            })->orWhere(function ($hq) {
+                $hq->whereHas('state', fn ($sq) => $sq->where('name', WorkflowState::WR3_APPROVED))
+                    ->where('dana_diajukan', '<=', 0)
+                    ->whereHas('user', fn ($uq) => $uq->where('jenis_ormawa', 'hima')->orWhere('name', 'like', '%HIMA%'));
+            });
         })->with(['user', 'state', 'dana', 'tandaTanganDigitals']);
 
-        // Verifikator (bkhm, wr3, admin, bpm) dapat memonitor seluruh LPJ; ormawa hanya milik sendiri
-        if (! $user->hasAnyRole(['admin', 'bkhm', 'wr3', 'bpm'])) {
+        // Verifikator (bkhm, wr3, admin, bpm) dapat memonitor seluruh LPJ; prodi/dekanat memantau HIMA binaannya
+        if ($user->hasAnyRole(['admin', 'bkhm', 'wr3', 'bpm'])) {
+            // global monitoring
+        } elseif ($user->hasRole('prodi')) {
+            $query->forProdiUser($user);
+        } elseif ($user->hasRole('dekanat')) {
+            $query->forDekanatUser($user);
+        } else {
             $query->where('user_id', $user->id);
         }
 
@@ -36,7 +55,7 @@ class LpjController extends Controller
             abort(403);
         }
 
-        if ($pengajuan->state->name !== 'funds_disbursed') {
+        if (! $pengajuan->canUploadLpj()) {
             return redirect()->route('lpj.index')->with('error', 'Status pengajuan tidak valid untuk upload LPJ.');
         }
 
@@ -45,7 +64,7 @@ class LpjController extends Controller
 
     public function store(Request $request, Pengajuan $pengajuan)
     {
-        if ($pengajuan->user_id !== Auth::id() || $pengajuan->state->name !== 'funds_disbursed') {
+        if ($pengajuan->user_id !== Auth::id() || ! $pengajuan->canUploadLpj()) {
             abort(403);
         }
 
@@ -64,7 +83,9 @@ class LpjController extends Controller
             $filename = time() . '_LPJ_' . \Illuminate\Support\Str::slug(pathinfo($fileLpj->getClientOriginalName(), PATHINFO_FILENAME)) . '.pdf';
             $path = $fileLpj->storeAs('lpj', $filename, 'local');
 
-            $stateLpjSubmitted = WorkflowState::where('name', 'lpj_submitted')->first();
+            $isHima = $pengajuan->isHima();
+            $targetStateName = $isHima ? WorkflowState::LPJ_PRODI_REVIEW : WorkflowState::LPJ_SUBMITTED;
+            $stateLpjSubmitted = WorkflowState::where('name', $targetStateName)->firstOrFail();
 
             $pengajuan->update([
                 'file_lpj' => $path,
@@ -76,7 +97,9 @@ class LpjController extends Controller
                 'pengajuan_id' => $pengajuan->id,
                 'user_id' => Auth::id(),
                 'workflow_state_id' => $stateLpjSubmitted->id,
-                'catatan' => 'Ormawa telah mengupload Laporan Pertanggungjawaban (LPJ).'
+                'catatan' => $isHima
+                    ? 'HIMA telah mengupload LPJ dan diteruskan ke Kaprodi.'
+                    : 'Ormawa telah mengupload Laporan Pertanggungjawaban (LPJ).'
             ]);
 
             // Legalisir Tanda Tangan Digital pihak yang melampirkan (Ormawa)
@@ -94,7 +117,16 @@ class LpjController extends Controller
             // Bersihkan cache dokumen agar cover TTD terupdate seketika
             \App\Services\LpjDocumentService::clearCache($pengajuan);
 
-            // FR-022: beri tahu BKHM bahwa LPJ telah diunggah dan siap diverifikasi
+            // FR-022: HIMA ke Kaprodi, Non-HIMA ke BKHM
+            if ($isHima) {
+                \App\Services\NotifikasiService::kirimKeVerifikatorPengajuan(
+                    'prodi',
+                    $pengajuan,
+                    'LPJ kegiatan HIMA "' . $pengajuan->nama_kegiatan . '" telah diunggah oleh ' . Auth::user()->name . ' dan menunggu verifikasi Kaprodi.'
+                );
+                return redirect()->route('lpj.index')->with('success', 'File LPJ HIMA berhasil diunggah dan diteruskan ke Kaprodi.');
+            }
+
             \App\Services\NotifikasiService::kirimKeRole(
                 'bkhm',
                 'Laporan Pertanggungjawaban (LPJ) untuk kegiatan "' . $pengajuan->nama_kegiatan . '" telah diunggah oleh ' . Auth::user()->name . ' dan siap diverifikasi.'

@@ -217,7 +217,10 @@
             $logoItgPath = public_path('images/logo-skin.png');
         }
 
+        $isHimaLpj = $pengajuan->isHima();
         $sigOrmawa = $pengajuan->tandaTanganLpjOrmawa();
+        $sigProdi = $pengajuan->tandaTanganLpjProdi();
+        $sigDekanat = $pengajuan->tandaTanganLpjDekanat();
         $sigBkhm = $pengajuan->tandaTanganLpjBkhm();
         $sigWr3 = $pengajuan->tandaTanganLpjWr3();
 
@@ -285,12 +288,22 @@
             <td class="label-col">5. Status Pengesahan</td>
             <td class="colon-col">:</td>
             <td class="value-col">
-                @if($sigWr3)
-                    <strong>Selesai dan Disahkan Lengkap</strong>
-                @elseif($sigBkhm)
-                    <strong>Telah Dikonfirmasi BKHM (Menunggu WR3)</strong>
+                @if($isHimaLpj)
+                    @if($sigDekanat)
+                        <strong>Selesai dan Disahkan Lengkap (Prodi &amp; Dekanat)</strong>
+                    @elseif($sigProdi)
+                        <strong>Telah Diverifikasi Kaprodi (Menunggu Dekanat)</strong>
+                    @else
+                        <strong>Diajukan HIMA (Menunggu Verifikasi Kaprodi)</strong>
+                    @endif
                 @else
-                    <strong>Diajukan Ormawa (Dalam Evaluasi)</strong>
+                    @if($sigWr3)
+                        <strong>Selesai dan Disahkan Lengkap</strong>
+                    @elseif($sigBkhm)
+                        <strong>Telah Dikonfirmasi BKHM (Menunggu WR3)</strong>
+                    @else
+                        <strong>Diajukan Ormawa (Dalam Evaluasi)</strong>
+                    @endif
                 @endif
             </td>
         </tr>
@@ -326,6 +339,53 @@
                 <div style="font-size: 8pt; margin-top: 1px;">Ketua / Penanggung Jawab</div>
             </td>
 
+            @if($isHimaLpj)
+            {{-- KOLOM 2 (HIMA): KAPRODI --}}
+            <td style="width: 33.33%;">
+                <div class="sig-role-header">Diverifikasi Oleh:</div>
+                <div class="sig-org-sub">Program Studi {{ $pengajuan->user?->effectiveProdi() ?? '' }}</div>
+
+                <div class="sig-qr-container">
+                    @if($sigProdi)
+                        @php
+                            $qrUriProdi = \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigProdi->verification_url, 65);
+                        @endphp
+                        <img src="{{ $qrUriProdi }}" width="65" height="65" alt="QR Prodi" style="display: inline; width: 65px; height: 65px;">
+                        <div style="font-family: monospace; font-size: 6.5pt; color: #222; margin-top: 2px;">{{ substr($sigProdi->token_verifikasi, 0, 16) }}...</div>
+                        <div style="font-size: 6pt; font-weight: bold; text-transform: uppercase;">Diverifikasi Kaprodi</div>
+                    @else
+                        <div class="badge-pending">Menunggu Verifikasi Kaprodi</div>
+                    @endif
+                </div>
+
+                <div class="sig-name">{{ $sigProdi?->nama_penandatangan ?? 'Ketua Program Studi' }}</div>
+                <div class="sig-id">NIDN. {{ $sigProdi?->nidn_penandatangan ?? '-' }}</div>
+                <div style="font-size: 8pt; margin-top: 1px;">Kaprodi {{ $pengajuan->user?->effectiveProdi() ?? 'ITG' }}</div>
+            </td>
+
+            {{-- KOLOM 3 (HIMA): DEKANAT --}}
+            <td style="width: 33.33%;">
+                <div class="sig-role-header">Disahkan Oleh:</div>
+                <div class="sig-org-sub">{{ $pengajuan->user?->effectiveFakultas() ?? 'Dekanat Fakultas ITG' }}</div>
+
+                <div class="sig-qr-container">
+                    @if($sigDekanat)
+                        @php
+                            $qrUriDekanat = \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigDekanat->verification_url, 65);
+                        @endphp
+                        <img src="{{ $qrUriDekanat }}" width="65" height="65" alt="QR Dekanat" style="display: inline; width: 65px; height: 65px;">
+                        <div style="font-family: monospace; font-size: 6.5pt; color: #222; margin-top: 2px;">{{ substr($sigDekanat->token_verifikasi, 0, 16) }}...</div>
+                        <div style="font-size: 6pt; font-weight: bold; text-transform: uppercase;">Disahkan Secara Sah</div>
+                    @else
+                        <div class="badge-pending">Menunggu Pengesahan Dekanat</div>
+                    @endif
+                </div>
+
+                <div class="sig-name">{{ $sigDekanat?->nama_penandatangan ?? 'Dekan Fakultas' }}</div>
+                <div class="sig-id">NIDN. {{ $sigDekanat?->nidn_penandatangan ?? '-' }}</div>
+                <div style="font-size: 8pt; margin-top: 1px;">Dekanat Fakultas ITG</div>
+            </td>
+            @else
             {{-- KOLOM 2: BKHM --}}
             <td style="width: 33.33%;">
                 <div class="sig-role-header">Dikonfirmasi Oleh:</div>
@@ -371,6 +431,7 @@
                 <div class="sig-id">NIDN. {{ $sigWr3?->nidn_penandatangan ?? '0421099301' }}</div>
                 <div style="font-size: 8pt; margin-top: 1px;">Wakil Rektor III Kemahasiswaan</div>
             </td>
+            @endif
         </tr>
     </table>
 

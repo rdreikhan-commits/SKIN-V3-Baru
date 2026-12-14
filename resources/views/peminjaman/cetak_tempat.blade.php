@@ -130,7 +130,13 @@
         <div class="title-doc">SURAT IZIN PENGGUNAAN RUANGAN / FASILITAS KAMPUS</div>
         <div class="nomor-doc">Nomor: IZN-TMP/{{ date('Y') }}/{{ str_pad($peminjaman->id, 4, '0', STR_PAD_LEFT) }}</div>
 
-        <p>Berdasarkan permohonan peminjaman ruangan yang telah diajukan serta hasil evaluasi ketersediaan fasilitas oleh BKHM dan Bagian Sarana & Prasarana, dengan ini diterbitkan izin peminjaman ruangan kepada:</p>
+        <p>
+            @if($peminjaman->isHimaPeminjaman())
+                Berdasarkan permohonan peminjaman ruangan HIMA serta hasil verifikasi Ketua Program Studi {{ $peminjaman->user?->effectiveProdi() ?? '-' }} dan Bagian Sarana &amp; Prasarana, dengan ini diterbitkan izin peminjaman ruangan kepada:
+            @else
+                Berdasarkan permohonan peminjaman ruangan yang telah diajukan serta hasil evaluasi ketersediaan fasilitas oleh BKHM dan Bagian Sarana & Prasarana, dengan ini diterbitkan izin peminjaman ruangan kepada:
+            @endif
+        </p>
 
         <table class="meta-table">
             <tr>
@@ -170,7 +176,11 @@
             <div>
                 <div class="status-tag">✔ STATUS: RESMI DISETUJUI & TERVERIFIKASI</div>
                 <div style="font-size: 9pt; color: #166534; margin-top: 3px;">
-                    Verifikasi BKHM: Disetujui | Verifikasi Sarpras: Disetujui<br>
+                    @if($peminjaman->isHimaPeminjaman())
+                        Verifikasi Program Studi ({{ $peminjaman->user?->effectiveProdi() ?? 'Prodi' }}): {{ ucfirst($peminjaman->status_prodi ?? 'disetujui') }} | Verifikasi Sarpras: {{ ucfirst($peminjaman->status_sarpras ?? 'disetujui') }}<br>
+                    @else
+                        Verifikasi BKHM: Disetujui | Verifikasi Sarpras: Disetujui<br>
+                    @endif
                     Dokumen ini sah dan diterbitkan secara elektronik melalui Sistem Informasi Kemahasiswaan ITG.
                 </div>
             </div>
@@ -200,6 +210,25 @@
 
         <!-- Tanda Tangan Digital Pejabat Berwenang -->
         <div class="ttd-grid">
+            @if($peminjaman->isHimaPeminjaman())
+            <div class="ttd-box">
+                <div>Mengetahui / Menyetujui,<br><strong>Ketua Program Studi {{ $peminjaman->user?->effectiveProdi() ?? '' }}</strong></div>
+                <div style="height: 60px; display: flex; align-items: center; justify-content: center;">
+                    @if(isset($prodiSignature) && $prodiSignature)
+                        <div style="border: 1px solid #16a34a; background: #f0fdf4; border-radius: 4px; padding: 4px 8px; font-size: 8pt; color: #15803d; text-align: left; display: inline-block;">
+                            <div>🔒 <strong>Disetujui Digital Prodi</strong></div>
+                            <div style="font-size: 7pt; color: #374151;">{{ $prodiSignature->nama_penandatangan }}</div>
+                            <div style="font-size: 6.5pt; font-family: monospace; color: #6b7280;">ID: {{ substr($prodiSignature->token_verifikasi, 0, 14) }}...</div>
+                        </div>
+                    @else
+                        <span style="display: inline-block; border: 1px dashed #16a34a; color: #15803d; font-size: 8pt; padding: 4px 8px; border-radius: 4px; background: #f0fdf4;">
+                            ✔ Disetujui secara digital
+                        </span>
+                    @endif
+                </div>
+                <div><u>( {{ $prodiSignature->nama_penandatangan ?? 'Ketua Program Studi' }} )</u><br><small>{{ $prodiSignature->jabatan_penandatangan ?? 'Kaprodi ITG' }}</small></div>
+            </div>
+            @else
             <div class="ttd-box">
                 <div>Mengetahui / Menyetujui,<br><strong>Kepala BKHM ITG</strong></div>
                 <div style="height: 60px; display: flex; align-items: center; justify-content: center;">
@@ -209,6 +238,7 @@
                 </div>
                 <div><u>( Tim BKHM ITG )</u><br><small>Tervalidasi Sistem ITG</small></div>
             </div>
+            @endif
             <div class="ttd-box">
                 <div>Garut, {{ isset($signature) && $signature->signed_at ? \Carbon\Carbon::parse($signature->signed_at)->translatedFormat('d F Y') : now()->translatedFormat('d F Y') }}<br>Penanggung Jawab Sarpras,<br><strong>Bagian Sarpras ITG</strong></div>
                 <div style="height: 60px; display: flex; align-items: center; justify-content: center;">

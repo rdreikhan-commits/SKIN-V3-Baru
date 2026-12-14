@@ -153,17 +153,21 @@
             </a>
         </div>
 
-        <!-- Verifikasi Proposal (Pemeriksa: BEM, BPM, BKHM, WR3, Bendahara, Satgas PPKS) -->
-        @hasanyrole('bem|bpm|bkhm|wr3|bendahara|satgas_ppks')
+        <!-- Verifikasi Proposal (Pemeriksa: BEM, BPM, Prodi, Dekanat, BKHM, WR3, Bendahara, Satgas PPKS) -->
+        @hasanyrole('bem|bpm|prodi|dekanat|bkhm|wr3|bendahara|satgas_ppks')
         <div class="pb-1">
-            <a href="{{ route('verifikasi.index') }}" @if(request()->routeIs('verifikasi.*')) aria-current="page" @endif :title="!sidebarOpen ? '{{ auth()->user()->hasRole('bendahara') ? 'Pencairan Dana' : (auth()->user()->hasRole('satgas_ppks') ? 'Verifikasi Izin & PPKS' : 'Verifikasi Proposal') }}' : null"
+            <a href="{{ route('verifikasi.index') }}" @if(request()->routeIs('verifikasi.*')) aria-current="page" @endif :title="!sidebarOpen ? '{{ auth()->user()->hasRole('bendahara') ? 'Pencairan Dana' : (auth()->user()->hasRole('satgas_ppks') ? 'Verifikasi Izin & PPKPT' : (auth()->user()->hasRole('prodi') ? 'Verifikasi Kaprodi' : (auth()->user()->hasRole('dekanat') ? 'Verifikasi Dekanat' : 'Verifikasi Proposal'))) }}' : null"
                class="flex items-center p-2 rounded-xl transition-all {{ request()->routeIs('verifikasi.*') ? 'bg-[#132342] text-white font-semibold border-l-[3.5px] border-amber-500 shadow-sm' : 'text-slate-300 hover:text-white hover:bg-[#132342]/70' }}">
                 <svg class="w-5 h-5 min-w-[20px] {{ request()->routeIs('verifikasi.*') ? 'text-amber-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 <span x-show="sidebarOpen" class="ml-3 text-sm truncate">
                     @if(auth()->user()->hasRole('bendahara'))
                         Pencairan Dana
                     @elseif(auth()->user()->hasRole('satgas_ppks'))
-                        Verifikasi Izin & PPKS
+                        Verifikasi Izin &amp; PPKPT
+                    @elseif(auth()->user()->hasRole('prodi'))
+                        Verifikasi Kaprodi
+                    @elseif(auth()->user()->hasRole('dekanat'))
+                        Verifikasi Dekanat
                     @else
                         Verifikasi Proposal
                     @endif
@@ -183,7 +187,7 @@
         </div>
         @endhasrole
 
-        <!-- Surat Peringatan (Satgas PPKS) -->
+        <!-- Satgas PPKPT -->
         @hasrole('satgas_ppks')
         <div class="pb-1">
             <a href="{{ route('satgas.sp.index') }}" @if(request()->routeIs('satgas.sp.*')) aria-current="page" @endif :title="!sidebarOpen ? 'Surat Peringatan PPKS' : null"
@@ -191,6 +195,73 @@
                 <svg class="w-5 h-5 min-w-[20px] {{ request()->routeIs('satgas.sp.*') ? 'text-purple-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 <span x-show="sidebarOpen" class="ml-3 text-sm truncate">Surat Peringatan PPKS</span>
             </a>
+        </div>
+        @endhasrole
+
+        <!-- Kaprodi (Pembina HIMA) Special Group -->
+        @hasrole('prodi')
+        @php
+            $prodiUser = auth()->user();
+            $prodiPendingPinjamCount = \App\Models\PeminjamanTempat::where('status_prodi', 'pending')->forProdiUser($prodiUser)->count()
+                + \App\Models\PeminjamanBarang::where('status_prodi', 'pending')->forProdiUser($prodiUser)->count();
+        @endphp
+        <div class="pb-1">
+            <a href="{{ route('peminjaman.verifikasi.index') }}" @if(request()->routeIs('peminjaman.verifikasi.*')) aria-current="page" @endif :title="!sidebarOpen ? 'Peminjaman Sarpras & Alat HIMA' : null"
+               class="flex items-center justify-between p-2 rounded-xl transition-all {{ request()->routeIs('peminjaman.verifikasi.*') ? 'bg-[#132342] text-white font-semibold border-l-[3.5px] border-amber-500 shadow-sm' : 'text-slate-300 hover:text-white hover:bg-[#132342]/70' }}">
+                <div class="flex items-center min-w-0">
+                    <svg class="w-5 h-5 min-w-[20px] {{ request()->routeIs('peminjaman.verifikasi.*') ? 'text-amber-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m0 4a4 4 0 014 4v8a4 4 0 01-4 4H5a4 4 0 01-4-4v-8a4 4 0 014-4h4z" /></svg>
+                    <span x-show="sidebarOpen" class="ml-3 text-sm truncate">Peminjaman HIMA</span>
+                </div>
+                @if($prodiPendingPinjamCount > 0)
+                    <span x-show="sidebarOpen" class="ml-auto bg-amber-400 text-slate-900 text-[10px] font-bold px-1.5 py-0.5 rounded-full">{{ $prodiPendingPinjamCount }}</span>
+                @endif
+            </a>
+        </div>
+        <div class="space-y-1 pb-1">
+            <div x-data="{ open: true }" class="group">
+                <button @click="!sidebarOpen ? (sidebarOpen = true, localStorage.setItem('skin.sidebarOpen','1'), open = true) : (open = !open)"
+                        class="w-full flex items-center p-2 rounded-xl transition-all {{ request()->routeIs('monitoring.*', 'proker.*', 'lpj.*', 'archive.*', 'prestasi.*') ? 'bg-[#132342] text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-[#132342]/70' }}"
+                        :title="!sidebarOpen ? 'Pembinaan HIMA (Prodi)' : null">
+                    <svg class="w-5 h-5 min-w-[20px] {{ request()->routeIs('monitoring.*', 'proker.*', 'lpj.*', 'archive.*', 'prestasi.*') ? 'text-amber-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span x-show="sidebarOpen" class="ml-3 text-sm truncate">Pembinaan HIMA</span>
+                    <svg x-show="sidebarOpen" :class="open ? 'rotate-180' : ''" class="ml-auto w-4 h-4 transition-transform text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                </button>
+                <div x-show="open && sidebarOpen" class="pl-9 space-y-1 mt-1 border-l border-[#1E2D4A] ml-4">
+                    <a href="{{ route('monitoring.dana') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.dana*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Transparansi Dana HIMA</a>
+                    <a href="{{ route('proker.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('proker.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Program Kerja (ACC)</a>
+                    <a href="{{ route('monitoring.kegiatan-hima') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.kegiatan-hima') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Tracking Kegiatan HIMA</a>
+                    <a href="{{ route('monitoring.peminjaman-hima') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.peminjaman-hima') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Rekap Sarpras HIMA</a>
+                    <a href="{{ route('lpj.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('lpj.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Monitoring LPJ HIMA</a>
+                    <a href="{{ route('archive.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('archive.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Arsip Digital HIMA</a>
+                    <a href="{{ route('prestasi.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('prestasi.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Prestasi Prodi</a>
+                    <a href="{{ route('monitoring.sp') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.sp') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Riwayat SP Prodi</a>
+                </div>
+            </div>
+        </div>
+        @endhasrole
+
+        <!-- Dekanat Fakultas Special Group -->
+        @hasrole('dekanat')
+        <div class="space-y-1 pb-1">
+            <div x-data="{ open: true }" class="group">
+                <button @click="!sidebarOpen ? (sidebarOpen = true, localStorage.setItem('skin.sidebarOpen','1'), open = true) : (open = !open)"
+                        class="w-full flex items-center p-2 rounded-xl transition-all {{ request()->routeIs('monitoring.*', 'proker.*', 'lpj.*', 'archive.*', 'prestasi.*') ? 'bg-[#132342] text-white font-semibold' : 'text-slate-300 hover:text-white hover:bg-[#132342]/70' }}"
+                        :title="!sidebarOpen ? 'Monitoring Fakultas' : null">
+                    <svg class="w-5 h-5 min-w-[20px] {{ request()->routeIs('monitoring.*', 'proker.*', 'lpj.*', 'archive.*', 'prestasi.*') ? 'text-amber-400' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    <span x-show="sidebarOpen" class="ml-3 text-sm truncate">Monitoring Fakultas</span>
+                    <svg x-show="sidebarOpen" :class="open ? 'rotate-180' : ''" class="ml-auto w-4 h-4 transition-transform text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                </button>
+                <div x-show="open && sidebarOpen" class="pl-9 space-y-1 mt-1 border-l border-[#1E2D4A] ml-4">
+                    <a href="{{ route('monitoring.dana') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.dana*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Transparansi Dana Fakultas</a>
+                    <a href="{{ route('monitoring.kegiatan-hima') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.kegiatan-hima') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Kegiatan HIMA Fakultas</a>
+                    <a href="{{ route('proker.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('proker.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Program Kerja HIMA</a>
+                    <a href="{{ route('monitoring.peminjaman-hima') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.peminjaman-hima') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Peminjaman Sarpras HIMA</a>
+                    <a href="{{ route('lpj.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('lpj.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Monitoring LPJ Fakultas</a>
+                    <a href="{{ route('archive.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('archive.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Arsip Digital Fakultas</a>
+                    <a href="{{ route('prestasi.index') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('prestasi.*') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Prestasi Fakultas</a>
+                    <a href="{{ route('monitoring.sp') }}" class="block p-1.5 text-xs rounded-lg transition-colors {{ request()->routeIs('monitoring.sp') ? 'text-amber-400 font-bold bg-[#1E3A8A]/50' : 'text-slate-400 hover:text-white hover:bg-[#132342]' }}">Riwayat SP Fakultas</a>
+                </div>
+            </div>
         </div>
         @endhasrole
 
