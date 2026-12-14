@@ -138,6 +138,18 @@ php artisan test tests/Feature/SatgasRiskAndSotkDuaKamarTest.php
 
 ---
 
+## 👥 Tim Pengembang & Inisiator Proyek
+
+Proyek ini diinisiasi, dikembangkan bersama, dan disempurnakan hingga siap operasional oleh mahasiswa Institut Teknologi Garut:
+
+- **Pencetus, Arsitek Awal & Lead Penyempurna Akhir Sistem (S1 Sistem Informasi ITG):**
+  - **Rd Moch Reikhan Ibnu** (NIM: `2407013` — S1 Sistem Informasi) &mdash; Pencetus konsep & arsitek awal proyek sekaligus pengembang yang menuntaskan penyempurnaan akhir sistem (SOTK Dua Kamar, Satgas PPKPT R1–R5, Transparansi Dana HIMA, Generator TOR, & finalisasi operasional) &bull; [LinkedIn](https://www.linkedin.com/in/rdhanss) &bull; [GitHub](https://github.com/rdreikhan-commits)
+- **Tim Pengembang Lanjutan v3.0 (S1 Teknik Informatika ITG):**
+  - **Muhamad Ar Rasyid Rizki Oktavian** (NIM: `2306045` — S1 Teknik Informatika) &mdash; [GitHub: @rhizu05](https://github.com/rhizu05) &bull; [LinkedIn](https://www.linkedin.com/in/rasyidoktavian)
+  - **Sep Naufal Dzimar Sadli** (NIM: `2306078` — S1 Teknik Informatika) &mdash; [GitHub: @SepNaufal](https://github.com/SepNaufal) &bull; [LinkedIn](https://www.linkedin.com/in/sep-naufal-dzimar-sadli-616035348)
+
+---
+
 ## 📁 Referensi Dokumentasi Proyek
 
 - **Panduan Alur & Penggunaan Sistem:** [`PANDUAN_PENGGUNAAN_DAN_ALUR_SISTEM.md`](PANDUAN_PENGGUNAAN_DAN_ALUR_SISTEM.md)

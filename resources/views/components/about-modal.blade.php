@@ -41,7 +41,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Tentang Sistem &amp; Pengembang</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/20 text-blue-300 border border-blue-400/30">v1.0.0</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-500/20 text-blue-300 border border-blue-400/30">v3.0</span>
                             </div>
                             <h2 id="about-modal-title" class="text-lg sm:text-xl font-extrabold text-white tracking-tight mt-0.5 truncate">
                                 SKIN ITG : Sistem Ormawa
@@ -71,7 +71,7 @@
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed space-y-2">
                     <div class="font-extrabold text-slate-900 text-sm">Sistem Informasi Kemahasiswaan &amp; Administrasi Ormawa</div>
                     <p>
-                        Platform digital resmi tata kelola kegiatan kemahasiswaan di lingkungan <span class="font-semibold text-slate-900">Institut Teknologi Garut</span>. Mengintegrasikan verifikasi proposal berjenjang (BEM &rarr; BPM &rarr; BKHM &rarr; WR3 &rarr; Bendahara), peminjaman sarana prasarana kampus, laporan pertanggungjawaban (LPJ), kas ormawa, dan persuratan digital terverifikasi QR Code.
+                        Platform digital resmi tata kelola kegiatan kemahasiswaan di lingkungan <span class="font-semibold text-slate-900">Institut Teknologi Garut</span>. Mengintegrasikan verifikasi berjenjang <strong>SOTK Dua Kamar</strong> (jalur HIMA via Kaprodi &rarr; Dekanat dan UKM via BEM &rarr; BPM), penilaian risiko otomatis <strong>Satgas PPKPT (R1–R5)</strong>, BKHM, WR3, Bendahara, peminjaman sarana prasarana, LPJ, transparansi dana HIMA, dan persuratan digital terverifikasi QR Code.
                     </p>
                 </div>
 
@@ -148,22 +148,22 @@
                     </div>
                 </div>
 
-                {{-- Section: Pencetus Awal Sistem --}}
+                {{-- Section: Pencetus Awal & Penyempurna Akhir Sistem --}}
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                             <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.516 0c.85.493 1.508 1.333 1.508 2.316V18" />
                             </svg>
-                            <span>Pencetus Awal Sistem</span>
+                            <span>Inisiator &amp; Penyempurna Akhir Sistem</span>
                         </h3>
-                        <span class="text-[11px] text-slate-500 font-medium">Inisiator Proyek</span>
+                        <span class="text-[11px] text-slate-500 font-medium">S1 Sistem Informasi &middot; ITG</span>
                     </div>
 
-                    {{-- Kartu Pencetus Awal --}}
-                    <div class="rounded-2xl bg-slate-50 p-4 sm:p-4.5">
+                    {{-- Kartu Pencetus Awal & Penyempurna Sistem --}}
+                    <div class="rounded-2xl bg-slate-50 border border-amber-200/80 p-4 sm:p-4.5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                            <div class="flex items-start sm:items-center gap-3.5">
+                            <div class="flex items-start gap-3.5">
                                 <div class="w-14 h-14 min-w-[56px] min-h-[56px] max-w-[56px] max-h-[56px] rounded-full overflow-hidden bg-slate-200 shrink-0">
                                     <img src="{{ file_exists(public_path('images/developers/reikhan.jpg')) ? asset('images/developers/reikhan.jpg') : (file_exists(public_path('images/developers/reikhan.png')) ? asset('images/developers/reikhan.png') : 'https://github.com/rdreikhan-commits.png') }}"
                                          alt="Rd Moch Reikhan Ibnu"
@@ -177,11 +177,19 @@
                                         Rd Moch Reikhan Ibnu
                                     </h4>
                                     <p class="text-xs text-amber-700 font-semibold mt-0.5">
-                                        NIM: 2407013
+                                        NIM: 2407013 &bull; S1 Sistem Informasi
                                     </p>
-                                    <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-                                        Pencetus Awal &amp; Inisiator Proyek
-                                    </span>
+                                    <div class="flex flex-wrap gap-1 mt-1.5">
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                                            Pencetus &amp; Arsitek Awal
+                                        </span>
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                                            Lead Penyempurna Akhir Sistem
+                                        </span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-600 leading-relaxed mt-2">
+                                        Mahasiswa S1 Sistem Informasi ITG. Pencetus konsep &amp; arsitek awal proyek sekaligus pengembang yang menuntaskan penyempurnaan akhir (SOTK Dua Kamar Prodi–Dekanat, Satgas PPKPT R1–R5, transparansi dana HIMA, hingga finalisasi siap pakai).
+                                    </p>
                                 </div>
                             </div>
 
@@ -344,7 +352,7 @@
                     </div>
                     <div class="p-2.5 rounded-xl bg-slate-50">
                         <span class="block text-[10px] text-slate-500 font-semibold uppercase">Program Studi</span>
-                        <span class="block text-xs font-bold text-slate-800 mt-0.5">Teknik Informatika</span>
+                        <span class="block text-xs font-bold text-slate-800 mt-0.5">Sistem Informasi &amp; Teknik Informatika</span>
                     </div>
                     <div class="p-2.5 rounded-xl bg-slate-50">
                         <span class="block text-[10px] text-slate-500 font-semibold uppercase">Pengampu</span>
@@ -361,7 +369,7 @@
             {{-- Footer modal --}}
             <div class="bg-slate-50 px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
                 <span class="text-xs text-slate-600 text-center sm:text-left">
-                    &copy; {{ date('Y') }} Institut Teknologi Garut &middot; Produk Terintegrasi BKHM &amp; Prodi Teknik Informatika ITG
+                    &copy; {{ date('Y') }} Institut Teknologi Garut &middot; Produk Terintegrasi BKHM, Prodi Sistem Informasi &amp; Teknik Informatika ITG
                 </span>
                 <button type="button"
                         @click="open = false"
