@@ -151,13 +151,24 @@
         .sig-org-sub {
             font-size: 9pt;
             margin-top: 2px;
-            min-height: 22px;
+            height: 24px;
             color: #000;
         }
         .sig-qr-container {
             margin: 6px auto;
             text-align: center;
-            min-height: 95px;
+            height: 96px;
+        }
+        .sig-info-green {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 7px 10px;
+            border: 1px solid #86efac;
+            background-color: #f0fdf4;
+            color: #065f46;
+            border-radius: 4px;
+            font-size: 7.5pt;
+            line-height: 1.35;
         }
         .sig-name {
             font-weight: bold;
@@ -297,12 +308,10 @@
                         <strong>Diajukan HIMA (Menunggu Verifikasi Kaprodi)</strong>
                     @endif
                 @else
-                    @if($sigWr3)
-                        <strong>Selesai dan Disahkan Lengkap</strong>
-                    @elseif($sigBkhm)
-                        <strong>Telah Dikonfirmasi BKHM (Menunggu WR3)</strong>
+                    @if($sigBkhm || $pengajuan->state?->name === 'completed')
+                        <strong style="color: #065f46;">Selesai dan Disahkan BKHM (Tembusan Resmi ke WR III)</strong>
                     @else
-                        <strong>Diajukan Ormawa (Dalam Evaluasi)</strong>
+                        <strong>Diajukan Ormawa (Menunggu Verifikasi BKHM)</strong>
                     @endif
                 @endif
             </td>
@@ -386,9 +395,9 @@
                 <div style="font-size: 8pt; margin-top: 1px;">Dekanat Fakultas ITG</div>
             </td>
             @else
-            {{-- KOLOM 2: BKHM --}}
+            {{-- KOLOM 2: BKHM (PENGESAHAN AKHIR NON-HIMA) --}}
             <td style="width: 33.33%;">
-                <div class="sig-role-header">Dikonfirmasi Oleh:</div>
+                <div class="sig-role-header">Diverifikasi &amp; Disahkan Oleh:</div>
                 <div class="sig-org-sub">Biro Kemahasiswaan (BKHM)</div>
 
                 <div class="sig-qr-container">
@@ -398,9 +407,9 @@
                         @endphp
                         <img src="{{ $qrUriBkhm }}" width="65" height="65" alt="QR BKHM" style="display: inline; width: 65px; height: 65px;">
                         <div style="font-family: monospace; font-size: 6.5pt; color: #222; margin-top: 2px;">{{ substr($sigBkhm->token_verifikasi, 0, 16) }}...</div>
-                        <div style="font-size: 6pt; font-weight: bold; text-transform: uppercase;">Diverifikasi &amp; Dilegalisir</div>
+                        <div style="font-size: 6pt; font-weight: bold; text-transform: uppercase;">Diverifikasi &amp; Disahkan</div>
                     @else
-                        <div class="badge-pending">Menunggu Konfirmasi BKHM</div>
+                        <div class="badge-pending">Menunggu Verifikasi BKHM</div>
                     @endif
                 </div>
 
@@ -409,9 +418,9 @@
                 <div style="font-size: 8pt; margin-top: 1px;">Kepala BKHM ITG</div>
             </td>
 
-            {{-- KOLOM 3: WR3 --}}
+            {{-- KOLOM 3: WR3 (TEMBUSAN PEMBERITAHUAN OTOMATIS TANPA VERIFIKASI) --}}
             <td style="width: 33.33%;">
-                <div class="sig-role-header">Disahkan Oleh:</div>
+                <div class="sig-role-header">Tembusan Informasi:</div>
                 <div class="sig-org-sub">Wakil Rektor III ITG</div>
 
                 <div class="sig-qr-container">
@@ -421,9 +430,14 @@
                         @endphp
                         <img src="{{ $qrUriWr3 }}" width="65" height="65" alt="QR WR3" style="display: inline; width: 65px; height: 65px;">
                         <div style="font-family: monospace; font-size: 6.5pt; color: #222; margin-top: 2px;">{{ substr($sigWr3->token_verifikasi, 0, 16) }}...</div>
-                        <div style="font-size: 6pt; font-weight: bold; text-transform: uppercase;">Disahkan Secara Sah</div>
+                        <div style="font-size: 6pt; font-weight: bold; text-transform: uppercase;">Diketahui WR III</div>
+                    @elseif($sigBkhm || $pengajuan->state?->name === 'completed')
+                        <div class="sig-info-green">
+                            <strong>Tembusan Resmi WR III</strong><br>
+                            <span>Disampaikan sebagai informasi</span>
+                        </div>
                     @else
-                        <div class="badge-pending">Menunggu Pengesahan WR3</div>
+                        <div class="badge-pending">Menunggu Pengesahan BKHM</div>
                     @endif
                 </div>
 

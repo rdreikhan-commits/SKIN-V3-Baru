@@ -179,5 +179,8 @@
 
         {{-- Modal Tentang Sistem & Pengembang --}}
         <x-about-modal />
+
+        {{-- Asisten AI Pintar SKIN ITG (Lokal / Hybrid Ollama / Cloud) --}}
+        <x-ai-assistant-widget />
     </body>
 </html>

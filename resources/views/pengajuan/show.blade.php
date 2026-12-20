@@ -257,13 +257,14 @@
                     @endif
 
                     @if($sigLpj->isNotEmpty())
+                    @php $expectedLpjSig = $pengajuan->isHima() ? 3 : 2; @endphp
                     <div class="mt-4 mb-6 p-4 rounded-xl bg-purple-50/70 border border-purple-200">
                         <div class="flex items-center justify-between mb-3">
                             <h4 class="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center gap-1.5">
-                                <span class="text-purple-600 font-bold">📑</span> Legalisir TTD Digital LPJ Kegiatan ({{ $sigLpj->count() }}/3)
+                                <span class="text-purple-600 font-bold">📑</span> Legalisir TTD Digital LPJ Kegiatan ({{ $sigLpj->count() }}/{{ $expectedLpjSig }})
                             </h4>
                             <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">
-                                {{ $sigLpj->count() === 3 ? ($pengajuan->isHima() ? 'Legalisir Penuh (HIMA, Kaprodi, Dekanat)' : 'Legalisir Penuh (Ormawa, BKHM, WR3)') : 'Proses Legalisir' }}
+                                {{ $sigLpj->count() >= $expectedLpjSig ? ($pengajuan->isHima() ? 'Legalisir Penuh (HIMA, Kaprodi, Dekanat)' : 'Legalisir Penuh (Ormawa, BKHM — Info WR3)') : 'Proses Legalisir' }}
                             </span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -418,7 +419,9 @@
                                 <h4 class="font-bold text-gray-900 text-sm mt-1.5">Dokumen Laporan Pertanggungjawaban (LPJ)</h4>
                                 <p class="text-xs text-gray-600 mt-0.5">
                                     @if($pengajuan->state->name === 'completed')
-                                        Siklus kegiatan ini telah selesai secara penuh dan evaluasi akhir telah disetujui oleh WR3.
+                                        {{ $pengajuan->isHima()
+                                            ? 'Siklus kegiatan HIMA ini telah selesai penuh dan LPJ disahkan oleh Kaprodi & Dekanat Fakultas.'
+                                            : 'Siklus kegiatan ini telah selesai penuh dan LPJ disahkan oleh BKHM (dengan pemberitahuan otomatis ke WR III).' }}
                                     @else
                                         Dokumen LPJ telah diunggah dan saat ini sedang dalam proses evaluasi oleh <strong>{{ $pengajuan->state->label }}</strong>.
                                     @endif

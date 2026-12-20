@@ -109,13 +109,9 @@ class WorkflowSeeder extends Seeder
             ['from' => 'lpj_dekanat_review', 'to' => 'completed', 'label' => 'Sahkan LPJ HIMA', 'role' => 'dekanat'],
             ['from' => 'lpj_dekanat_review', 'to' => 'funds_disbursed', 'label' => 'Revisi LPJ', 'role' => 'dekanat'],
 
-            // BKHM verifikasi LPJ -> diteruskan ke WR3
-            ['from' => 'lpj_submitted', 'to' => 'lpj_wr3_review', 'label' => 'Setujui LPJ', 'role' => 'bkhm'],
+            // BKHM verifikasi LPJ (BEM, BPM, UKM) -> langsung Selesai + pemberitahuan otomatis ke WR3 (tanpa asesmen WR3)
+            ['from' => 'lpj_submitted', 'to' => 'completed', 'label' => 'Setujui & Sahkan LPJ (Info WR3)', 'role' => 'bkhm'],
             ['from' => 'lpj_submitted', 'to' => 'funds_disbursed', 'label' => 'Revisi LPJ', 'role' => 'bkhm'],
-
-            // WR3 verifikasi LPJ -> selesai
-            ['from' => 'lpj_wr3_review', 'to' => 'completed', 'label' => 'Verifikasi LPJ', 'role' => 'wr3'],
-            ['from' => 'lpj_wr3_review', 'to' => 'funds_disbursed', 'label' => 'Revisi LPJ', 'role' => 'wr3'],
         ];
 
         foreach ($transitions as $transition) {

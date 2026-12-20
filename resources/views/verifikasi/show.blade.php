@@ -277,13 +277,14 @@
                         @endif
 
                         @if($sigLpj->isNotEmpty())
+                        @php $expectedLpjSig = $pengajuan->isHima() ? 3 : 2; @endphp
                         <div class="mb-6 p-4 rounded-xl bg-purple-50/70 border border-purple-200">
                             <div class="flex items-center justify-between mb-3">
                                 <h4 class="text-xs font-bold uppercase tracking-wider text-purple-900 flex items-center gap-1.5">
-                                    <span class="text-purple-600 font-bold">📑</span> Legalisir TTD Digital LPJ Kegiatan ({{ $sigLpj->count() }}/3)
+                                    <span class="text-purple-600 font-bold">📑</span> Legalisir TTD Digital LPJ Kegiatan ({{ $sigLpj->count() }}/{{ $expectedLpjSig }})
                                 </h4>
                                 <span class="text-[10px] bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full font-bold">
-                                    {{ $sigLpj->count() === 3 ? 'Legalisir Penuh (Ormawa, BKHM, WR3)' : 'Proses Legalisir' }}
+                                    {{ $sigLpj->count() >= $expectedLpjSig ? ($pengajuan->isHima() ? 'Legalisir Penuh (HIMA, Kaprodi, Dekanat)' : 'Legalisir Penuh (Ormawa, BKHM — Info WR3)') : 'Proses Legalisir' }}
                                 </span>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -592,8 +593,84 @@
                 @endif
             </div>
 
-            <!-- Kolom Kanan: Riwayat Status & Diskusi Follow-up -->
+            <!-- Kolom Kanan: Ringkasan Cerdas AI, Riwayat Status & Diskusi Follow-up -->
             <div class="space-y-6">
+                <!-- Ringkasan Cerdas AI Verifikator -->
+                <div x-data="{
+                        loading: false,
+                        result: null,
+                        error: '',
+                        async loadSummary() {
+                            if (this.loading) return;
+                            this.loading = true;
+                            this.error = '';
+                            try {
+                                const res = await fetch('{{ route('ai.verifikasi.ringkas', $pengajuan) }}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                        'Accept': 'application/json'
+                                    }
+                                });
+                                if (res.ok) {
+                                    this.result = await res.json();
+                                } else {
+                                    this.error = 'Gagal membuat ringkasan AI.';
+                                }
+                            } catch (e) {
+                                this.error = 'Koneksi gagal.';
+                            } finally {
+                                this.loading = false;
+                            }
+                        }
+                     }"
+                     class="bg-white overflow-hidden shadow-sm sm:rounded-lg border border-indigo-200">
+                    <div class="p-5 text-gray-900 space-y-3">
+                        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                                    <span>✨ Ringkasan Cerdas AI</span>
+                                </h3>
+                                <p class="text-[11px] text-slate-500">Ekstraksi poin penting sesuai peran verifikator</p>
+                            </div>
+                            <button type="button" @click="loadSummary()" :disabled="loading"
+                                    class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer">
+                                <span x-text="loading ? 'Meringkas...' : (result ? 'Perbarui' : 'Ringkas')"></span>
+                            </button>
+                        </div>
+
+                        <p x-show="error" x-cloak class="text-xs text-rose-600 font-semibold" x-text="error"></p>
+
+                        <div x-show="!result && !loading" class="text-xs text-slate-500 leading-relaxed">
+                            Klik tombol <strong>Ringkas</strong> untuk melihat ikhtisar penyelenggara, risiko PPKPT, kelengkapan, dan checklist keputusan peran Anda.
+                        </div>
+
+                        <div x-show="result" x-cloak class="space-y-2.5 text-xs">
+                            <ul class="space-y-1.5 text-slate-700">
+                                <template x-for="(pt, pidx) in (result?.points || [])" :key="pidx">
+                                    <li class="flex items-start gap-1.5">
+                                        <span class="text-indigo-600 font-bold">&bull;</span>
+                                        <span x-text="pt"></span>
+                                    </li>
+                                </template>
+                            </ul>
+
+                            <template x-if="(result?.warnings || []).length > 0">
+                                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
+                                    <template x-for="(w, widx) in result.warnings" :key="widx">
+                                        <div class="font-semibold" x-text="'⚠️ ' + w"></div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-950">
+                                <span class="font-bold block text-[11px] uppercase text-indigo-700 mb-0.5">Checklist Peran Anda:</span>
+                                <span x-text="result?.role_checklist"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- History Timeline -->
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg h-fit">
                     <div class="p-6 text-gray-900">

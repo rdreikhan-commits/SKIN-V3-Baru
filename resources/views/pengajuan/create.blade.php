@@ -10,7 +10,7 @@
             @if(isset($blocking) && $blocking)
                 @php
                     $isDanaCair = $blocking->state->name === 'funds_disbursed';
-                    $isLpjReview = in_array($blocking->state->name, ['lpj_submitted', 'lpj_wr3_review']);
+                    $isLpjReview = in_array($blocking->state->name, ['lpj_prodi_review', 'lpj_dekanat_review', 'lpj_submitted', 'lpj_wr3_review']);
                 @endphp
                 <div class="{{ $isDanaCair ? 'bg-amber-50 border-l-4 border-amber-500' : ($isLpjReview ? 'bg-indigo-50 border-l-4 border-indigo-500' : 'bg-yellow-50 border-l-4 border-yellow-400') }} p-6 rounded-lg shadow mb-6">
                     <div class="flex items-start">
@@ -38,7 +38,7 @@
                                 @if($isDanaCair)
                                     Dana kegiatan sebelumnya telah dicairkan oleh Bendahara. Sesuai ketentuan kepatuhan keuangan kemahasiswaan ITG, Anda <strong>wajib mengunggah Laporan Pertanggungjawaban (LPJ)</strong> kegiatan tersebut agar gembok pengajuan proposal baru dapat dibuka kembali.
                                 @elseif($isLpjReview)
-                                    Dokumen LPJ telah diunggah (status: <strong>{{ $blocking->state->label }}</strong>) dan saat ini sedang dalam proses evaluasi oleh tim verifikator (BKHM / WR3). Gembok pengajuan proposal baru akan otomatis terbuka setelah evaluasi LPJ disetujui penuh (Selesai/Completed).
+                                    Dokumen LPJ telah diunggah (status: <strong>{{ $blocking->state->label }}</strong>) dan saat ini sedang dalam proses evaluasi oleh tim verifikator (Kaprodi/Dekanat untuk HIMA atau BKHM untuk Non-HIMA). Gembok pengajuan proposal baru akan otomatis terbuka setelah evaluasi LPJ disetujui penuh (Selesai/Completed).
                                 @else
                                     Anda belum bisa mengajukan proposal baru karena masih ada proposal kegiatan yang sedang berjalan dalam tahapan verifikasi atau ditolak.
                                 @endif

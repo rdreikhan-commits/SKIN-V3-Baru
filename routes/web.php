@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\KonfigurasiController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AspirasiController;
 use App\Http\Controllers\BendaharaController;
 use App\Http\Controllers\DashboardController;
@@ -107,6 +108,13 @@ Route::middleware('auth')->group(function () {
     // FR-011: follow-up/komunikasi pengajuan
     Route::post('/pengajuan/{pengajuan}/komunikasi', [KomunikasiController::class, 'store'])->name('pengajuan.komunikasi.store');
     Route::post('/pengajuan/{pengajuan}/nudge', [NudgeController::class, 'kirim'])->name('pengajuan.nudge');
+
+    // Asisten Pintar SKIN AI (Chatbot dashboard, Pre-fill Satgas, Ringkasan Verifikator)
+    Route::prefix('ai')->name('ai.')->group(function () {
+        Route::post('/chat', [AiAssistantController::class, 'chat'])->name('chat');
+        Route::post('/satgas-suggest', [AiAssistantController::class, 'suggestSatgas'])->name('satgas-suggest');
+        Route::post('/verifikasi/{pengajuan}/ringkas', [AiAssistantController::class, 'summarizePengajuan'])->name('verifikasi.ringkas');
+    });
 
     // Jadwal Rapat
     Route::get('/rapat', [RapatController::class, 'index'])->name('rapat.index');

@@ -106,21 +106,22 @@ class AlurLpjLegalisirTtdDigitalTest extends TestCase
         $this->assertTrue($resVerifyOrmawa['is_authentic']);
         $this->assertEquals('Pengesahan Laporan Pertanggungjawaban (LPJ)', $resVerifyOrmawa['snapshot']['document_type']);
 
-        // 3. Tahap 2: BKHM Mengonfirmasi/Menyetujui LPJ
+        // 3. Tahap 2 (Akhir Non-HIMA): BKHM Mengesahkan LPJ langsung menjadi Selesai + Notifikasi Info WR3
         $transitionBkhm = WorkflowTransition::where('from_state_id', $stateLpjSubmitted->id)
-            ->where('to_state_id', $stateLpjWr3Review->id)
+            ->where('to_state_id', $stateCompleted->id)
             ->where('required_role', 'bkhm')
             ->firstOrFail();
 
         $resBkhm = $this->actingAs($bkhm)->post(route('verifikasi.process', $pengajuan), [
             'transition_id' => $transitionBkhm->id,
-            'catatan' => 'LPJ telah diperiksa dan sesuai secara administratif. Diteruskan ke WR3.',
+            'catatan' => 'LPJ telah diperiksa dan disahkan secara administratif oleh BKHM.',
         ]);
 
         $resBkhm->assertRedirect(route('verifikasi.index'));
         $pengajuan->refresh();
 
-        $this->assertEquals('lpj_wr3_review', $pengajuan->state->name);
+        $this->assertEquals('completed', $pengajuan->state->name);
+        $this->assertTrue((bool) $pengajuan->evaluasi_termin_ok);
 
         // Pastikan TTD Digital BKHM LPJ terbit dan tidak menimpa TTD Proposal BKHM
         $ttdBkhmLpj = $pengajuan->tandaTanganLpjBkhm();
@@ -138,47 +139,32 @@ class AlurLpjLegalisirTtdDigitalTest extends TestCase
         $this->assertNotNull($resVerifyBkhm);
         $this->assertTrue($resVerifyBkhm['is_authentic']);
 
-        // 4. Tahap 3: WR3 Memverifikasi/Mengesahkan LPJ
-        $transitionWr3 = WorkflowTransition::where('from_state_id', $stateLpjWr3Review->id)
-            ->where('to_state_id', $stateCompleted->id)
-            ->where('required_role', 'wr3')
-            ->firstOrFail();
+        // 4. WR3 otomatis menerima pemberitahuan informasi LPJ (tanpa tahap asesmen/verifikasi)
+        $this->assertGreaterThan(
+            0,
+            \App\Models\Notifikasi::where('user_id', $wr3->id)
+                ->where('pesan', 'like', '%Informasi LPJ%')
+                ->where('pesan', 'like', '%IT Festival 2026%')
+                ->count()
+        );
+        $this->assertNull($pengajuan->tandaTanganLpjWr3());
+        $this->assertEquals(
+            0,
+            WorkflowTransition::where('from_state_id', $stateLpjWr3Review->id)->where('required_role', 'wr3')->count()
+        );
 
-        $resWr3 = $this->actingAs($wr3)->post(route('verifikasi.process', $pengajuan), [
-            'transition_id' => $transitionWr3->id,
-            'catatan' => 'LPJ disahkan secara resmi oleh Wakil Rektor III.',
-        ]);
-
-        $resWr3->assertRedirect(route('verifikasi.index'));
-        $pengajuan->refresh();
-
-        $this->assertEquals('completed', $pengajuan->state->name);
-        $this->assertTrue((bool) $pengajuan->evaluasi_termin_ok);
-
-        // Pastikan TTD Digital WR3 LPJ terbit dan tidak menimpa TTD Proposal WR3
-        $ttdWr3Lpj = $pengajuan->tandaTanganLpjWr3();
-        $this->assertNotNull($ttdWr3Lpj);
-        $this->assertEquals('wr3_lpj', $ttdWr3Lpj->role);
-        $this->assertTrue($ttdWr3Lpj->is_valid);
-
-        // TTD Proposal WR3 tetap utuh
-        $ttdProposalWr3 = $pengajuan->tandaTanganDigitals->where('role', 'wr3')->first();
-        $this->assertNotNull($ttdProposalWr3);
-        $this->assertNotEquals($ttdProposalWr3->token_verifikasi, $ttdWr3Lpj->token_verifikasi);
-
-        // Total TTD LPJ lengkap ada 3 (Ormawa, BKHM, WR3)
-        $this->assertCount(3, $pengajuan->tandaTanganLpj());
+        // Total TTD LPJ lengkap Non-HIMA ada 2 (Ormawa, BKHM)
+        $this->assertCount(2, $pengajuan->tandaTanganLpj());
         // Total TTD Proposal tetap 2 (BKHM, WR3)
         $this->assertCount(2, $pengajuan->tandaTanganProposal());
 
         // 5. Verifikasi tampilan antarmuka
-        // Halaman LPJ Index menampilkan status dan badge TTD
+        // Halaman LPJ Index menampilkan status dan badge TTD (Ormawa & BKHM)
         $resIndex = $this->actingAs($ormawa)->get(route('lpj.index'));
         $resIndex->assertOk();
         $resIndex->assertSee('Selesai &amp; Dilegalisir', false);
         $resIndex->assertSee('Ormawa');
         $resIndex->assertSee('BKHM');
-        $resIndex->assertSee('WR3');
 
         // Halaman Detail Pengajuan menampilkan blok Legalisir TTD Digital LPJ
         $resShow = $this->actingAs($ormawa)->get(route('pengajuan.show', $pengajuan));
@@ -186,7 +172,6 @@ class AlurLpjLegalisirTtdDigitalTest extends TestCase
         $resShow->assertSee('Legalisir TTD Digital LPJ Kegiatan');
         $resShow->assertSee('Pelapor LPJ (Ormawa)');
         $resShow->assertSee('Verifikasi LPJ (BKHM)');
-        $resShow->assertSee('Pengesahan LPJ (WR3)');
 
         // 6. Verifikasi penyajian dokumen LPJ terlegalisir langsung dari DocumentController
         $resDocDefault = $this->actingAs($ormawa)->get(route('dokumen.lpj', $pengajuan));

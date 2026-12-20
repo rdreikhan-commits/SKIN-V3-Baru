@@ -213,6 +213,57 @@
                 </p>
             </div>
         </div>
+        @else
+        @php
+            $roleName = $user->roles->first()?->name ?? '';
+            $pejabatLabel = match ($roleName) {
+                'prodi' => 'Kaprodi (' . ($user->effectiveProdi() ?? ($user->prodi ?: 'Program Studi')) . ')',
+                'dekanat' => 'Dekan / Wakil Dekan (' . ($user->effectiveFakultas() ?? ($user->fakultas ?: 'Fakultas')) . ')',
+                'wr3' => 'Wakil Rektor III Kemahasiswaan',
+                'bkhm' => 'Kepala BKHM ITG',
+                'bendahara' => 'Bendahara Pengeluaran ITG',
+                'satgas_ppks' => 'Ketua Satgas PPKPT ITG',
+                'sarpras' => 'Penanggung Jawab Sarpras ITG',
+                default => 'Pejabat / Verifikator Sistem',
+            };
+        @endphp
+
+        <!-- Section: Identitas Pejabat Penandatangan & NIDN / NIP -->
+        <div class="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-200 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="p-2 bg-indigo-600 text-white rounded-xl shadow-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Identitas Pejabat Penandatangan &amp; NIDN / NIP</h3>
+                    <p class="text-xs text-indigo-700 leading-relaxed mt-0.5">
+                        Peran aktif: <strong>{{ $pejabatLabel }}</strong>. Lengkapi nama beserta gelar dan NIDN/NIP agar otomatis tercetak pada Tanda Tangan Digital QR, Surat Izin Kegiatan, dan Lembar Pengesahan LPJ.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <x-input-label for="nama_ketua" :value="__('Nama Lengkap Pejabat (beserta gelar)')" />
+                    <x-text-input id="nama_ketua" name="nama_ketua" type="text" class="mt-1 block w-full" :value="old('nama_ketua', $user->nama_ketua)" placeholder="Contoh: Dr. Nama Pejabat, S.T., M.T." />
+                    <p class="text-[11px] text-slate-500 mt-1">Jika kosong, surat akan menampilkan nama akun atau placeholder default.</p>
+                    <x-input-error class="mt-2" :messages="$errors->get('nama_ketua')" />
+                </div>
+
+                <div>
+                    <x-input-label for="nim_ketua" :value="__('NIDN / NIP Pejabat')" />
+                    <x-text-input id="nim_ketua" name="nim_ketua" type="text" class="mt-1 block w-full font-mono" :value="old('nim_ketua', $user->nim_ketua)" placeholder="Contoh: 0419089201" />
+                    <p class="text-[11px] text-slate-500 mt-1">Akan muncul pada baris NIDN / NIP di bawah tanda tangan resmi.</p>
+                    <x-input-error class="mt-2" :messages="$errors->get('nim_ketua')" />
+                </div>
+
+                <div class="md:col-span-2">
+                    <x-input-label for="foto_profil" :value="__('Foto Profil Pejabat (Opsional, PNG/JPG)')" />
+                    <input id="foto_profil" name="foto_profil" type="file" class="mt-1 block w-full border border-slate-300 rounded-lg p-1.5 text-xs text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" accept="image/*" />
+                    <x-input-error class="mt-2" :messages="$errors->get('foto_profil')" />
+                </div>
+            </div>
+        </div>
         @endif
 
         <div class="flex items-center gap-4">

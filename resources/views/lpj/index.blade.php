@@ -153,9 +153,7 @@
                                                 <span class="{{ $hasTtdDekanat ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="Dekanat (Pengesahan Akhir)">Dekanat {!! $hasTtdDekanat ? '&#10003;' : '&#8943;' !!}</span>
                                             @else
                                                 <span class="text-slate-300">&bull;</span>
-                                                <span class="{{ $hasTtdBkhm ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="BKHM (Konfirmasi)">BKHM {!! $hasTtdBkhm ? '&#10003;' : '&#8943;' !!}</span>
-                                                <span class="text-slate-300">&bull;</span>
-                                                <span class="{{ $hasTtdWr3 ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="WR3 (Pengesahan Akhir)">WR3 {!! $hasTtdWr3 ? '&#10003;' : '&#8943;' !!}</span>
+                                                <span class="{{ $hasTtdBkhm ? 'text-emerald-700 font-bold' : 'text-slate-400' }}" title="BKHM (Pengesahan Akhir)">BKHM {!! $hasTtdBkhm ? '&#10003;' : '&#8943;' !!}</span>
                                             @endif
                                         </div>
                                         @endif
@@ -202,7 +200,6 @@
                                                     ($pengajuan->state->name === 'lpj_prodi_review' && Auth::user()->hasRole('prodi'))
                                                     || ($pengajuan->state->name === 'lpj_dekanat_review' && Auth::user()->hasRole('dekanat'))
                                                     || ($pengajuan->state->name === 'lpj_submitted' && Auth::user()->hasRole('bkhm'))
-                                                    || ($pengajuan->state->name === 'lpj_wr3_review' && Auth::user()->hasRole('wr3'))
                                                 )
                                                     <span>Verifikasi LPJ</span>
                                                 @else

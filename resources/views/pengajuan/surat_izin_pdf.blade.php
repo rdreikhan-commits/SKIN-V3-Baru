@@ -251,39 +251,6 @@
         </tr>
         @endif
 
-        <tr>
-            <td>
-                <div class="sig-role">{{ $isHima ? 'Diketahui (Informasi),' : 'Mengetahui, Kepala BKHM' }}</div>
-                <div class="sig-sub">Biro Kemahasiswaan &amp; Hubungan Masyarakat</div>
-                <div class="sig-qr-wrap">
-                    @if($sigBkhm)
-                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigBkhm->verification_url, 52) }}" alt="QR BKHM">
-                    @elseif($isHima && $sigDekanat)
-                        <span class="sig-digital-ok">Tembusan Informasi HIMA<br>(Tanpa Verifikasi BKHM)</span>
-                    @else
-                        <span class="sig-pending-box">{{ $isHima ? 'Informasi Setelah Dekanat' : 'Menunggu Konfirmasi BKHM' }}</span>
-                    @endif
-                </div>
-                <div class="sig-name">{{ $sigBkhm?->nama_penandatangan ?? ($isHima ? 'Kepala BKHM ITG' : '........................................') }}</div>
-                <div class="sig-id">{{ $sigBkhm?->identitas_formatted ?? ($isHima ? 'Tembusan Informasi Resmi' : 'NIDN. -') }}</div>
-            </td>
-            <td>
-                <div class="sig-role">{{ $isHima ? 'Diketahui (Informasi),' : 'Menyetujui / Mengesahkan,' }} Wakil Rektor III</div>
-                <div class="sig-sub">Bidang Kemahasiswaan &amp; Alumni</div>
-                <div class="sig-qr-wrap">
-                    @if($sigWr3)
-                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigWr3->verification_url, 52) }}" alt="QR WR3">
-                    @elseif($isHima && $sigDekanat)
-                        <span class="sig-digital-ok">Tembusan Informasi HIMA<br>(Tanpa Verifikasi WR III)</span>
-                    @else
-                        <span class="sig-pending-box">{{ $isHima ? 'Informasi Setelah Dekanat' : 'Menunggu Pengesahan WR III' }}</span>
-                    @endif
-                </div>
-                <div class="sig-name">{{ $sigWr3?->nama_penandatangan ?? ($isHima ? 'Wakil Rektor III ITG' : '........................................') }}</div>
-                <div class="sig-id">{{ $sigWr3?->identitas_formatted ?? ($isHima ? 'Tembusan Informasi Resmi' : 'NIDN. -') }}</div>
-            </td>
-        </tr>
-
         @if($sigSatgas || ($assessment && $assessment->requiresSatgasReview()))
         <tr>
             <td colspan="2">
@@ -302,6 +269,42 @@
             </td>
         </tr>
         @endif
+
+        <tr>
+            <td>
+                <div class="sig-role">{{ $isHima ? 'Diketahui (Informasi),' : 'Mengetahui, Kepala BKHM' }}</div>
+                <div class="sig-sub">Biro Kemahasiswaan &amp; Hubungan Masyarakat</div>
+                <div class="sig-qr-wrap">
+                    @if($sigBkhm)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigBkhm->verification_url, 52) }}" alt="QR BKHM">
+                    @elseif($isHima && $sigDekanat)
+                        <span class="sig-digital-ok">Tembusan Resmi HIMA<br>Disampaikan sebagai informasi</span>
+                    @else
+                        <span class="sig-pending-box">{{ $isHima ? 'Info Setelah Pengesahan Dekanat' : 'Menunggu Konfirmasi BKHM' }}</span>
+                    @endif
+                </div>
+                @php
+                    $konfigPdf = \App\Models\Konfigurasi::pluck('nilai_konfigurasi', 'nama_konfigurasi');
+                @endphp
+                <div class="sig-name">{{ $sigBkhm?->nama_penandatangan ?? ($isHima ? ($konfigPdf['bkhm_nama'] ?? 'Kepala BKHM ITG') : '........................................') }}</div>
+                <div class="sig-id">{{ $sigBkhm?->identitas_formatted ?? ($isHima ? (! empty($konfigPdf['bkhm_nidn']) ? 'NIDN. ' . $konfigPdf['bkhm_nidn'] : 'Tembusan Informasi Resmi') : 'NIDN. -') }}</div>
+            </td>
+            <td>
+                <div class="sig-role">{{ $isHima ? 'Diketahui (Informasi),' : 'Menyetujui / Mengesahkan,' }} Wakil Rektor III</div>
+                <div class="sig-sub">Bidang Kemahasiswaan &amp; Alumni</div>
+                <div class="sig-qr-wrap">
+                    @if($sigWr3)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigWr3->verification_url, 52) }}" alt="QR WR3">
+                    @elseif($isHima && $sigDekanat)
+                        <span class="sig-digital-ok">Tembusan Resmi WR III<br>Disampaikan sebagai informasi</span>
+                    @else
+                        <span class="sig-pending-box">{{ $isHima ? 'Info Setelah Pengesahan Dekanat' : 'Menunggu Pengesahan WR III' }}</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $sigWr3?->nama_penandatangan ?? ($isHima ? ($konfigPdf['wr3_nama'] ?? 'Wakil Rektor III ITG') : '........................................') }}</div>
+                <div class="sig-id">{{ $sigWr3?->identitas_formatted ?? ($isHima ? (! empty($konfigPdf['wr3_nidn']) ? 'NIDN. ' . $konfigPdf['wr3_nidn'] : 'Tembusan Informasi Resmi') : 'NIDN. -') }}</div>
+            </td>
+        </tr>
     </table>
 </body>
 </html>

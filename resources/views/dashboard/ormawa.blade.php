@@ -400,7 +400,7 @@
                                     <h4 class="text-xs font-bold text-slate-800">Laporan Pertanggungjawaban (LPJ)</h4>
                                 </div>
                                 <p class="text-[11px] text-slate-600 mb-3">
-                                    {{ Auth::user()->isHima() ? 'Unggah LPJ resmi kegiatan HIMA untuk diverifikasi oleh Kaprodi dan Dekanat Fakultas.' : 'Unggah LPJ resmi kegiatan untuk diverifikasi oleh BKHM dan WR3.' }}
+                                    {{ Auth::user()->isHima() ? 'Unggah LPJ resmi kegiatan HIMA untuk diverifikasi oleh Kaprodi dan Dekanat Fakultas.' : 'Unggah LPJ resmi kegiatan untuk diverifikasi hingga BKHM (pemberitahuan otomatis ke WR3).' }}
                                 </p>
                                 <a href="{{ route('generator.lpj.create') }}" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 underline">
                                     <span>Buat / Unggah LPJ</span> &rarr;

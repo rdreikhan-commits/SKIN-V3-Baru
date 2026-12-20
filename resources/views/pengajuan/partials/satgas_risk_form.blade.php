@@ -26,12 +26,51 @@
      x-data="{
         simulating: false,
         simResult: null,
+        aiPrompt: '',
+        aiLoading: false,
+        aiNotes: [],
         menginap: '{{ $initMenginap }}',
         dalamKampus: '{{ $initDalamKampus }}',
         activePreset: '{{ $initMenginap === 'ya' ? 'r4' : ($initDalamKampus === 'tidak' ? 'r3' : 'r1') }}',
         bebasSemuaB: {{ $hasFlaggedB ? 'false' : 'true' }},
         showAdvanced: {{ $initNeedsDetail ? 'true' : 'false' }},
         usiaBawah18: {{ (int) ($psJson['usia_di_bawah_18'] ?? 0) }},
+
+        async analyzeWithAi() {
+            if (!this.aiPrompt.trim() || this.aiLoading) return;
+            this.aiLoading = true;
+            this.aiNotes = [];
+            try {
+                const res = await fetch('{{ route('ai.satgas-suggest') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ description: this.aiPrompt.trim() })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    this.activePreset = data.preset || 'r1';
+                    this.menginap = data.menginap || 'tidak';
+                    this.dalamKampus = data.dalam_area_kampus || 'ya';
+                    this.showAdvanced = this.menginap === 'ya' || this.dalamKampus === 'tidak';
+                    this.setCheckboxGroup('kode_j', data.kode_j || []);
+                    this.setCheckboxGroup('kode_l', data.kode_l || []);
+                    this.setCheckboxGroup('kode_f', data.kode_f || []);
+                    this.setCheckboxGroup('kode_rk', data.kode_rk || []);
+                    this.setCheckboxGroup('kode_tr', data.kode_tr || []);
+                    this.setCheckboxGroup('kode_in', data.kode_in || []);
+                    this.setCheckboxGroup('kode_e', data.kode_e || []);
+                    this.setAllBClean(true);
+                    this.aiNotes = data.reasons || [];
+                    this.runSimulasi();
+                }
+            } catch (e) {} finally {
+                this.aiLoading = false;
+            }
+        },
 
         setCheckboxGroup(groupName, allowedCodes) {
             this.$el.querySelectorAll(`input[name='satgas[${groupName}][]']`).forEach(el => {
@@ -156,6 +195,38 @@
         <div class="p-2.5 rounded-xl bg-red-50/90 border border-red-200 col-span-2 sm:col-span-1">
             <div class="font-extrabold text-red-900">R5 (Terlarang)</div>
             <div class="text-red-800 mt-0.5">Diblokir otomatis sistem</div>
+        </div>
+    </div>
+
+    {{-- Asisten AI Pengisian Otomatis Matriks Risiko --}}
+    <div class="p-4 rounded-xl bg-white border border-indigo-200/90 shadow-2xs space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h5 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wide flex items-center gap-1.5">
+                    <span>✨ Asisten AI: Isi Otomatis dari Deskripsi Kegiatan</span>
+                </h5>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                    Contoh: <em>"Makrab HIMASI di villa Garut, menginap 2 hari naik bus, 80 peserta"</em> &mdash; AI memilihkan kode matriks, lalu <strong>SatgasRiskEngine</strong> menghitung skor resmi.
+                </p>
+            </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" x-model="aiPrompt"
+                   @keydown.enter.prevent="analyzeWithAi()"
+                   placeholder="Ceritakan singkat jenis acara, lokasi, jam, transportasi, menginap/tidak..."
+                   class="flex-1 text-xs rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2">
+            <button type="button" @click="analyzeWithAi()" :disabled="aiLoading || !aiPrompt.trim()"
+                    class="shrink-0 px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer">
+                <span x-text="aiLoading ? 'Menganalisa...' : 'Analisa &amp; Isi Otomatis'"></span>
+            </button>
+        </div>
+        <div x-show="aiNotes.length > 0" x-cloak class="p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-100 text-[11px] text-indigo-950 space-y-1">
+            <template x-for="(note, nidx) in aiNotes" :key="nidx">
+                <div class="flex items-start gap-1.5">
+                    <span class="font-bold">&bull;</span>
+                    <span x-text="note"></span>
+                </div>
+            </template>
         </div>
     </div>
 

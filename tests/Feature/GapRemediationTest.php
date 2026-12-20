@@ -503,38 +503,44 @@ class GapRemediationTest extends TestCase
         ]);
     }
 
-    public function test_fr012_revisi_lpj_oleh_wr3_mengembalikan_ke_funds_disbursed(): void
+    public function test_fr012_lpj_non_hima_selesai_di_bkhm_dan_otomatis_memberitahu_wr3_tanpa_verifikasi(): void
     {
         $user = $this->pengaju('ormawa', 0);
+        $bkhm = $this->pengaju('bkhm', 0);
         $wr3 = $this->pengaju('wr3', 0);
-        $stateWr3Review = WorkflowState::where('name', 'lpj_wr3_review')->firstOrFail();
-        $transitionRevisi = WorkflowTransition::where('from_state_id', $stateWr3Review->id)
-            ->where('action_label', 'Revisi LPJ')
-            ->where('required_role', 'wr3')
+        $stateLpjSubmitted = WorkflowState::where('name', 'lpj_submitted')->firstOrFail();
+        $stateCompleted = WorkflowState::where('name', 'completed')->firstOrFail();
+
+        $transitionSahkanBkhm = WorkflowTransition::where('from_state_id', $stateLpjSubmitted->id)
+            ->where('to_state_id', $stateCompleted->id)
+            ->where('required_role', 'bkhm')
             ->firstOrFail();
 
         $pengajuan = Pengajuan::create([
             'user_id' => $user->id,
-            'nama_kegiatan' => 'Lomba Robotik LPJ Revisi WR3',
+            'nama_kegiatan' => 'Lomba Robotik LPJ BKHM Info WR3',
             'dana_diajukan' => 2500000,
             'tanggal_pengajuan' => now()->toDateString(),
-            'workflow_state_id' => $stateWr3Review->id,
+            'workflow_state_id' => $stateLpjSubmitted->id,
             'file_proposal' => 'proposals/test.pdf',
             'file_lpj' => 'lpj/test.pdf',
         ]);
 
-        $res = $this->actingAs($wr3)->post(route('verifikasi.process', $pengajuan), [
-            'transition_id' => $transitionRevisi->id,
-            'catatan' => 'Foto dokumentasi kegiatan belum dilampirkan.',
+        $res = $this->actingAs($bkhm)->post(route('verifikasi.process', $pengajuan), [
+            'transition_id' => $transitionSahkanBkhm->id,
+            'catatan' => 'LPJ lengkap dan disahkan BKHM.',
         ]);
 
         $res->assertRedirect(route('verifikasi.index'));
-        $this->assertEquals('funds_disbursed', $pengajuan->fresh()->state->name);
-        $this->assertDatabaseHas('histori_status', [
-            'pengajuan_id' => $pengajuan->id,
-            'workflow_state_id' => $transitionRevisi->to_state_id,
-            'catatan_kendala' => 'Foto dokumentasi kegiatan belum dilampirkan.',
-        ]);
+        $this->assertEquals('completed', $pengajuan->fresh()->state->name);
+        $this->assertTrue((bool) $pengajuan->fresh()->evaluasi_termin_ok);
+        $this->assertGreaterThan(
+            0,
+            \App\Models\Notifikasi::where('user_id', $wr3->id)
+                ->where('pesan', 'like', '%Informasi LPJ%')
+                ->where('pesan', 'like', '%Lomba Robotik LPJ BKHM Info WR3%')
+                ->count()
+        );
     }
 
     public function test_fr012_ormawa_dapat_mengunggah_ulang_setelah_lpj_direvisi(): void

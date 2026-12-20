@@ -949,4 +949,114 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
             ->assertSee('skin-calendar-compact')
             ->assertSee('Jadwal Terdekat');
     }
+
+    public function test_profil_pejabat_nidn_kaprodi_dekanat_wr3_dan_alur_ukm_satgas_bkhm_wr3(): void
+    {
+        $prodiSi = $this->makeUser('prodi', ['prodi' => 'Sistem Informasi', 'kode_prodi' => 'SI', 'fakultas' => 'Fakultas Ilmu Komputer']);
+        $dekanIlkom = $this->makeUser('dekanat', ['fakultas' => 'Fakultas Ilmu Komputer']);
+        $wr3 = $this->makeUser('wr3');
+        $bkhm = $this->makeUser('bkhm');
+        $satgas = $this->makeUser('satgas_ppks');
+        $bem = $this->makeUser('bem');
+        $bpm = $this->makeUser('bpm');
+        $ukm = $this->makeUser('ormawa', ['name' => 'UKM Mapala', 'jenis_ormawa' => 'ukm']);
+
+        // 1. Pejabat (Kaprodi, Dekanat, WR3) dapat melihat form & mengisi Nama + NIDN di halaman Profil
+        $this->actingAs($prodiSi)->get(route('profile.edit'))->assertOk()->assertSee('NIDN / NIP Pejabat');
+        $this->actingAs($dekanIlkom)->get(route('profile.edit'))->assertOk()->assertSee('Identitas Pejabat Penandatangan');
+        $this->actingAs($wr3)->get(route('profile.edit'))->assertOk()->assertSee('Identitas Pejabat Penandatangan');
+
+        $this->actingAs($prodiSi)->patch(route('profile.data.update'), [
+            'nama_ketua' => 'Dr. Andi Kaprodi, M.Kom.',
+            'nim_ketua' => '0411223301',
+        ])->assertRedirect();
+
+        $this->actingAs($wr3)->patch(route('profile.data.update'), [
+            'nama_ketua' => 'Prof. Dr. Budi Warek, M.T.',
+            'nim_ketua' => '0499887703',
+        ])->assertRedirect();
+
+        $this->assertEquals('Dr. Andi Kaprodi, M.Kom.', $prodiSi->fresh()->nama_ketua);
+        $this->assertEquals('0411223301', $prodiSi->fresh()->nim_ketua);
+        $this->assertEquals('Prof. Dr. Budi Warek, M.T.', \App\Models\Konfigurasi::where('nama_konfigurasi', 'wr3_nama')->value('nilai_konfigurasi'));
+        $this->assertEquals('0499887703', \App\Models\Konfigurasi::where('nama_konfigurasi', 'wr3_nidn')->value('nilai_konfigurasi'));
+
+        // 2. UKM mengajukan kegiatan R3 -> BEM -> BPM -> Satgas -> wajib lanjut ke BKHM (bpm_approved) -> WR3 (bkhm_approved)
+        $this->actingAs($ukm)->post(route('pengajuan.store'), [
+            'jenis_pengajuan' => 'kegiatan',
+            'nama_kegiatan' => 'Ekspedisi Mapala Garut',
+            'dana_diajukan' => 2000000,
+            'tanggal_pengajuan' => now()->toDateString(),
+            'tanggal_mulai_kegiatan' => now()->next(\Carbon\Carbon::WEDNESDAY)->toDateString(),
+            'file_proposal' => UploadedFile::fake()->create('mapala.pdf', 100, 'application/pdf'),
+            'satgas' => [
+                'waktu' => ['jam_mulai' => '08:00', 'jam_selesai' => '16:30', 'menginap' => 'tidak'],
+                'lokasi' => ['nama_lokasi' => 'Gunung Cikuray', 'dalam_area_kampus' => 'tidak'],
+                'peserta' => ['mahasiswa_peserta' => 20, 'mahasiswa_panitia' => 5],
+                'pendamping' => ['tersedia' => 'ya', 'status_surat_tugas' => 'sah', 'jumlah_institusi' => 2],
+                'kode_j' => ['J17'],
+                'kode_l' => ['L08'],
+                'jawaban_b' => $this->allCleanB(),
+                'pernyataan_ketua_org_setuju' => '1',
+                'pernyataan_ketua_pelaksana_setuju' => '1',
+            ],
+            'file_pakta_ppks' => UploadedFile::fake()->create('pakta.pdf', 100, 'application/pdf'),
+            'file_izin_orang_tua' => UploadedFile::fake()->create('izin_ortu.pdf', 100, 'application/pdf'),
+            'file_sop_kegiatan' => UploadedFile::fake()->create('sop.pdf', 100, 'application/pdf'),
+            'file_tanggap_darurat' => UploadedFile::fake()->create('darurat.pdf', 100, 'application/pdf'),
+            'file_kelayakan_fasilitas' => UploadedFile::fake()->create('fasilitas.pdf', 100, 'application/pdf'),
+            'file_mitigasi' => UploadedFile::fake()->create('mitigasi.pdf', 100, 'application/pdf'),
+            'file_surat_tugas_pendamping' => UploadedFile::fake()->create('tugas.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+
+        $pUkm = Pengajuan::where('nama_kegiatan', 'Ekspedisi Mapala Garut')->firstOrFail();
+        $this->actingAs($ukm)->post(route('pengajuan.ajukan', $pUkm));
+
+        $trBem = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'submitted'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'bem_approved'))->firstOrFail();
+        $this->actingAs($bem)->post(route('verifikasi.process', $pUkm), ['transition_id' => $trBem->id]);
+
+        $trBpmSatgas = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bem_approved'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'ppks_review'))->firstOrFail();
+        $this->actingAs($bpm)->post(route('verifikasi.process', $pUkm), ['transition_id' => $trBpmSatgas->id]);
+        $this->assertEquals(WorkflowState::PPKS_REVIEW, $pUkm->fresh()->state->name);
+
+        // Satgas meneruskan UKM ke BKHM (bukan langsung ke Bendahara)
+        $trSatgasBkhm = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'ppks_review'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'bpm_approved'))->firstOrFail();
+        $this->actingAs($satgas)->post(route('verifikasi.process', $pUkm), [
+            'transition_id' => $trSatgasBkhm->id,
+            'satgas_hasil' => 'direkomendasikan',
+        ]);
+        $this->assertEquals(WorkflowState::BPM_APPROVED, $pUkm->fresh()->state->name);
+
+        // BKHM menilai & meneruskan ke WR3 -> WR3 menilai & membubuhkan TTD pakai nama & NIDN profil WR3
+        $trBkhm = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bpm_approved'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'bkhm_approved'))->firstOrFail();
+        $this->actingAs($bkhm)->post(route('verifikasi.process', $pUkm), [
+            'transition_id' => $trBkhm->id,
+            'nomor_surat' => '099/BKHM/ITG/2026',
+        ]);
+        $this->assertEquals(WorkflowState::BKHM_APPROVED, $pUkm->fresh()->state->name);
+
+        $trWr3 = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bkhm_approved'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'wr3_approved'))->firstOrFail();
+        $this->actingAs($wr3)->post(route('verifikasi.process', $pUkm), ['transition_id' => $trWr3->id]);
+        $this->assertEquals(WorkflowState::WR3_APPROVED, $pUkm->fresh()->state->name);
+
+        $sigWr3 = $pUkm->fresh()->tandaTanganDigitals->firstWhere('role', 'wr3');
+        $this->assertNotNull($sigWr3);
+        $this->assertEquals('Prof. Dr. Budi Warek, M.T.', $sigWr3->nama_penandatangan);
+        $this->assertEquals('0499887703', $sigWr3->nidn_penandatangan);
+
+        // Hierarki tanda tangan pada Surat Izin PDF: Satgas PPKPT berada di atas Wakil Rektor III (paling bawah)
+        $html = view('pengajuan.surat_izin_pdf', [
+            'pengajuan' => $pUkm->fresh(['user', 'satgasRiskAssessment', 'tandaTanganDigitals']),
+            'konfig' => \App\Models\Konfigurasi::pluck('nilai_konfigurasi', 'nama_konfigurasi'),
+        ])->render();
+        $this->assertLessThan(
+            strpos($html, 'Wakil Rektor III'),
+            strpos($html, 'Rekomendasi Aspek PPKPT — Satgas PPKPT ITG')
+        );
+    }
 }

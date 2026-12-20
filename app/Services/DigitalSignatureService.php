@@ -34,20 +34,20 @@ class DigitalSignatureService
 
         if (! $nama) {
             if ($role === 'wr3' || $role === 'wr3_lpj') {
-                $nama = ($konfig['wr3_nama'] ?? null) ?: 'Pejabat Wakil Rektor III';
-                $nidn = ($konfig['wr3_nidn'] ?? null) ?: '-';
+                $nama = ($user?->nama_ketua ?: null) ?? ($konfig['wr3_nama'] ?? null) ?: 'Pejabat Wakil Rektor III';
+                $nidn = ($user?->nim_ketua ?: null) ?? ($konfig['wr3_nidn'] ?? null) ?: '-';
                 $jabatan = $konfig['wr3_jabatan'] ?? 'Wakil Rektor III Bidang Kemahasiswaan dan Kerjasama';
             } elseif ($role === 'bkhm' || $role === 'bkhm_lpj') {
-                $nama = ($konfig['bkhm_nama'] ?? null) ?: 'Pejabat Kepala BKHM';
-                $nidn = ($konfig['bkhm_nidn'] ?? null) ?: '-';
+                $nama = ($user?->nama_ketua ?: null) ?? ($konfig['bkhm_nama'] ?? null) ?: 'Pejabat Kepala BKHM';
+                $nidn = ($user?->nim_ketua ?: null) ?? ($konfig['bkhm_nidn'] ?? null) ?: '-';
                 $jabatan = $konfig['bkhm_jabatan'] ?? 'Kepala Biro Kemahasiswaan dan Hubungan Masyarakat (BKHM)';
             } elseif ($role === 'sarpras') {
-                $nama = $user?->name ?? 'Bagian Sarana dan Prasarana ITG';
-                $nidn = null;
+                $nama = ($user?->nama_ketua ?: null) ?? ($user?->name ?? 'Bagian Sarana dan Prasarana ITG');
+                $nidn = ($user?->nim_ketua ?: null);
                 $jabatan = 'Penanggung Jawab Sarana & Prasarana ITG';
             } elseif ($role === 'bendahara') {
-                $nama = ($konfig['bendahara_nama'] ?? null) ?: ($user?->name ?? 'Bendahara Kampus ITG');
-                $nidn = ($konfig['bendahara_nidn'] ?? null) ?: '-';
+                $nama = ($user?->nama_ketua ?: null) ?? ($konfig['bendahara_nama'] ?? null) ?: ($user?->name ?? 'Bendahara Kampus ITG');
+                $nidn = ($user?->nim_ketua ?: null) ?? ($konfig['bendahara_nidn'] ?? null) ?: '-';
                 $jabatan = $konfig['bendahara_jabatan'] ?? 'Bendahara Pengeluaran ITG';
             } elseif ($role === 'bpm') {
                 $nama = ($user?->nama_ketua ?? null) ?: ($user?->name ?? 'Ketua BPM ITG');

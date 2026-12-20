@@ -76,11 +76,23 @@
                 </a>
             </div>
 
+            @include('dashboard.partials.jadwal_terpadu', ['calendarTempat' => $calendarTempat, 'calendarBarang' => $calendarBarang])
+
             <!-- Widget Status Dana BPM (3 Cards) -->
             <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Status Pagu Anggaran BPM</h3>
-                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Kas Internal BPM</span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Status Pagu Anggaran BPM</h3>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Kas Internal BPM</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('pengajuan.index') }}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            Riwayat Pengajuan
+                        </a>
+                        <a href="{{ route('pengajuan.create') }}" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                            + Buat Pengajuan BPM
+                        </a>
+                    </div>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="border border-slate-200/80 p-4 rounded-xl text-center bg-slate-50/50">
@@ -307,8 +319,6 @@
             </div>
 
             @include('dashboard.partials.agenda_mendatang', ['agendaMendatang' => $agendaMendatang])
-
-            @include('dashboard.partials.jadwal_terpadu', ['calendarTempat' => $calendarTempat, 'calendarBarang' => $calendarBarang])
 
         </div>
     </div>

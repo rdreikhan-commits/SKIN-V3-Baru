@@ -60,6 +60,24 @@ class ProfileDataController extends Controller
 
         $user->update($data);
 
+        // Sinkronkan identitas & NIDN pimpinan tingkat institut ke tabel Konfigurasi jika diisi di profil
+        $roleName = $user->roles->first()?->name;
+        if (in_array($roleName, ['wr3', 'bkhm', 'bendahara'], true)) {
+            $prefix = $roleName;
+            if (! empty($data['nama_ketua'])) {
+                \App\Models\Konfigurasi::updateOrCreate(
+                    ['nama_konfigurasi' => "{$prefix}_nama"],
+                    ['nilai_konfigurasi' => $data['nama_ketua']]
+                );
+            }
+            if (! empty($data['nim_ketua'])) {
+                \App\Models\Konfigurasi::updateOrCreate(
+                    ['nama_konfigurasi' => "{$prefix}_nidn"],
+                    ['nilai_konfigurasi' => $data['nim_ketua']]
+                );
+            }
+        }
+
         return redirect()->back()->with('status', 'profile-data-updated');
     }
 }

@@ -270,8 +270,8 @@ class VerifikasiController extends Controller
             $dataToUpdate['rejected_from_state_id'] = null;
         }
 
-        // BR-11: pengesahan akhir LPJ oleh WR3 (Non-HIMA) atau Dekanat (HIMA) sekaligus menandai evaluasi termin selesai
-        if (in_array($userRole, ['wr3', 'dekanat'], true) && $transition->toState->name === 'completed') {
+        // BR-11: pengesahan akhir LPJ oleh BKHM (Non-HIMA: BEM/BPM/UKM) atau Dekanat (HIMA) sekaligus menandai evaluasi termin selesai
+        if (in_array($userRole, ['bkhm', 'wr3', 'dekanat'], true) && $transition->toState->name === 'completed') {
             $dataToUpdate['evaluasi_termin_ok'] = true;
         }
 
@@ -384,9 +384,21 @@ class VerifikasiController extends Controller
                 'lpj_prodi_review' => 'prodi',
                 'lpj_dekanat_review' => 'dekanat',
                 'lpj_wr3_review' => 'wr3',
-                'completed' => $pengajuan->isHima() ? 'prodi' : 'bkhm',
+                'completed' => $pengajuan->isHima() ? 'prodi' : null,
                 default => null,
             };
+
+            // LPJ Non-HIMA (BEM, BPM, UKM) selesai disahkan oleh BKHM -> kirim pemberitahuan otomatis ke WR3 (tanpa verifikasi)
+            if ($transition->fromState?->name === 'lpj_submitted'
+                && $userRole === 'bkhm'
+                && $transition->toState->name === 'completed') {
+                \App\Services\NotifikasiService::kirimKeRole(
+                    'wr3',
+                    '[Informasi LPJ — Tanpa Verifikasi] LPJ kegiatan "' . $pengajuan->nama_kegiatan . '" dari '
+                    . ($pengajuan->user->name ?? 'Ormawa')
+                    . ' telah diverifikasi & disahkan oleh BKHM (Selesai).'
+                );
+            }
 
             // HIMA langsung dari Dekanat / Satgas ke Bendahara / Selesai Izin: kirim informasi saja ke BKHM & WR3 (tanpa verifikasi)
             if ($pengajuan->isHima()

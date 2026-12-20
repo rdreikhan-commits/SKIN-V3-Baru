@@ -35,4 +35,19 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | SKIN ITG Smart Assistant (AI)
+    |--------------------------------------------------------------------------
+    | Mode default 'built_in' berjalan 100% lokal di PHP tanpa biaya API.
+    | Dapat dihubungkan ke Ollama kampus (itg.ac.id), Gemini, atau OpenAI via .env.
+    */
+    'skin_ai' => [
+        'provider' => env('SKIN_AI_PROVIDER', 'built_in'),
+        'base_url' => env('SKIN_AI_BASE_URL', 'http://127.0.0.1:11434'),
+        'model' => env('SKIN_AI_MODEL', 'qwen2.5:3b'),
+        'api_key' => env('SKIN_AI_API_KEY'),
+        'timeout' => (int) env('SKIN_AI_TIMEOUT', 15),
+    ],
+
 ];
