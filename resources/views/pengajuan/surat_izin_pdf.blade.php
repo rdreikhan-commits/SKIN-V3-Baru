@@ -22,17 +22,25 @@
     <meta charset="UTF-8">
     <title>Surat Izin Kegiatan Standar - {{ $pengajuan->nama_kegiatan }}</title>
     <style>
-        @page { size: A4; margin: 16mm 18mm; }
-        body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; line-height: 1.45; color: #111; }
-        .judul { text-align: center; font-weight: bold; font-size: 13pt; text-decoration: underline; margin: 14px 0 4px 0; text-transform: uppercase; }
-        .subjudul { text-align: center; font-size: 10pt; margin-bottom: 14px; color: #333; }
-        table.meta { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.5pt; }
-        table.meta td { padding: 2px 4px; vertical-align: top; }
-        .box { border: 1px solid #333; padding: 8px 10px; margin: 10px 0; background: #fafafa; font-size: 10pt; }
-        .ttd-grid { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 9.5pt; }
-        .ttd-grid td { width: 50%; vertical-align: top; padding: 8px 10px; text-align: center; border: 1px solid #d1d5db; }
-        .qr-img { width: 58px; height: 58px; margin: 4px auto; display: block; }
-        .badge { display: inline-block; padding: 2px 6px; border: 1px solid #1e3a8a; font-size: 9pt; font-weight: bold; }
+        @page { size: A4 portrait; margin: 11mm 16mm; }
+        body { font-family: 'Times New Roman', Times, serif; font-size: 10pt; line-height: 1.35; color: #111; margin: 0; padding: 0; }
+        .judul { text-align: center; font-weight: bold; font-size: 12pt; text-decoration: underline; margin: 10px 0 3px 0; text-transform: uppercase; }
+        .subjudul { text-align: center; font-size: 9pt; margin-bottom: 10px; color: #333; }
+        table.meta { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 9.5pt; }
+        table.meta td { padding: 1.5px 4px; vertical-align: top; }
+        .box { border: 1px solid #333; padding: 6px 9px; margin: 8px 0; background: #fafafa; font-size: 9.5pt; }
+        .badge { display: inline-block; padding: 1px 6px; border: 1px solid #1e3a8a; font-size: 8.5pt; font-weight: bold; }
+        .ttd-grid { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; page-break-inside: avoid; }
+        .ttd-grid tr { page-break-inside: avoid; }
+        .ttd-grid td { width: 50%; vertical-align: top; padding: 7px 10px; text-align: center; border: 1px solid #cbd5e1; }
+        .sig-role { font-weight: bold; font-size: 9pt; line-height: 1.25; color: #111; }
+        .sig-sub { font-size: 8.5pt; color: #333; line-height: 1.25; margin-bottom: 4px; }
+        .sig-qr-wrap { margin: 5px auto; text-align: center; height: 56px; }
+        .sig-qr-img { display: inline; width: 52px; height: 52px; }
+        .sig-pending-box { display: inline-block; margin-top: 14px; padding: 3px 8px; border: 1px dashed #94a3b8; font-size: 8pt; font-style: italic; color: #475569; }
+        .sig-digital-ok { display: inline-block; margin-top: 10px; padding: 3px 8px; border: 1px solid #86efac; background: #f0fdf4; font-size: 8pt; color: #065f46; }
+        .sig-name { font-weight: bold; text-decoration: underline; font-size: 9pt; color: #111; margin-top: 2px; }
+        .sig-id { font-size: 8.5pt; color: #333; }
     </style>
 </head>
 <body>
@@ -44,13 +52,13 @@
 
     <div class="judul">SURAT PERMOHONAN &amp; PENGESAHAN IZIN KEGIATAN</div>
     <div class="subjudul">
-        Skema SOTK: {{ $isHima ? 'HIMA (Dua Kamar: Prodi & Dekanat -> BKHM & WR III Mengetahui)' : 'UKM / Ormawa (BEM -> BPM -> BKHM -> WR III)' }}
+        Skema SOTK: {{ $isHima ? 'HIMA (Dua Kamar: Prodi -> Dekanat -> Bendahara | Info BKHM & WR III)' : 'UKM / Ormawa (BEM -> BPM -> BKHM -> WR III)' }}
     </div>
 
     <table class="meta">
         <tr>
-            <td style="width: 110px;">Nomor Surat</td>
-            <td style="width: 12px;">:</td>
+            <td style="width: 105px;">Nomor Surat</td>
+            <td style="width: 10px;">:</td>
             <td>{{ $pengajuan->nomor_surat ?? ('IZIN/' . $pengajuan->unique_code . '/' . date('Y')) }}</td>
             <td style="text-align: right;">Garut, {{ \Carbon\Carbon::parse($pengajuan->tanggal_pengajuan)->translatedFormat('d F Y') }}</td>
         </tr>
@@ -66,15 +74,15 @@
         </tr>
     </table>
 
-    <p style="text-align: justify; margin: 8px 0;">
+    <p style="text-align: justify; margin: 6px 0;">
         Dengan hormat, sehubungan dengan rencana pelaksanaan kegiatan organisasi kemahasiswaan di lingkungan Institut Teknologi Garut,
         bersama ini kami mengajukan permohonan izin penyelenggaraan kegiatan dengan rincian resmi sebagai berikut:
     </p>
 
-    <table class="meta" style="margin-left: 10px;">
+    <table class="meta" style="margin-left: 8px;">
         <tr>
-            <td style="width: 185px;">Penyelenggara / Organisasi</td>
-            <td style="width: 12px;">:</td>
+            <td style="width: 175px;">Penyelenggara / Organisasi</td>
+            <td style="width: 10px;">:</td>
             <td><strong>{{ $user->name ?? '-' }}</strong> ({{ $isHima ? 'HIMA' : strtoupper($user->jenis_ormawa ?? 'UKM') }})</td>
         </tr>
         @if($isHima)
@@ -90,7 +98,7 @@
             <td><strong>{{ $pengajuan->nama_kegiatan }}</strong></td>
         </tr>
         <tr>
-            <td>Ketua Pelaksana / Penanggung Jawab</td>
+            <td>Ketua Pelaksana / PJ</td>
             <td>:</td>
             <td>{{ $identitas['ketua_pelaksana'] ?? ($user->nama_ketua ?? '-') }} (Kontak: {{ $identitas['kontak'] ?? $pengajuan->kontak_pic_ppks ?? '-' }})</td>
         </tr>
@@ -153,130 +161,143 @@
     </div>
     @endif
 
-    <p style="text-align: justify; margin: 8px 0;">
+    <p style="text-align: justify; margin: 6px 0;">
         Demikian surat permohonan izin kegiatan ini kami sampaikan. Kami menyatakan seluruh data dan rundown yang dilampirkan benar serta berkomitmen menaati regulasi PPKPT dan tata tertib Institut Teknologi Garut.
     </p>
 
     <table class="ttd-grid">
         <tr>
             <td>
-                <strong>Pengusul / Pelaksana</strong><br>
-                Ketua {{ $user->name ?? 'Ormawa' }}<br>
-                @if(!empty($assessment?->pernyataan_ketua_org['disetujui']))
-                    <div style="font-size: 8.5pt; color: #065f46; margin: 6px 0;">
-                        [Pernyataan Digital Disetujui: {{ \Carbon\Carbon::parse($assessment->pernyataan_ketua_org['waktu'])->format('d/m/Y H:i') }}]
-                    </div>
-                @else
-                    <div style="height: 36px;"></div>
-                @endif
-                <strong><u>{{ $user->nama_ketua ?? $user->name }}</u></strong><br>
-                NIM. {{ $user->nim_ketua ?? '-' }}
+                <div class="sig-role">Pengusul / Pelaksana</div>
+                <div class="sig-sub">Ketua {{ $user->name ?? 'Ormawa' }}</div>
+                <div class="sig-qr-wrap">
+                    @if(!empty($assessment?->pernyataan_ketua_org['disetujui']))
+                        <span class="sig-digital-ok">Pernyataan Digital Disetujui<br>{{ \Carbon\Carbon::parse($assessment->pernyataan_ketua_org['waktu'])->format('d/m/Y H:i') }}</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $user->nama_ketua ?? $user->name }}</div>
+                <div class="sig-id">NIM. {{ $user->nim_ketua ?? '-' }}</div>
             </td>
             <td>
-                <strong>Ketua Pelaksana Kegiatan</strong><br>
-                Panitia Pelaksana<br>
-                @if(!empty($assessment?->pernyataan_ketua_pelaksana['disetujui']))
-                    <div style="font-size: 8.5pt; color: #065f46; margin: 6px 0;">
-                        [Pernyataan Digital Disetujui: {{ \Carbon\Carbon::parse($assessment->pernyataan_ketua_pelaksana['waktu'])->format('d/m/Y H:i') }}]
-                    </div>
-                @else
-                    <div style="height: 36px;"></div>
-                @endif
-                <strong><u>{{ $identitas['ketua_pelaksana'] ?? ($user->nama_ketua ?? '-') }}</u></strong><br>
-                NIM. {{ $identitas['nim_ketua_pelaksana'] ?? ($user->nim_ketua ?? '-') }}
+                <div class="sig-role">Ketua Pelaksana Kegiatan</div>
+                <div class="sig-sub">Panitia Pelaksana</div>
+                <div class="sig-qr-wrap">
+                    @if(!empty($assessment?->pernyataan_ketua_pelaksana['disetujui']))
+                        <span class="sig-digital-ok">Pernyataan Digital Disetujui<br>{{ \Carbon\Carbon::parse($assessment->pernyataan_ketua_pelaksana['waktu'])->format('d/m/Y H:i') }}</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $identitas['ketua_pelaksana'] ?? ($user->nama_ketua ?? '-') }}</div>
+                <div class="sig-id">NIM. {{ $identitas['nim_ketua_pelaksana'] ?? ($user->nim_ketua ?? '-') }}</div>
             </td>
         </tr>
 
         @if($isHima)
         <tr>
             <td>
-                <strong>Menyetujui, Pembina HIMA (Prodi)</strong><br>
-                Ketua Program Studi {{ $user->prodi ?? '' }}<br>
-                @if($sigProdi)
-                    <img class="qr-img" src="data:image/svg+xml;base64,{{ base64_encode(\App\Services\DigitalSignatureService::generateQrCodeSvg($sigProdi->verification_url)) }}" alt="QR Prodi">
-                    <strong><u>{{ $sigProdi->nama_penandatangan }}</u></strong><br>
-                    {{ $sigProdi->identitas_formatted ?? 'NIDN. -' }}
-                @else
-                    <div style="height: 44px;"></div>
-                    <em>(Menunggu Verifikasi Kaprodi)</em>
-                @endif
+                <div class="sig-role">Menyetujui, Pembina HIMA (Prodi)</div>
+                <div class="sig-sub">Ketua Program Studi {{ $user->effectiveProdi() ?? ($user->prodi ?? '') }}</div>
+                <div class="sig-qr-wrap">
+                    @if($sigProdi)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigProdi->verification_url, 52) }}" alt="QR Prodi">
+                    @else
+                        <span class="sig-pending-box">Menunggu Verifikasi Kaprodi</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $sigProdi?->nama_penandatangan ?? '........................................' }}</div>
+                <div class="sig-id">{{ $sigProdi?->identitas_formatted ?? 'NIDN. -' }}</div>
             </td>
             <td>
-                <strong>Menyetujui, Pimpinan Fakultas</strong><br>
-                Dekanat {{ $user->effectiveFakultas() ?? 'Fakultas' }}<br>
-                @if($sigDekanat)
-                    <img class="qr-img" src="data:image/svg+xml;base64,{{ base64_encode(\App\Services\DigitalSignatureService::generateQrCodeSvg($sigDekanat->verification_url)) }}" alt="QR Dekanat">
-                    <strong><u>{{ $sigDekanat->nama_penandatangan }}</u></strong><br>
-                    {{ $sigDekanat->identitas_formatted ?? 'NIDN. -' }}
-                @else
-                    <div style="height: 44px;"></div>
-                    <em>(Menunggu Verifikasi Dekanat)</em>
-                @endif
+                <div class="sig-role">Menyetujui, Pimpinan Fakultas</div>
+                <div class="sig-sub">Dekanat {{ $user->effectiveFakultas() ?? 'Fakultas' }}</div>
+                <div class="sig-qr-wrap">
+                    @if($sigDekanat)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigDekanat->verification_url, 52) }}" alt="QR Dekanat">
+                    @else
+                        <span class="sig-pending-box">Menunggu Verifikasi Dekanat</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $sigDekanat?->nama_penandatangan ?? '........................................' }}</div>
+                <div class="sig-id">{{ $sigDekanat?->identitas_formatted ?? 'NIDN. -' }}</div>
             </td>
         </tr>
         @else
         <tr>
             <td>
-                <strong>Mengetahui, BEM ITG</strong><br>
-                @if($sigBem)
-                    <img class="qr-img" src="data:image/svg+xml;base64,{{ base64_encode(\App\Services\DigitalSignatureService::generateQrCodeSvg($sigBem->verification_url)) }}" alt="QR BEM">
-                    <strong><u>{{ $sigBem->nama_penandatangan }}</u></strong><br>
-                    {{ $sigBem->identitas_formatted ?? 'NIM. -' }}
-                @else
-                    <div style="height: 44px;"></div>
-                    <em>(Menunggu Verifikasi BEM)</em>
-                @endif
+                <div class="sig-role">Mengetahui, BEM ITG</div>
+                <div class="sig-sub">Badan Eksekutif Mahasiswa</div>
+                <div class="sig-qr-wrap">
+                    @if($sigBem)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigBem->verification_url, 52) }}" alt="QR BEM">
+                    @else
+                        <span class="sig-pending-box">Menunggu Verifikasi BEM</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $sigBem?->nama_penandatangan ?? '........................................' }}</div>
+                <div class="sig-id">{{ $sigBem?->identitas_formatted ?? 'NIM. -' }}</div>
             </td>
             <td>
-                <strong>Menyetujui, BPM ITG</strong><br>
-                @if($sigBpm)
-                    <img class="qr-img" src="data:image/svg+xml;base64,{{ base64_encode(\App\Services\DigitalSignatureService::generateQrCodeSvg($sigBpm->verification_url)) }}" alt="QR BPM">
-                    <strong><u>{{ $sigBpm->nama_penandatangan }}</u></strong><br>
-                    {{ $sigBpm->identitas_formatted ?? 'NIM. -' }}
-                @else
-                    <div style="height: 44px;"></div>
-                    <em>(Menunggu Verifikasi BPM)</em>
-                @endif
+                <div class="sig-role">Menyetujui, BPM ITG</div>
+                <div class="sig-sub">Badan Perwakilan Mahasiswa</div>
+                <div class="sig-qr-wrap">
+                    @if($sigBpm)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigBpm->verification_url, 52) }}" alt="QR BPM">
+                    @else
+                        <span class="sig-pending-box">Menunggu Verifikasi BPM</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $sigBpm?->nama_penandatangan ?? '........................................' }}</div>
+                <div class="sig-id">{{ $sigBpm?->identitas_formatted ?? 'NIM. -' }}</div>
             </td>
         </tr>
         @endif
 
         <tr>
             <td>
-                <strong>{{ $isHima ? 'Mengetahui,' : 'Menyetujui,' }} Kepala BKHM</strong><br>
-                @if($sigBkhm)
-                    <img class="qr-img" src="data:image/svg+xml;base64,{{ base64_encode(\App\Services\DigitalSignatureService::generateQrCodeSvg($sigBkhm->verification_url)) }}" alt="QR BKHM">
-                    <strong><u>{{ $sigBkhm->nama_penandatangan }}</u></strong><br>
-                    {{ $sigBkhm->identitas_formatted ?? 'NIDN. -' }}
-                @else
-                    <div style="height: 44px;"></div>
-                    <em>(Menunggu Konfirmasi BKHM)</em>
-                @endif
+                <div class="sig-role">{{ $isHima ? 'Diketahui (Informasi),' : 'Mengetahui, Kepala BKHM' }}</div>
+                <div class="sig-sub">Biro Kemahasiswaan &amp; Hubungan Masyarakat</div>
+                <div class="sig-qr-wrap">
+                    @if($sigBkhm)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigBkhm->verification_url, 52) }}" alt="QR BKHM">
+                    @elseif($isHima && $sigDekanat)
+                        <span class="sig-digital-ok">Tembusan Informasi HIMA<br>(Tanpa Verifikasi BKHM)</span>
+                    @else
+                        <span class="sig-pending-box">{{ $isHima ? 'Informasi Setelah Dekanat' : 'Menunggu Konfirmasi BKHM' }}</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $sigBkhm?->nama_penandatangan ?? ($isHima ? 'Kepala BKHM ITG' : '........................................') }}</div>
+                <div class="sig-id">{{ $sigBkhm?->identitas_formatted ?? ($isHima ? 'Tembusan Informasi Resmi' : 'NIDN. -') }}</div>
             </td>
             <td>
-                <strong>{{ $isHima ? 'Mengetahui,' : 'Menyetujui / Mengesahkan,' }} Wakil Rektor III</strong><br>
-                @if($sigWr3)
-                    <img class="qr-img" src="data:image/svg+xml;base64,{{ base64_encode(\App\Services\DigitalSignatureService::generateQrCodeSvg($sigWr3->verification_url)) }}" alt="QR WR3">
-                    <strong><u>{{ $sigWr3->nama_penandatangan }}</u></strong><br>
-                    {{ $sigWr3->identitas_formatted ?? 'NIDN. -' }}
-                @else
-                    <div style="height: 44px;"></div>
-                    <em>(Menunggu Pengesahan WR III)</em>
-                @endif
+                <div class="sig-role">{{ $isHima ? 'Diketahui (Informasi),' : 'Menyetujui / Mengesahkan,' }} Wakil Rektor III</div>
+                <div class="sig-sub">Bidang Kemahasiswaan &amp; Alumni</div>
+                <div class="sig-qr-wrap">
+                    @if($sigWr3)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigWr3->verification_url, 52) }}" alt="QR WR3">
+                    @elseif($isHima && $sigDekanat)
+                        <span class="sig-digital-ok">Tembusan Informasi HIMA<br>(Tanpa Verifikasi WR III)</span>
+                    @else
+                        <span class="sig-pending-box">{{ $isHima ? 'Informasi Setelah Dekanat' : 'Menunggu Pengesahan WR III' }}</span>
+                    @endif
+                </div>
+                <div class="sig-name">{{ $sigWr3?->nama_penandatangan ?? ($isHima ? 'Wakil Rektor III ITG' : '........................................') }}</div>
+                <div class="sig-id">{{ $sigWr3?->identitas_formatted ?? ($isHima ? 'Tembusan Informasi Resmi' : 'NIDN. -') }}</div>
             </td>
         </tr>
 
         @if($sigSatgas || ($assessment && $assessment->requiresSatgasReview()))
         <tr>
             <td colspan="2">
-                <strong>Rekomendasi Aspek PPKPT — Satgas PPKPT ITG</strong><br>
+                <div class="sig-role">Rekomendasi Aspek PPKPT — Satgas PPKPT ITG</div>
+                <div class="sig-qr-wrap">
+                    @if($sigSatgas)
+                        <img class="sig-qr-img" width="52" height="52" src="{{ \App\Services\DigitalSignatureService::generateQrCodeDataUri($sigSatgas->verification_url, 52) }}" alt="QR Satgas">
+                    @else
+                        <span class="sig-pending-box">Menunggu Telaah &amp; Rekomendasi Tertulis Satgas PPKPT</span>
+                    @endif
+                </div>
                 @if($sigSatgas)
-                    <img class="qr-img" src="data:image/svg+xml;base64,{{ base64_encode(\App\Services\DigitalSignatureService::generateQrCodeSvg($sigSatgas->verification_url)) }}" alt="QR Satgas">
-                    <strong><u>{{ $sigSatgas->nama_penandatangan }}</u></strong> ({{ $sigSatgas->identitas_formatted ?? 'NIDN. -' }})<br>
-                    <span>No. Rekomendasi: {{ $assessment?->satgas_nomor_rekomendasi ?? '-' }} | Hasil: {{ strtoupper(str_replace('_', ' ', $assessment?->satgas_hasil ?? 'direkomendasikan')) }}</span>
-                @else
-                    <div style="height: 36px;"></div>
-                    <em>(Menunggu Telaah &amp; Rekomendasi Tertulis Satgas PPKPT)</em>
+                    <div class="sig-name">{{ $sigSatgas->nama_penandatangan }}</div>
+                    <div class="sig-id">{{ $sigSatgas->identitas_formatted ?? 'NIDN. -' }} | No. Rekomendasi: {{ $assessment?->satgas_nomor_rekomendasi ?? '-' }} | Hasil: {{ strtoupper(str_replace('_', ' ', $assessment?->satgas_hasil ?? 'direkomendasikan')) }}</div>
                 @endif
             </td>
         </tr>

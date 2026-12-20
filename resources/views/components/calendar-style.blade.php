@@ -113,4 +113,47 @@
 .skin-calendar-wrapper .fc-timegrid-event {
     border-radius: 6px !important;
 }
+
+/* Mode Ringkas (Compact Calendar) */
+.skin-calendar-wrapper.skin-calendar-compact {
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-header-toolbar {
+    padding: 0.65rem 1rem !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-toolbar-title {
+    font-size: 0.925rem !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-button-primary {
+    padding: 0.25rem 0.55rem !important;
+    font-size: 0.72rem !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-theme-standard th {
+    padding: 0.25rem 0 !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-col-header-cell-cushion {
+    font-size: 0.72rem !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-daygrid-day-frame {
+    min-height: 44px !important;
+    padding: 2px !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-daygrid-day-top {
+    justify-content: flex-end;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-daygrid-day-number {
+    font-size: 0.7rem !important;
+    padding: 1px 4px !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-day-today .fc-daygrid-day-number {
+    width: 20px;
+    height: 20px;
+    margin: 1px 2px;
+    font-size: 0.68rem !important;
+}
+.skin-calendar-wrapper.skin-calendar-compact .fc-event {
+    padding: 1px 4px !important;
+    font-size: 0.64rem !important;
+    margin-bottom: 1px !important;
+}
 </style>

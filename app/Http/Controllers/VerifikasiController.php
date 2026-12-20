@@ -44,6 +44,23 @@ class VerifikasiController extends Controller
             $query->forProdiUser($currentUser);
         } elseif ($userRole === 'dekanat') {
             $query->forDekanatUser($currentUser);
+        } elseif ($userRole === 'bkhm') {
+            // HIMA cukup sampai Dekanat (dan Satgas bila R3/R4) lalu langsung ke Bendahara / selesai izin;
+            // BKHM tidak perlu antrean verifikasi/ajukan pencairan untuk HIMA di wr3_approved.
+            $wr3StateId = WorkflowState::where('name', WorkflowState::WR3_APPROVED)->value('id');
+            if ($wr3StateId) {
+                $query->where(function ($q) use ($wr3StateId) {
+                    $q->where('workflow_state_id', '!=', $wr3StateId)
+                        ->orWhere(function ($nonHimaQ) {
+                            $nonHimaQ->where('dana_diajukan', '>', 0)
+                                ->whereHas('user', function ($uq) {
+                                    $uq->where(function ($x) {
+                                        $x->whereNull('jenis_ormawa')->orWhere('jenis_ormawa', '!=', 'hima');
+                                    })->whereNull('kode_prodi')->whereNull('prodi')->where('name', 'not like', '%HIMA%');
+                                });
+                        });
+                });
+            }
         }
 
         if ($request->filled('status')) {
@@ -80,6 +97,10 @@ class VerifikasiController extends Controller
             abort(403, 'Pengajuan ini tidak memerlukan telaah Satgas PPKPT.');
         }
 
+        if ($userRole === 'bkhm' && $pengajuan->isHima() && $pengajuan->state?->name === WorkflowState::WR3_APPROVED) {
+            abort(403, 'Pengajuan HIMA ini telah selesai disahkan di tingkat Dekanat (tanpa verifikasi BKHM).');
+        }
+
         if ($userRole === 'prodi' && ! $this->prodiMatchesPengajuan($currentUser, $pengajuan)) {
             abort(403, 'Pengajuan ini bukan berasal dari HIMA Program Studi Anda.');
         }
@@ -108,19 +129,45 @@ class VerifikasiController extends Controller
             fn ($t) => $t->fromState->name === 'draft' && $pengajuan->user_id !== Auth::id()
         );
 
-        // Filter alur Satgas PPKPT vs Bypass untuk BPM & Dekanat
-        if (in_array($userRole, ['bpm', 'dekanat'], true)) {
+        // Filter alur Satgas PPKPT vs Bypass untuk BPM, Dekanat, & Satgas (HIMA langsung ke Bendahara / Selesai)
+        if ($userRole === 'bpm') {
             if ($pengajuan->isBypassPpks()) {
-                // R1 / R2 atau Non-kegiatan: bypass telaah Satgas PPKPT, langsung ke BKHM
                 $availableTransitions = $availableTransitions->reject(
                     fn ($t) => $t->toState->name === 'ppks_review'
                 );
             } else {
-                // R3 / R4 (atau perlu_satgas_ppks): wajib telaah Satgas PPKPT
                 $availableTransitions = $availableTransitions->reject(
-                    fn ($t) => in_array($t->fromState->name, ['bem_approved', 'dekanat_review'], true) && $t->toState->name === 'bpm_approved'
+                    fn ($t) => $t->fromState->name === 'bem_approved' && $t->toState->name === 'bpm_approved'
                 );
             }
+        } elseif ($userRole === 'dekanat') {
+            // HIMA cukup sampai Dekanat -> langsung ke Bendahara (dana > 0) / Sahkan Izin (dana = 0) dengan informasi ke BKHM & WR3
+            $needsDana = (float) $pengajuan->dana_diajukan > 0;
+            $availableTransitions = $availableTransitions->reject(function ($t) use ($pengajuan, $needsDana) {
+                $to = $t->toState->name;
+                if ($to === 'bpm_approved') {
+                    return true;
+                }
+                if (! $pengajuan->isBypassPpks()) {
+                    return in_array($to, ['to_treasurer', 'wr3_approved'], true);
+                }
+                if ($to === 'ppks_review') {
+                    return true;
+                }
+                return $needsDana ? $to === 'wr3_approved' : $to === 'to_treasurer';
+            });
+        } elseif ($userRole === 'satgas_ppks') {
+            $needsDana = (float) $pengajuan->dana_diajukan > 0;
+            $availableTransitions = $availableTransitions->reject(function ($t) use ($pengajuan, $needsDana) {
+                $to = $t->toState->name;
+                if ($pengajuan->isHima()) {
+                    if ($to === 'bpm_approved') {
+                        return true;
+                    }
+                    return $needsDana ? $to === 'wr3_approved' : $to === 'to_treasurer';
+                }
+                return in_array($to, ['to_treasurer', 'wr3_approved'], true);
+            });
         }
 
         return view('verifikasi.show', compact('pengajuan', 'availableTransitions'));
@@ -153,13 +200,30 @@ class VerifikasiController extends Controller
             abort(403, 'Pengajuan ini bukan berasal dari Fakultas Anda.');
         }
 
-        // Guard alur Satgas PPKPT vs Bypass untuk BPM & Dekanat
-        if (in_array($userRole, ['bpm', 'dekanat'], true)) {
+        // Guard alur Satgas PPKPT vs Bypass untuk BPM, Dekanat, & Satgas
+        if ($userRole === 'bpm') {
             if ($pengajuan->isBypassPpks() && $transition->toState->name === 'ppks_review') {
                 abort(403, 'Pengajuan ini tidak memerlukan telaah Satgas PPKPT.');
             }
-            if (! $pengajuan->isBypassPpks() && in_array($transition->fromState->name, ['bem_approved', 'dekanat_review'], true) && $transition->toState->name === 'bpm_approved') {
+            if (! $pengajuan->isBypassPpks() && $transition->fromState->name === 'bem_approved' && $transition->toState->name === 'bpm_approved') {
                 abort(403, 'Proposal kegiatan ini berisiko R3/R4 dan wajib ditelaah oleh Satgas PPKPT terlebih dahulu.');
+            }
+        } elseif ($userRole === 'dekanat' && $transition->fromState->name === 'dekanat_review') {
+            if ($transition->toState->name === 'bpm_approved') {
+                abort(403, 'Pengajuan HIMA langsung diteruskan ke Bendahara / disahkan Dekanat dengan notifikasi informasi ke BKHM & WR3.');
+            }
+            if ($pengajuan->isBypassPpks() && $transition->toState->name === 'ppks_review') {
+                abort(403, 'Pengajuan ini tidak memerlukan telaah Satgas PPKPT.');
+            }
+            if (! $pengajuan->isBypassPpks() && in_array($transition->toState->name, ['to_treasurer', 'wr3_approved'], true)) {
+                abort(403, 'Proposal kegiatan HIMA ini berisiko R3/R4 dan wajib ditelaah oleh Satgas PPKPT terlebih dahulu.');
+            }
+        } elseif ($userRole === 'satgas_ppks' && $transition->fromState->name === 'ppks_review') {
+            if ($pengajuan->isHima() && $transition->toState->name === 'bpm_approved') {
+                abort(403, 'Pengajuan HIMA langsung diteruskan ke Bendahara / disahkan pelaksanaannya tanpa antrean verifikasi BKHM & WR3.');
+            }
+            if (! $pengajuan->isHima() && in_array($transition->toState->name, ['to_treasurer', 'wr3_approved'], true)) {
+                abort(403, 'Pengajuan Non-HIMA/UKM wajib diteruskan ke BKHM terlebih dahulu.');
             }
         }
 
@@ -262,9 +326,16 @@ class VerifikasiController extends Controller
             }
         }
 
-        // Save nomor_surat if provided (BKHM)
+        // Save nomor_surat if provided (BKHM / Dekanat / Satgas untuk HIMA langsung)
         if ($request->filled('nomor_surat')) {
             $dataToUpdate['nomor_surat'] = $request->nomor_surat;
+        } elseif (
+            ! $isRejecting
+            && $pengajuan->isHima()
+            && ! $pengajuan->nomor_surat
+            && in_array($transition->toState->name, ['to_treasurer', 'wr3_approved'], true)
+        ) {
+            $dataToUpdate['nomor_surat'] = 'IZIN/' . $pengajuan->unique_code . '/' . date('Y');
         }
 
         $pengajuan->update($dataToUpdate);
@@ -308,7 +379,7 @@ class VerifikasiController extends Controller
                 'ppks_review' => 'satgas_ppks',
                 'bpm_approved' => 'bkhm',
                 'bkhm_approved' => 'wr3',
-                'wr3_approved' => 'bkhm',
+                'wr3_approved' => $pengajuan->isHima() ? null : 'bkhm',
                 'to_treasurer' => 'bendahara',
                 'lpj_prodi_review' => 'prodi',
                 'lpj_dekanat_review' => 'dekanat',
@@ -316,6 +387,21 @@ class VerifikasiController extends Controller
                 'completed' => $pengajuan->isHima() ? 'prodi' : 'bkhm',
                 default => null,
             };
+
+            // HIMA langsung dari Dekanat / Satgas ke Bendahara / Selesai Izin: kirim informasi saja ke BKHM & WR3 (tanpa verifikasi)
+            if ($pengajuan->isHima()
+                && in_array($userRole, ['dekanat', 'satgas_ppks'], true)
+                && in_array($transition->toState->name, ['to_treasurer', 'wr3_approved'], true)) {
+                $infoMsg = '[Informasi HIMA — Tanpa Verifikasi] Pengajuan "' . $pengajuan->nama_kegiatan . '" dari '
+                    . ($pengajuan->user->name ?? 'HIMA') . ' telah disetujui hingga Dekanat'
+                    . ($userRole === 'satgas_ppks' ? ' dan ditelaah Satgas PPKPT' : '')
+                    . ($transition->toState->name === 'to_treasurer'
+                        ? ' serta langsung diteruskan ke Bendahara untuk pencairan.'
+                        : ' (tanpa pencairan dana, siap dilaksanakan).');
+
+                \App\Services\NotifikasiService::kirimKeRole('bkhm', $infoMsg);
+                \App\Services\NotifikasiService::kirimKeRole('wr3', $infoMsg);
+            }
 
             if ($nextRole) {
                 $nextRoleLabel = match ($nextRole) {

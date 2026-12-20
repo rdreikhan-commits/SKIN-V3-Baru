@@ -16,7 +16,7 @@
 ## 1. STRUKTUR EKOSISTEM & PETA PERAN PENGGUNA (12 AKTOR & SOTK DUA KAMAR)
 
 Sistem Informasi Kemahasiswaan Terpadu (**SKIN ITG**) mengadopsi prinsip **Role-Based Access Control (RBAC)** dengan arsitektur **SOTK Dua Kamar**:
-- **Kamar HIMA (Akademik–Kemahasiswaan):** `HIMA` &rarr; `Kaprodi (Prodi)` &rarr; `Dekanat Fakultas` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `BKHM (Mengetahui)` &rarr; `WR3` &rarr; `Bendahara (jika ada dana)` &rarr; `LPJ HIMA (Kaprodi -> Dekanat)`.
+- **Kamar HIMA (Akademik–Kemahasiswaan):** `HIMA` &rarr; `Kaprodi (Prodi)` &rarr; `Dekanat Fakultas` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `Bendahara (jika butuh dana) / Selesai Izin` + **Notifikasi Informasi ke BKHM & WR3 (tanpa verifikasi)** &rarr; `LPJ HIMA (Kaprodi -> Dekanat)`.
   - **Fakultas Ilmu Komputer (`dekanat_ilkom`)**: `prodi_si` (`himasi`) & `prodi_if` (`himaif`).
   - **Fakultas Teknik Perencanaan (`dekanat_ftp`)**: `prodi_ti` (`himati`), `prodi_ts` (`himats`), & `prodi_ar` (`himaar`).
 - **Kamar UKM / Tingkat Institut (Eksekutif–Legislatif):** `UKM` &rarr; `BEM` &rarr; `BPM` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `BKHM (Persetujuan)` &rarr; `WR3` &rarr; `Bendahara` &rarr; `LPJ UKM (BKHM)`.

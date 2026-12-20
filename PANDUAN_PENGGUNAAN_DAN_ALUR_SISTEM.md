@@ -69,9 +69,12 @@ flowchart TD
     Prodi --> Dekan[2. Dekanat Fakultas Review]
     Dekan --> CekRisikoH{Risiko R3 atau R4?}
     CekRisikoH -->|Ya: R3/R4| SatgasH[3a. Telaah Satgas PPKPT]
-    SatgasH --> BKHM_H[4. BKHM Mengetahui]
-    CekRisikoH -->|Tidak: R1/R2| BKHM_H
-    BKHM_H --> WR3[5. Pengesahan WR3 + TTD QR]
+    SatgasH -.->|Info Tanpa Verifikasi| InfoBW[Notifikasi Info ke BKHM & WR3]
+    CekRisikoH -->|Tidak: R1/R2| InfoBW
+    SatgasH --> DanaH{Butuh Dana?}
+    CekRisikoH -->|Tidak: R1/R2| DanaH
+    DanaH -->|Ya| Bend[6. Bendahara Cairkan Termin]
+    DanaH -->|Tidak / Izin Saja| LPJ
 
     Tipe -->|UKM / Non-HIMA| BEM[1. BEM Review]
     BEM --> BPM[2. BPM Review]
@@ -79,10 +82,10 @@ flowchart TD
     CekRisikoU -->|Ya: R3/R4| SatgasU[3a. Telaah Satgas PPKPT]
     SatgasU --> BKHM_U[4. BKHM Persetujuan]
     CekRisikoU -->|Tidak: R1/R2| BKHM_U
-    BKHM_U --> WR3
+    BKHM_U --> WR3[5. Pengesahan WR3 + TTD QR]
 
     WR3 --> Dana{Butuh Pencairan Dana?}
-    Dana -->|Ya| Bend[6. Bendahara Cairkan Termin]
+    Dana -->|Ya| Bend
     Dana -->|Tidak / Izin Saja| LPJ
     Bend --> LPJ[7. Pelaksanaan & Pengajuan LPJ]
 ```

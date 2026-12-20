@@ -220,6 +220,8 @@
                 </a>
             </div>
 
+            @include('dashboard.partials.informasi_kegiatan', ['kegiatanInformasi' => $kegiatanInformasi])
+
             <!-- Tabel Verifikasi Proposal & Verifikasi LPJ -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Tabel Proposal -->
@@ -506,41 +508,7 @@
                 </x-table>
             </div>
 
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-base">Jadwal Terpadu Fasilitas &amp; Barang</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Pemantauan agenda dan ketersediaan sarana prasarana kampus</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-4 text-xs mt-2 sm:mt-0">
-                        <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                            <span class="w-3 h-3 rounded-full bg-indigo-500 shadow-sm ring-2 ring-indigo-100"></span> 
-                            Fasilitas
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                            <span class="w-3 h-3 rounded-full bg-amber-500 shadow-sm ring-2 ring-amber-100"></span> 
-                            Barang
-                        </span>
-                    </div>
-                </div>
-                <x-calendar-style />
-                <div class="skin-calendar-wrapper">
-                    <div id="calendar"></div>
-                </div>
-            </div>
+            @include('dashboard.partials.jadwal_terpadu', ['calendarTempat' => $calendarTempat, 'calendarBarang' => $calendarBarang])
         </div>
     </div>
-    <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded',function(){
-        const el=document.getElementById('calendar');
-        if(!el) return;
-        const cal=new FullCalendar.Calendar(el,{locale:'id',initialView:'dayGridMonth',headerToolbar:{left:'prev,next today',center:'title',right:'dayGridMonth,timeGridWeek'},events:[
-            @foreach($calendarTempat as $c){title:'Tempat: {{ $c->ruangan->nama_ruangan ?? $c->nama_kegiatan }}',start:'{{ $c->tgl_mulai }}',end:'{{ \Carbon\Carbon::parse($c->tgl_selesai)->addDay()->format('Y-m-d') }}',color:'#4f46e5'},
-            @endforeach
-            @foreach($calendarBarang as $c){title:'Barang: {{ $c->nama_kegiatan }}',start:'{{ $c->tgl_mulai }}',end:'{{ \Carbon\Carbon::parse($c->tgl_selesai)->addDay()->format('Y-m-d') }}',color:'#f59e0b'},
-            @endforeach
-        ]});cal.render();
-    });
-    </script>
 </x-app-layout>

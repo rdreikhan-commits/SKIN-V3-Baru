@@ -24,6 +24,7 @@
             {{-- Filter Tabs Antrean --}}
             @php
                 $currentStatus = request('status');
+                $isSatgas = Auth::user()->hasRole('satgas_ppks');
             @endphp
             <div class="flex items-center gap-2 overflow-x-auto pb-1 select-none">
                 <a href="{{ route('verifikasi.index') }}" 
@@ -32,16 +33,18 @@
                 </a>
                 <a href="{{ route('verifikasi.index', ['status' => 'proposal']) }}" 
                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === 'proposal' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80' }}">
-                    <span>Verifikasi Proposal</span>
+                    <span>{{ $isSatgas ? 'Telaah Risiko &amp; Izin' : 'Verifikasi Proposal' }}</span>
                 </a>
-                <a href="{{ route('verifikasi.index', ['status' => 'siap_bendahara']) }}" 
-                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === 'siap_bendahara' ? 'bg-purple-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80' }}">
-                    <span>Siap Bendahara (Pencairan)</span>
-                </a>
-                <a href="{{ route('verifikasi.index', ['status' => 'lpj']) }}" 
-                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === 'lpj' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80' }}">
-                    <span>Verifikasi LPJ</span>
-                </a>
+                @unless($isSatgas)
+                    <a href="{{ route('verifikasi.index', ['status' => 'siap_bendahara']) }}" 
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === 'siap_bendahara' ? 'bg-purple-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80' }}">
+                        <span>Siap Bendahara (Pencairan)</span>
+                    </a>
+                    <a href="{{ route('verifikasi.index', ['status' => 'lpj']) }}" 
+                       class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition {{ $currentStatus === 'lpj' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80' }}">
+                        <span>Verifikasi LPJ</span>
+                    </a>
+                @endunless
             </div>
 
             @if($currentStatus === 'siap_bendahara')
@@ -61,7 +64,7 @@
                             <x-table.th>Ormawa Pengusul</x-table.th>
                             <x-table.th>Nama Kegiatan &amp; Proker</x-table.th>
                             <x-table.th>Jadwal Acara</x-table.th>
-                            <x-table.th>Dana Diajukan</x-table.th>
+                            <x-table.th>{{ $isSatgas ? 'Risiko Satgas PPKPT' : 'Dana Diajukan' }}</x-table.th>
                             <x-table.th align="center">Status Alur</x-table.th>
                             <x-table.th align="center">Aksi</x-table.th>
                         </x-table.tr>
@@ -147,11 +150,22 @@
                                     @endif
                                 </x-table.td>
 
-                                {{-- Kolom Dana --}}
+                                {{-- Kolom Dana / Risiko Satgas --}}
                                 <x-table.td class="whitespace-nowrap">
-                                    <div class="font-extrabold text-slate-900 text-sm tracking-tight font-mono">
-                                        Rp {{ number_format($pengajuan->dana_diajukan, 0, ',', '.') }}
-                                    </div>
+                                    @if($isSatgas)
+                                        @php $riskMeta = $pengajuan->satgasRiskAssessment?->kategori_meta; @endphp
+                                        @if($riskMeta)
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $riskMeta['badge_class'] }}">
+                                                {{ $riskMeta['nama'] }} (Skor: {{ $pengajuan->satgasRiskAssessment->skor_total }})
+                                            </span>
+                                        @else
+                                            <span class="text-xs text-slate-500">Perlu Telaah Risiko</span>
+                                        @endif
+                                    @else
+                                        <div class="font-extrabold text-slate-900 text-sm tracking-tight font-mono">
+                                            Rp {{ number_format($pengajuan->dana_diajukan, 0, ',', '.') }}
+                                        </div>
+                                    @endif
                                 </x-table.td>
 
                                 {{-- Kolom Status --}}

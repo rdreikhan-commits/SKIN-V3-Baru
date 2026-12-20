@@ -6,13 +6,23 @@
 @endphp
 
 @if($assessment)
+@php
+    $jalurSatgasLabel = match ($assessment->kategori_akhir) {
+        'R1' => 'Jalur Reguler (Tanpa Antrean Satgas)',
+        'R2' => 'Hanya Notifikasi Satgas (Tidak Menahan Jalur)',
+        'R3' => 'Wajib Telaah & Rekomendasi Satgas',
+        'R4' => 'Wajib Telaah Mendalam & Berita Acara R4',
+        'R5' => 'Diblokir Sistem (Unsur Terlarang)',
+        default => $meta['tindakan'] ?? '-',
+    };
+@endphp
 <div class="sm:col-span-2 p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200 pb-3">
         <div>
             <span class="text-xs font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-1.5">
                 🛡️ Identifikasi Risiko &amp; Rekomendasi Satgas PPKPT ({{ $assessment->versi_matriks }})
             </span>
-            <p class="text-[11px] text-slate-600 mt-0.5">{{ $meta['tindakan'] }}</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">{{ $jalurSatgasLabel }}</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
             <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold border {{ $meta['badge_class'] }}">

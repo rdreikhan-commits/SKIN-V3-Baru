@@ -49,8 +49,10 @@ class WorkflowSeeder extends Seeder
             ['from' => 'prodi_review', 'to' => 'rejected', 'label' => 'Tolak', 'role' => 'prodi'],
             ['from' => 'prodi_review', 'to' => 'draft', 'label' => 'Revisi', 'role' => 'prodi'],
 
-            // Dekanat (HIMA SOTK Dua Kamar -> Satgas PPKPT bila R3/R4, atau BKHM & WR3 bila R1/R2)
+            // Dekanat (HIMA SOTK Dua Kamar -> Satgas PPKPT bila R3/R4, atau langsung ke Bendahara / Izin Selesai + Info BKHM & WR3 bila R1/R2)
             ['from' => 'dekanat_review', 'to' => 'ppks_review', 'label' => 'Setujui (Teruskan ke Satgas PPKPT)', 'role' => 'dekanat'],
+            ['from' => 'dekanat_review', 'to' => 'to_treasurer', 'label' => 'Setujui & Teruskan ke Bendahara (Info BKHM & WR3)', 'role' => 'dekanat'],
+            ['from' => 'dekanat_review', 'to' => 'wr3_approved', 'label' => 'Setujui & Sahkan Izin Kegiatan (Info BKHM & WR3)', 'role' => 'dekanat'],
             ['from' => 'dekanat_review', 'to' => 'bpm_approved', 'label' => 'Setujui (Teruskan ke BKHM & WR3)', 'role' => 'dekanat'],
             ['from' => 'dekanat_review', 'to' => 'rejected', 'label' => 'Tolak', 'role' => 'dekanat'],
             ['from' => 'dekanat_review', 'to' => 'draft', 'label' => 'Revisi', 'role' => 'dekanat'],
@@ -73,8 +75,10 @@ class WorkflowSeeder extends Seeder
             ['from' => 'bem_approved', 'to' => 'rejected', 'label' => 'Tolak', 'role' => 'bpm'],
             ['from' => 'bem_approved', 'to' => 'draft', 'label' => 'Revisi', 'role' => 'bpm'],
 
-            // Satgas PPKS: verifikasi dokumen izin & kepatuhan, lalu diteruskan ke BKHM
+            // Satgas PPKS: verifikasi dokumen izin & kepatuhan, lalu ke BKHM (UKM) atau langsung ke Bendahara/Izin (HIMA)
             ['from' => 'ppks_review', 'to' => 'bpm_approved', 'label' => 'Setujui Dokumen Izin', 'role' => 'satgas_ppks'],
+            ['from' => 'ppks_review', 'to' => 'to_treasurer', 'label' => 'Sahkan Rekomendasi & Teruskan ke Bendahara (HIMA)', 'role' => 'satgas_ppks'],
+            ['from' => 'ppks_review', 'to' => 'wr3_approved', 'label' => 'Sahkan Rekomendasi Izin HIMA', 'role' => 'satgas_ppks'],
             ['from' => 'ppks_review', 'to' => 'rejected', 'label' => 'Tolak Dokumen Izin', 'role' => 'satgas_ppks'],
             ['from' => 'ppks_review', 'to' => 'draft', 'label' => 'Revisi Dokumen Mitigasi', 'role' => 'satgas_ppks'],
             

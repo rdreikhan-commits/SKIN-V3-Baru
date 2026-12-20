@@ -408,36 +408,29 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
         $this->assertEquals(WorkflowState::DEKANAT_REVIEW, $pengajuan->fresh()->state->name);
         $this->assertNotNull($pengajuan->fresh()->tandaTanganProdi());
 
-        // Dekanat untuk R1 langsung meneruskan ke BKHM (bpm_approved), tidak boleh ke ppks_review
+        // Dekanat untuk R1 non-dana langsung mengesahkan izin (wr3_approved) + kirim notifikasi info ke BKHM & WR3 (tanpa verifikasi BKHM/WR3)
         $trDekanatToBkhm = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'dekanat_review'))
             ->whereHas('toState', fn ($q) => $q->where('name', 'bpm_approved'))
             ->where('required_role', 'dekanat')
             ->firstOrFail();
         $this->actingAs($dekanat)->post(route('verifikasi.process', $pengajuan), [
             'transition_id' => $trDekanatToBkhm->id,
-            'catatan' => 'Disetujui Dekanat FT.',
-        ])->assertRedirect(route('verifikasi.index'));
-        $this->assertEquals(WorkflowState::BPM_APPROVED, $pengajuan->fresh()->state->name);
-        $this->assertNotNull($pengajuan->fresh()->tandaTanganDekanat());
+        ])->assertForbidden();
 
-        // BKHM & WR3 mengetahui -> wr3_approved
-        $trBkhm = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bpm_approved'))
-            ->whereHas('toState', fn ($q) => $q->where('name', 'bkhm_approved'))
-            ->where('required_role', 'bkhm')
-            ->firstOrFail();
-        $this->actingAs($bkhm)->post(route('verifikasi.process', $pengajuan), [
-            'transition_id' => $trBkhm->id,
-            'nomor_surat' => '012/IZIN-HIMAIF/XII/2026',
-        ])->assertRedirect(route('verifikasi.index'));
-
-        $trWr3 = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bkhm_approved'))
+        $trDekanatSahkan = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'dekanat_review'))
             ->whereHas('toState', fn ($q) => $q->where('name', 'wr3_approved'))
-            ->where('required_role', 'wr3')
+            ->where('required_role', 'dekanat')
             ->firstOrFail();
-        $this->actingAs($wr3)->post(route('verifikasi.process', $pengajuan), [
-            'transition_id' => $trWr3->id,
+        $this->actingAs($dekanat)->post(route('verifikasi.process', $pengajuan), [
+            'transition_id' => $trDekanatSahkan->id,
+            'catatan' => 'Disetujui Dekanat Ilkom (langsung selesai izin, info BKHM & WR3).',
         ])->assertRedirect(route('verifikasi.index'));
         $this->assertEquals(WorkflowState::WR3_APPROVED, $pengajuan->fresh()->state->name);
+        $this->assertNotNull($pengajuan->fresh()->tandaTanganDekanat());
+        $this->assertGreaterThan(0, Notifikasi::where('user_id', $bkhm->id)->where('pesan', 'like', '%Informasi HIMA%')->count());
+        $this->assertGreaterThan(0, Notifikasi::where('user_id', $wr3->id)->where('pesan', 'like', '%Informasi HIMA%')->count());
+        $this->actingAs($bkhm)->get(route('verifikasi.index'))->assertDontSee('Seminar Keilmuan Informatika ITG');
+        $this->actingAs($wr3)->get(route('verifikasi.index'))->assertDontSee('Seminar Keilmuan Informatika ITG');
 
         // Unduh Surat Izin Standar (PDF) berhasil
         $pdfRes = $this->actingAs($hima)->get(route('pengajuan.surat-izin-pdf', $pengajuan));
@@ -574,9 +567,31 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
         $this->actingAs($dekanat)->post(route('verifikasi.process', $pR4), ['transition_id' => $trDekanatSatgas->id]);
         $this->assertEquals(WorkflowState::PPKS_REVIEW, $pR4->fresh()->state->name);
 
+        // Satgas PPKPT tidak melihat nominal/bagian Dana Diajukan (hanya fokus ke telaah risiko kegiatan)
+        $this->actingAs($satgas)->get(route('verifikasi.index'))
+            ->assertOk()
+            ->assertSee('Risiko Satgas PPKPT')
+            ->assertSee('R4 Sangat Tinggi')
+            ->assertDontSee('Dana Diajukan')
+            ->assertDontSee('Rp 0');
+        $this->actingAs($satgas)->get(route('verifikasi.show', $pR4))
+            ->assertOk()
+            ->assertSee('R4 Sangat Tinggi')
+            ->assertDontSee('Dana Diajukan')
+            ->assertDontSee('Rp 0');
+
         // Satgas menyetujui R4 tanpa Berita Acara harus ditolak (back with error)
-        $trSatgas = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'ppks_review'))
+        // HIMA R4 langsung ke wr3_approved (atau to_treasurer jika dana > 0), tidak ke bpm_approved
+        $trSatgasToBkhm = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'ppks_review'))
             ->whereHas('toState', fn ($q) => $q->where('name', 'bpm_approved'))
+            ->where('required_role', 'satgas_ppks')
+            ->firstOrFail();
+        $this->actingAs($satgas)->post(route('verifikasi.process', $pR4), [
+            'transition_id' => $trSatgasToBkhm->id,
+        ])->assertForbidden();
+
+        $trSatgas = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'ppks_review'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'wr3_approved'))
             ->where('required_role', 'satgas_ppks')
             ->firstOrFail();
         $this->actingAs($satgas)->post(route('verifikasi.process', $pR4), [
@@ -584,7 +599,7 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
             'satgas_hasil' => 'direkomendasikan_dengan_syarat',
         ])->assertSessionHas('error');
 
-        // Dengan Berita Acara R4 -> berhasil ke BKHM
+        // Dengan Berita Acara R4 -> langsung selesai izin (wr3_approved) tanpa antrean verifikasi BKHM/WR3
         $this->actingAs($satgas)->post(route('verifikasi.process', $pR4), [
             'transition_id' => $trSatgas->id,
             'satgas_hasil' => 'direkomendasikan_dengan_syarat',
@@ -593,7 +608,7 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
             'satgas_nomor_rekomendasi' => 'REK-PPKPT/2026/0099',
         ])->assertRedirect(route('verifikasi.index'));
 
-        $this->assertEquals(WorkflowState::BPM_APPROVED, $pR4->fresh()->state->name);
+        $this->assertEquals(WorkflowState::WR3_APPROVED, $pR4->fresh()->state->name);
         $this->assertEquals('REK-PPKPT/2026/0099', $pR4->fresh()->satgasRiskAssessment->satgas_nomor_rekomendasi);
     }
 
@@ -628,10 +643,77 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
         $this->actingAs($ukm)->post(route('pengajuan.ajukan', $pR2));
         $this->assertEquals(WorkflowState::SUBMITTED, $pR2->fresh()->state->name);
 
-        // Notifikasi R2 terkirim otomatis ke Satgas PPKPT
+        // Notifikasi R2 terkirim otomatis ke Satgas PPKPT & muncul di Dashboard Satgas (informasi R1/R2)
         $notif = Notifikasi::where('user_id', $satgas->id)->latest()->first();
         $this->assertNotNull($notif);
         $this->assertStringContainsString('R2 Sedang', $notif->pesan);
+
+        $this->actingAs($satgas)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Informasi Kegiatan Mahasiswa')
+            ->assertSee('Pelantikan UKM Musik')
+            ->assertDontSee('Dana Diajukan');
+    }
+
+    public function test_hima_pengajuan_dana_langsung_dari_dekanat_ke_bendahara_dan_info_ke_bkhm_wr3(): void
+    {
+        $hima = $this->makeUser('ormawa', [
+            'name' => 'HIMASI ITG',
+            'jenis_ormawa' => 'hima',
+            'prodi' => 'Sistem Informasi',
+            'kode_prodi' => 'SI',
+            'fakultas' => 'Fakultas Ilmu Komputer',
+            'saldo' => 5000000,
+        ]);
+        $prodi = $this->makeUser('prodi', ['kode_prodi' => 'SI', 'fakultas' => 'Fakultas Ilmu Komputer']);
+        $dekanat = $this->makeUser('dekanat', ['fakultas' => 'Fakultas Ilmu Komputer']);
+        $bkhm = $this->makeUser('bkhm');
+        $wr3 = $this->makeUser('wr3');
+        $bendahara = $this->makeUser('bendahara');
+
+        $this->actingAs($hima)->post(route('pengajuan.store'), [
+            'jenis_pengajuan' => 'kegiatan',
+            'nama_kegiatan' => 'Workshop Data Science HIMASI',
+            'dana_diajukan' => 1500000,
+            'tanggal_pengajuan' => now()->toDateString(),
+            'file_proposal' => UploadedFile::fake()->create('prop_dana.pdf', 100, 'application/pdf'),
+            'satgas' => [
+                'waktu' => ['jam_mulai' => '09:00', 'jam_selesai' => '15:00', 'menginap' => 'tidak'],
+                'lokasi' => ['nama_lokasi' => 'Aula ITG', 'dalam_area_kampus' => 'ya'],
+                'kode_j' => ['J04'],
+                'kode_l' => ['L02'],
+                'jawaban_b' => $this->allCleanB(),
+                'pernyataan_ketua_org_setuju' => '1',
+                'pernyataan_ketua_pelaksana_setuju' => '1',
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $p = Pengajuan::where('nama_kegiatan', 'Workshop Data Science HIMASI')->firstOrFail();
+        $this->actingAs($hima)->post(route('pengajuan.ajukan', $p));
+        $this->assertEquals(WorkflowState::PRODI_REVIEW, $p->fresh()->state->name);
+
+        $trProdi = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'prodi_review'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'dekanat_review'))
+            ->firstOrFail();
+        $this->actingAs($prodi)->post(route('verifikasi.process', $p), ['transition_id' => $trProdi->id]);
+        $this->assertEquals(WorkflowState::DEKANAT_REVIEW, $p->fresh()->state->name);
+
+        // Dekanat menyetujui -> langsung ke to_treasurer (Bendahara), BKHM & WR3 hanya mendapat informasi (tanpa antrean verifikasi)
+        $trDekanatBendahara = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'dekanat_review'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'to_treasurer'))
+            ->where('required_role', 'dekanat')
+            ->firstOrFail();
+        $this->actingAs($dekanat)->post(route('verifikasi.process', $p), ['transition_id' => $trDekanatBendahara->id])
+            ->assertRedirect(route('verifikasi.index'));
+
+        $this->assertEquals(WorkflowState::TO_TREASURER, $p->fresh()->state->name);
+        $this->assertGreaterThan(0, Notifikasi::where('user_id', $bkhm->id)->where('pesan', 'like', '%Workshop Data Science HIMASI%')->count());
+        $this->assertGreaterThan(0, Notifikasi::where('user_id', $wr3->id)->where('pesan', 'like', '%Workshop Data Science HIMASI%')->count());
+        $this->actingAs($bkhm)->get(route('verifikasi.index'))->assertDontSee('Workshop Data Science HIMASI');
+        $this->actingAs($wr3)->get(route('verifikasi.index'))->assertDontSee('Workshop Data Science HIMASI');
+
+        // Bendahara langsung melihat pengajuan HIMA ini di dashboard & antrean pencairan
+        $this->actingAs($bendahara)->get(route('dashboard'))->assertOk()->assertSee('Workshop Data Science HIMASI');
     }
 
     public function test_dua_fakultas_lima_prodi_terisolasi_ketat(): void
@@ -756,5 +838,115 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
         $this->actingAs($dekanIlkom)->get(route('monitoring.dana'))->assertSee('HIMASI ITG')->assertSee('HIMAIF ITG');
         $this->actingAs($dekanIlkom)->get(route('monitoring.dana.show', $himaIf))->assertOk();
         $this->actingAs($dekanFtp)->get(route('monitoring.dana.show', $himaSi))->assertForbidden();
+    }
+
+    public function test_dashboard_bkhm_wr3_menampilkan_info_kegiatan_dan_bem_bpm_menampilkan_agenda_mendatang(): void
+    {
+        $bkhm = $this->makeUser('bkhm');
+        $wr3 = $this->makeUser('wr3');
+        $bem = $this->makeUser('bem');
+        $bpm = $this->makeUser('bpm');
+        $prodiSi = $this->makeUser('prodi', ['prodi' => 'Sistem Informasi', 'kode_prodi' => 'SI', 'fakultas' => 'Fakultas Ilmu Komputer']);
+        $dekanIlkom = $this->makeUser('dekanat', ['fakultas' => 'Fakultas Ilmu Komputer']);
+        $himaSi = $this->makeUser('ormawa', ['name' => 'HIMASI ITG', 'jenis_ormawa' => 'hima', 'prodi' => 'Sistem Informasi', 'kode_prodi' => 'SI', 'fakultas' => 'Fakultas Ilmu Komputer', 'saldo' => 5000000]);
+        $ukm = $this->makeUser('ormawa', ['name' => 'UKM Olahraga', 'jenis_ormawa' => 'ukm', 'saldo' => 5000000]);
+
+        // 1. Buat kegiatan HIMA yang sudah lolos Dekanat -> harus muncul di Informasi Kegiatan BKHM & WR3 + Agenda Mendatang BEM & BPM
+        $this->actingAs($himaSi)->post(route('pengajuan.store'), [
+            'jenis_pengajuan' => 'kegiatan',
+            'nama_kegiatan' => 'Seminar Nasional HIMASI 2026',
+            'dana_diajukan' => 1500000,
+            'tanggal_pengajuan' => now()->toDateString(),
+            'tanggal_mulai_kegiatan' => now()->next(\Carbon\Carbon::WEDNESDAY)->toDateString(),
+            'lokasi_kegiatan' => 'Aula ITG',
+            'file_proposal' => UploadedFile::fake()->create('semnas_hima.pdf', 100, 'application/pdf'),
+            'satgas' => [
+                'waktu' => ['jam_mulai' => '09:00', 'jam_selesai' => '15:00', 'menginap' => 'tidak'],
+                'lokasi' => ['nama_lokasi' => 'Aula ITG', 'dalam_area_kampus' => 'ya'],
+                'kode_j' => ['J04'],
+                'kode_l' => ['L02'],
+                'jawaban_b' => $this->allCleanB(),
+                'pernyataan_ketua_org_setuju' => '1',
+                'pernyataan_ketua_pelaksana_setuju' => '1',
+            ],
+        ])->assertSessionHasNoErrors();
+        $pHima = Pengajuan::where('nama_kegiatan', 'Seminar Nasional HIMASI 2026')->firstOrFail();
+
+        $this->actingAs($himaSi)->post(route('pengajuan.ajukan', $pHima))->assertRedirect(route('pengajuan.index'));
+        $this->assertEquals(WorkflowState::PRODI_REVIEW, $pHima->fresh()->state->name);
+        $trProdi = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'prodi_review'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'dekanat_review'))
+            ->firstOrFail();
+        $this->actingAs($prodiSi)->post(route('verifikasi.process', $pHima), ['transition_id' => $trProdi->id]);
+        $this->assertEquals(WorkflowState::DEKANAT_REVIEW, $pHima->fresh()->state->name);
+
+        $trDekan = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'dekanat_review'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'to_treasurer'))
+            ->where('required_role', 'dekanat')
+            ->firstOrFail();
+        $this->actingAs($dekanIlkom)->post(route('verifikasi.process', $pHima), ['transition_id' => $trDekan->id]);
+        $this->assertEquals(WorkflowState::TO_TREASURER, $pHima->fresh()->state->name);
+
+        // 2. Buat kegiatan UKM R1 -> muncul juga di Informasi Kegiatan BKHM/WR3 & Agenda Mendatang BEM/BPM
+        $this->actingAs($ukm)->post(route('pengajuan.store'), [
+            'jenis_pengajuan' => 'kegiatan',
+            'nama_kegiatan' => 'Turnamen Futsal UKM',
+            'dana_diajukan' => 500000,
+            'tanggal_pengajuan' => now()->toDateString(),
+            'tanggal_mulai_kegiatan' => now()->next(\Carbon\Carbon::THURSDAY)->toDateString(),
+            'lokasi_kegiatan' => 'GOR Kampus',
+            'file_proposal' => UploadedFile::fake()->create('futsal.pdf', 100, 'application/pdf'),
+            'satgas' => [
+                'waktu' => ['jam_mulai' => '09:00', 'jam_selesai' => '15:00', 'menginap' => 'tidak'],
+                'lokasi' => ['nama_lokasi' => 'GOR Kampus', 'dalam_area_kampus' => 'ya'],
+                'kode_j' => ['J04'],
+                'kode_l' => ['L02'],
+                'jawaban_b' => $this->allCleanB(),
+                'pernyataan_ketua_org_setuju' => '1',
+                'pernyataan_ketua_pelaksana_setuju' => '1',
+            ],
+        ])->assertSessionHasNoErrors();
+        $pUkm = Pengajuan::where('nama_kegiatan', 'Turnamen Futsal UKM')->firstOrFail();
+        $this->actingAs($ukm)->post(route('pengajuan.ajukan', $pUkm));
+
+        // BKHM & WR3 melihat widget Informasi Kegiatan HIMA & Ormawa + Jadwal Terpadu ringkas
+        $this->actingAs($bkhm)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Informasi Kegiatan HIMA')
+            ->assertSee('Seminar Nasional HIMASI 2026')
+            ->assertSee('Turnamen Futsal UKM')
+            ->assertSee('skin-calendar-compact')
+            ->assertSee('Pemakaian Terjadwal Terdekat');
+
+        $this->actingAs($wr3)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Informasi Kegiatan HIMA')
+            ->assertSee('Seminar Nasional HIMASI 2026')
+            ->assertSee('Turnamen Futsal UKM')
+            ->assertSee('skin-calendar-compact')
+            ->assertSee('Pemakaian Terjadwal Terdekat');
+
+        // BEM & BPM melihat widget Agenda Kegiatan Mendatang (Semua Organisasi) + Jadwal Terpadu ringkas
+        $this->actingAs($bem)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Agenda Kegiatan Mendatang (Semua Organisasi)')
+            ->assertSee('Seminar Nasional HIMASI 2026')
+            ->assertSee('Turnamen Futsal UKM')
+            ->assertSee('skin-calendar-compact')
+            ->assertSee('Pemakaian Terjadwal Terdekat');
+
+        $this->actingAs($bpm)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Agenda Kegiatan Mendatang (Semua Organisasi)')
+            ->assertSee('Seminar Nasional HIMASI 2026')
+            ->assertSee('Turnamen Futsal UKM')
+            ->assertSee('skin-calendar-compact')
+            ->assertSee('Pemakaian Terjadwal Terdekat');
+
+        // Ormawa juga memakai setup kalender ringkas yang seragam
+        $this->actingAs($ukm)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('skin-calendar-compact')
+            ->assertSee('Jadwal Terdekat');
     }
 }

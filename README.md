@@ -38,7 +38,7 @@ Setiap pengajuan kegiatan (kecuali pengadaan barang murni) otomatis dinilai mela
 
 **Alur Persetujuan Proposal:**
 - **Jalur HIMA (Kamar Akademik-Kemahasiswaan):**  
-  `HIMA` &rarr; `Kaprodi` &rarr; `Dekanat Fakultas` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `BKHM (Mengetahui)` &rarr; `WR3 (TTD Digital QR)` &rarr; `Bendahara (Jika butuh dana)` &rarr; `LPJ HIMA`
+  `HIMA` &rarr; `Kaprodi` &rarr; `Dekanat Fakultas` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `Bendahara (jika butuh dana) / Selesai Izin (jika non-dana)` + **Notifikasi Informasi ke BKHM & WR3 (tanpa verifikasi)** &rarr; `LPJ HIMA`
 - **Jalur UKM / Non-HIMA (Kamar Eksekutif-Legislatif):**  
   `UKM` &rarr; `BEM` &rarr; `BPM` &rarr; `[Satgas PPKPT jika R3/R4]` &rarr; `BKHM (Persetujuan)` &rarr; `WR3 (TTD Digital QR)` &rarr; `Bendahara (Jika butuh dana)` &rarr; `LPJ UKM`
 

@@ -22,7 +22,10 @@
 
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
-                        @php $urgensi = $pengajuan->statusUrgensi(); @endphp
+                        @php
+                            $urgensi = $pengajuan->statusUrgensi();
+                            $isSatgas = Auth::user()->hasRole('satgas_ppks');
+                        @endphp
                         @if($urgensi && $urgensi['is_urgent'])
                             <div class="mb-5 p-4 rounded-lg border-l-4 {{ $urgensi['days'] <= 0 ? 'bg-red-50 border-red-500 text-red-800' : 'bg-rose-50 border-rose-500 text-rose-800' }}">
                                 <div class="flex items-start gap-3">
@@ -62,7 +65,7 @@
                                     <div>
                                         <h4 class="font-bold text-sm">Panel Verifikasi Dekanat Fakultas (SOTK Dua Kamar)</h4>
                                         <p class="text-xs mt-1">
-                                            Setelah Dekanat menyetujui izin kegiatan HIMA, pengajuan berisiko <strong>R3/R4</strong> diteruskan otomatis ke <strong>Satgas PPKPT</strong>, sedangkan risiko <strong>R1/R2</strong> langsung diteruskan ke <strong>BKHM &amp; WR III (Mengetahui)</strong>.
+                                            Persetujuan kegiatan HIMA cukup sampai <strong>Dekanat</strong>. Untuk risiko <strong>R1/R2</strong>, Dekanat langsung meneruskan ke <strong>Bendahara</strong> (jika butuh dana) atau mengesahkan izin kegiatan serta mengirim notifikasi informasi ke <strong>BKHM &amp; WR III (tanpa verifikasi)</strong>. Untuk <strong>R3/R4</strong>, diteruskan terlebih dahulu ke <strong>Satgas PPKPT</strong>.
                                         </p>
                                     </div>
                                 </div>
@@ -72,8 +75,8 @@
                                 <div class="flex items-start gap-3">
                                     <span class="text-2xl">ℹ️</span>
                                     <div>
-                                        <h4 class="font-bold text-sm">Alur HIMA (SOTK Dua Kamar) — Status Mengetahui</h4>
-                                        <p class="text-xs mt-1">Kegiatan HIMA ini telah melalui verifikasi Prodi &amp; Dekanat. Peran BKHM dan WR III pada jalur perizinan HIMA berstatus <strong>Mengetahui</strong> (serta memastikan rekomendasi Satgas PPKPT bila kategori R3/R4).</p>
+                                        <h4 class="font-bold text-sm">Alur HIMA (SOTK Dua Kamar) — Informasi Tanpa Verifikasi</h4>
+                                        <p class="text-xs mt-1">Pengajuan HIMA diputuskan hingga tingkat <strong>Dekanat Fakultas</strong> (dan Satgas PPKPT bila R3/R4), lalu langsung ke <strong>Bendahara</strong> dengan pemberitahuan informasi kepada BKHM dan WR III.</p>
                                     </div>
                                 </div>
                             </div>
@@ -144,15 +147,17 @@
                                     <p class="text-gray-400 italic text-sm mt-0.5">- Belum Ditentukan -</p>
                                 @endif
                             </div>
+                            @unless($isSatgas)
                             <div>
                                 <p class="text-sm text-gray-500">Dana Diajukan</p>
                                 <p class="font-bold text-xl text-emerald-600">Rp {{ number_format($pengajuan->dana_diajukan, 0, ',', '.') }}</p>
                             </div>
+                            @endunless
                             <div>
                                 <p class="text-sm text-gray-500">Kode Unik</p>
                                 <p class="font-semibold font-mono">{{ $pengajuan->unique_code }}</p>
                             </div>
-                            @if($pengajuan->dana && $pengajuan->dana->bukti_transfer)
+                            @if(!$isSatgas && $pengajuan->dana && $pengajuan->dana->bukti_transfer)
                             <div>
                                 <p class="text-sm text-gray-500">Bukti Transfer Dana</p>
                                 <a href="{{ route('dokumen.bukti-transfer', $pengajuan->dana) }}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-md transition mt-0.5">

@@ -480,25 +480,63 @@
 
             @if(!Auth::user()->isHima() || \App\Models\HimaFiturSetting::isAktif('sarpras'))
                 <!-- Calendar / Facility Usage -->
-                <div class="lg:col-span-3 bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 border-b pb-3">
+                <div class="lg:col-span-3 bg-white overflow-hidden shadow-sm sm:rounded-2xl border border-slate-200 p-5 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 border-b border-slate-100 pb-3">
                         <div>
-                            <h3 class="text-lg font-bold text-slate-900">Kalender Pemakaian Fasilitas</h3>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-900">Jadwal Terpadu Fasilitas &amp; Rapat</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Tampilan ringkas pemakaian fasilitas kampus dan agenda rapat</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-4 text-xs mt-2 sm:mt-0">
                             <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                                <span class="w-3 h-3 rounded-full bg-indigo-500 shadow-sm ring-2 ring-indigo-100"></span> 
-                                Fasilitas
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 ring-2 ring-indigo-100"></span>
+                                Fasilitas ({{ $facilities->count() }})
                             </span>
                             <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
-                                <span class="w-3 h-3 rounded-full bg-amber-500 shadow-sm ring-2 ring-amber-100"></span> 
-                                Rapat
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-100"></span>
+                                Rapat ({{ $meetings->count() }})
                             </span>
                         </div>
                     </div>
-                    <x-calendar-style />
-                    <div class="skin-calendar-wrapper">
-                        <div id="calendar"></div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <div class="lg:col-span-7">
+                            <x-calendar-style />
+                            <div class="skin-calendar-wrapper skin-calendar-compact">
+                                <div id="calendar"></div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 space-y-3 text-xs">
+                            <div class="flex items-center justify-between border-b border-slate-200/70 pb-2">
+                                <span class="font-bold text-slate-800">Jadwal Terdekat</span>
+                                <span class="text-[11px] text-slate-500">{{ $facilities->count() + $meetings->count() }} Total</span>
+                            </div>
+                            <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                                @foreach($facilities->take(4) as $fac)
+                                    <div class="p-2.5 rounded-lg bg-white border border-slate-200/80 flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-slate-800 truncate">{{ $fac->ruangan->nama_ruangan ?? $fac->nama_kegiatan }}</div>
+                                            <div class="text-[11px] text-slate-500 truncate">{{ $fac->nama_kegiatan }}</div>
+                                        </div>
+                                        <span class="shrink-0 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold text-[10px] whitespace-nowrap">
+                                            {{ \Carbon\Carbon::parse($fac->tgl_mulai)->format('d/m') }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                                @foreach($meetings->take(4) as $m)
+                                    <div class="p-2.5 rounded-lg bg-white border border-slate-200/80 flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-slate-800 truncate">{{ $m->judul_rapat }}</div>
+                                            <div class="text-[11px] text-slate-500">Agenda Rapat</div>
+                                        </div>
+                                        <span class="shrink-0 px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold text-[10px] whitespace-nowrap">
+                                            {{ \Carbon\Carbon::parse($m->tanggal_rapat)->format('d/m') }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                                @if($facilities->isEmpty() && $meetings->isEmpty())
+                                    <div class="py-6 text-center text-slate-500">Belum ada jadwal fasilitas atau rapat aktif.</div>
+                                @endif
+                            </div>
+                        </div>
                     </div>
                 </div>
             @endif
@@ -607,6 +645,10 @@
                 const calendar = new FullCalendar.Calendar(calendarEl, {
                     locale: 'id',
                     initialView: 'dayGridMonth',
+                    height: 'auto',
+                    contentHeight: 310,
+                    fixedWeekCount: false,
+                    dayMaxEvents: 2,
                     headerToolbar: {
                         left: 'prev,next today',
                         center: 'title',

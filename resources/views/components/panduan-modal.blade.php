@@ -171,10 +171,10 @@
                             <span class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-amber-600 text-white font-bold text-[10px] flex items-center justify-center ring-4 ring-white">4</span>
                             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-100/70 transition">
                                 <div class="flex items-center justify-between">
-                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Telaah Satgas PPKPT &amp; Verifikasi / Mengetahui BKHM</h4>
+                                    <h4 class="font-bold text-slate-900 text-xs sm:text-sm">Telaah Satgas PPKPT &amp; Alur Info/Verifikasi BKHM–WR3</h4>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800">Satgas &amp; BKHM</span>
                                 </div>
-                                <p class="text-xs text-slate-600 mt-1">BKHM menyetujui pengajuan UKM (dan berstatus <em>Mengetahui</em> pada izin kegiatan HIMA SOTK Dua Kamar) serta meneruskan berkas ke WR III.</p>
+                                <p class="text-xs text-slate-600 mt-1">Untuk <strong>HIMA</strong>, pengesahan cukup sampai <strong>Dekanat</strong> (dan Satgas jika R3/R4) lalu langsung ke <strong>Bendahara</strong> dengan notifikasi informasi saja ke BKHM &amp; WR III. Untuk <strong>UKM</strong>, berkas diverifikasi berjenjang oleh BKHM lalu WR III.</p>
                             </div>
                         </div>
 
@@ -284,7 +284,7 @@
                                 Otorisasi Tingkat Fakultas (2 Fakultas &amp; 5 Prodi/HIMA)
                             </h4>
                             <p class="text-xs text-indigo-900 mt-1 leading-relaxed">
-                                Dekanat mengesahkan izin kegiatan HIMA lintas prodi di fakultasnya. Risiko <strong>R1/R2</strong> diteruskan ke <strong>BKHM (Mengetahui) &rarr; WR3</strong>, sedangkan <strong>R3/R4</strong> melalui telaah <strong>Satgas PPKPT</strong> terlebih dahulu.
+                                Dekanat mengesahkan pengajuan HIMA lintas prodi hingga tuntas di tingkat fakultas. Risiko <strong>R1/R2</strong> langsung diteruskan ke <strong>Bendahara</strong> (jika butuh dana) atau disahkan izinnya dengan pemberitahuan informasi ke <strong>BKHM &amp; WR3 (tanpa verifikasi)</strong>; risiko <strong>R3/R4</strong> melalui telaah <strong>Satgas PPKPT</strong> terlebih dahulu.
                             </p>
                         </div>
                         <div class="border border-slate-200 rounded-2xl p-4 bg-emerald-50/50 border-emerald-200">
