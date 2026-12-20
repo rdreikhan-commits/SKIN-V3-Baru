@@ -176,7 +176,7 @@ class Pengajuan extends Model
         $stateName = $this->state?->name;
 
         return $stateName === WorkflowState::FUNDS_DISBURSED
-            || ($this->isHima() && (float) $this->dana_diajukan <= 0 && $stateName === WorkflowState::WR3_APPROVED);
+            || ((float) $this->dana_diajukan <= 0 && $stateName === WorkflowState::WR3_APPROVED);
     }
 
     /**

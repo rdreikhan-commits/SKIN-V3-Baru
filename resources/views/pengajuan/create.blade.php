@@ -216,9 +216,12 @@
                                     @php
                                         $defaultDana = old('dana_diajukan', isset($fromProposal) && $fromProposal ? $fromProposal->rab->sum('total_harga') : '');
                                     @endphp
-                                    <x-text-input id="dana_diajukan" class="block mt-1 w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" type="number" name="dana_diajukan" :value="$defaultDana" required min="0" :disabled="isset($blocking) && $blocking" onwheel="this.blur()" oninput="document.getElementById('dana_diajukan_preview').innerText = this.value ? 'Terbilang: Rp ' + new Intl.NumberFormat('id-ID').format(this.value) : ''" />
+                                    <x-text-input id="dana_diajukan" class="block mt-1 w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" type="number" name="dana_diajukan" :value="$defaultDana" required min="0" :disabled="isset($blocking) && $blocking" onwheel="this.blur()" oninput="document.getElementById('dana_diajukan_preview').innerText = this.value !== '' ? (Number(this.value) === 0 ? 'Mode: Surat Izin Kegiatan Saja (Rp 0 — Tanpa Pencairan Bendahara)' : 'Terbilang: Rp ' + new Intl.NumberFormat('id-ID').format(this.value)) : ''" />
                                     <p id="dana_diajukan_preview" class="text-xs text-indigo-600 mt-1 font-semibold">
-                                        {{ $defaultDana ? 'Terbilang: Rp ' . number_format($defaultDana, 0, ',', '.') : '' }}
+                                        {{ $defaultDana !== '' && (float) $defaultDana === 0.0 ? 'Mode: Surat Izin Kegiatan Saja (Rp 0 — Tanpa Pencairan Bendahara)' : ($defaultDana ? 'Terbilang: Rp ' . number_format($defaultDana, 0, ',', '.') : '') }}
+                                    </p>
+                                    <p class="text-[11px] text-slate-500 mt-1" x-show="jenisPengajuan === 'kegiatan'">
+                                        💡 Isi <strong>0</strong> jika kegiatan hanya membutuhkan <strong>Surat Izin Kegiatan</strong> (tanpa pencairan dana kampus).
                                     </p>
                                     <x-input-error :messages="$errors->get('dana_diajukan')" class="mt-2" />
                                 </div>

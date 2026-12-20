@@ -28,8 +28,7 @@ class LpjController extends Controller
                 ]);
             })->orWhere(function ($hq) {
                 $hq->whereHas('state', fn ($sq) => $sq->where('name', WorkflowState::WR3_APPROVED))
-                    ->where('dana_diajukan', '<=', 0)
-                    ->whereHas('user', fn ($uq) => $uq->where('jenis_ormawa', 'hima')->orWhere('name', 'like', '%HIMA%'));
+                    ->where('dana_diajukan', '<=', 0);
             });
         })->with(['user', 'state', 'dana', 'tandaTanganDigitals']);
 

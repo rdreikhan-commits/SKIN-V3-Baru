@@ -656,11 +656,28 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div x-show="activePreset !== 'r1' || menginap === 'ya' || dalamKampus === 'tidak' || showAdvanced" x-cloak>
-                <x-input-label value="Pakta Integritas Panitia / PPKPT (PDF, Wajib R2–R4)" />
-                <input name="file_pakta_ppks" type="file" accept=".pdf" class="mt-1 block w-full border border-gray-300 rounded p-1.5 text-xs" />
+            @php
+                $paktaDigitalDefault = old('satgas.pakta_digital_otomatis', $assessment ? (! empty(($assessment->identitas_json ?? [])['pakta_digital_otomatis']) ? '1' : '0') : '1');
+            @endphp
+            <div x-show="activePreset !== 'r1' || menginap === 'ya' || dalamKampus === 'tidak' || showAdvanced" x-cloak
+                 x-data="{ paktaDigital: {{ $paktaDigitalDefault === '1' || $paktaDigitalDefault === 1 || $paktaDigitalDefault === true ? 'true' : 'false' }} }"
+                 class="md:col-span-2 p-3 rounded-lg border border-emerald-200 bg-emerald-50/50 space-y-2">
+                <label class="flex items-start gap-2 cursor-pointer">
+                    <input type="checkbox" name="satgas[pakta_digital_otomatis]" value="1" x-model="paktaDigital"
+                           class="mt-0.5 rounded border-emerald-400 text-emerald-600 focus:ring-emerald-500">
+                    <div>
+                        <span class="font-bold text-emerald-950">⚡ Terbitkan Pakta Integritas PPKPT Digital Otomatis (PDF Sistem — Tanpa Upload Scan)</span>
+                        <p class="text-[11px] text-emerald-800 mt-0.5">
+                            Dengan mencentang persetujuan Ketua Organisasi &amp; Ketua Pelaksana di bawah, sistem otomatis menerbitkan PDF Pakta Integritas resmi (DOC06) ber-QR verifikasi.
+                        </p>
+                    </div>
+                </label>
+                <div x-show="!paktaDigital" x-cloak class="pt-1">
+                    <x-input-label value="Atau Unggah Scan Pakta Integritas Manual (PDF, Opsional jika Pakta Digital aktif)" />
+                    <input name="file_pakta_ppks" type="file" accept=".pdf" class="mt-1 block w-full border border-gray-300 rounded p-1.5 text-xs bg-white" />
+                </div>
                 @if(!empty($docFiles['file_pakta_ppks']) || !empty($pengajuan?->file_pakta_ppks))
-                    <span class="text-[11px] text-emerald-700 font-semibold">✓ Berkas Pakta sudah tersimpan</span>
+                    <span class="block text-[11px] text-emerald-700 font-semibold">✓ Berkas Pakta manual sudah tersimpan</span>
                 @endif
             </div>
             <div x-show="activePreset === 'r3' || activePreset === 'r4' || menginap === 'ya' || dalamKampus === 'tidak' || showAdvanced" x-cloak>

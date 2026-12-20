@@ -1059,4 +1059,135 @@ class SatgasRiskAndSotkDuaKamarTest extends TestCase
             strpos($html, 'Rekomendasi Aspek PPKPT — Satgas PPKPT ITG')
         );
     }
+
+    public function test_pakta_integritas_digital_otomatis_r3_tanpa_upload_manual_dan_cetak_pdf(): void
+    {
+        $hima = $this->makeUser('ormawa', [
+            'name' => 'HIMA Sipil ITG',
+            'jenis_ormawa' => 'hima',
+            'prodi' => 'Teknik Sipil',
+            'kode_prodi' => 'TS',
+            'fakultas' => 'Fakultas Teknik Perencanaan',
+            'nama_ketua' => 'Rizky Ketua HIMA',
+            'nim_ketua' => '2307001',
+        ]);
+        $this->makeUser('prodi', ['kode_prodi' => 'TS', 'fakultas' => 'Fakultas Teknik Perencanaan']);
+
+        $tglMulai = now()->next(\Carbon\Carbon::THURSDAY)->toDateString();
+
+        // 1. Uji BR022 tetap menahan bila Pakta manual maupun Pakta Digital tidak ada
+        $resHold = $this->engine->evaluate([
+            'kode_j' => ['J20'],
+            'waktu' => ['tanggal_mulai' => $tglMulai, 'jam_mulai' => '08:00', 'jam_selesai' => '17:00', 'menginap' => 'tidak'],
+            'kode_l' => ['L05'],
+            'peserta' => ['total_peserta' => 20],
+            'pendamping' => ['tersedia' => 'ya', 'status_surat_tugas' => 'sah', 'jumlah_institusi' => 2],
+            'jawaban_b' => $this->allCleanB(),
+        ], true);
+        $this->assertEquals('tahan_kelengkapan', $resHold['status_kelayakan']);
+        $this->assertContains('BR022', array_column($resHold['pemicu_br'], 'kode'));
+
+        // 2. Uji pengajuan R3 menggunakan Pakta Digital Otomatis tanpa upload file_pakta_ppks
+        $res = $this->actingAs($hima)->post(route('pengajuan.store'), [
+            'jenis_pengajuan' => 'kegiatan',
+            'nama_kegiatan' => 'Pelatihan Survey Lapangan R3',
+            'dana_diajukan' => 0,
+            'tanggal_pengajuan' => now()->toDateString(),
+            'tanggal_mulai_kegiatan' => $tglMulai,
+            'tanggal_selesai_kegiatan' => $tglMulai,
+            'file_proposal' => UploadedFile::fake()->create('survey.pdf', 150, 'application/pdf'),
+            'satgas' => [
+                'identitas' => [
+                    'ketua_pelaksana' => 'Dimas Pelaksana',
+                    'nim_ketua_pelaksana' => '2307015',
+                    'kontak' => '08129998887',
+                ],
+                'waktu' => ['jam_mulai' => '08:00', 'jam_selesai' => '17:00', 'menginap' => 'tidak'],
+                'lokasi' => ['nama_lokasi' => 'Kampus / Lapangan Terdekat', 'dalam_area_kampus' => 'ya'],
+                'kode_j' => ['J20'],
+                'kode_l' => ['L05'],
+                'peserta' => ['mahasiswa_peserta' => 15, 'mahasiswa_panitia' => 5],
+                'pendamping' => ['tersedia' => 'ya', 'status_surat_tugas' => 'sah', 'jumlah_institusi' => 2],
+                'jawaban_b' => $this->allCleanB(),
+                'pakta_digital_otomatis' => '1',
+                'pernyataan_ketua_org_setuju' => '1',
+                'pernyataan_ketua_pelaksana_setuju' => '1',
+            ],
+        ]);
+        $res->assertSessionHasNoErrors();
+
+        $pengajuan = Pengajuan::where('nama_kegiatan', 'Pelatihan Survey Lapangan R3')->firstOrFail();
+        $this->assertEquals('R3', $pengajuan->kategori_risiko);
+
+        // Ajukan harus lolos tanpa ditahan BR022
+        $this->actingAs($hima)->post(route('pengajuan.ajukan', $pengajuan))
+            ->assertRedirect(route('pengajuan.index'));
+        $this->assertEquals(WorkflowState::PRODI_REVIEW, $pengajuan->fresh()->state->name);
+        $this->assertEquals('lolos', $pengajuan->fresh()->status_risiko);
+
+        // Unduh PDF Pakta Integritas Digital berhasil
+        $paktaPdf = $this->actingAs($hima)->get(route('pengajuan.pakta-ppks-pdf', $pengajuan));
+        $paktaPdf->assertOk();
+        $paktaPdf->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_ukm_izin_kegiatan_saja_dana_nol_lolos_wr3_langsung_siap_lpj(): void
+    {
+        $ukm = $this->makeUser('ormawa', [
+            'name' => 'UKM Seni ITG',
+            'jenis_ormawa' => 'ukm',
+            'saldo' => 5000000,
+        ]);
+        $bem = $this->makeUser('bem');
+        $bpm = $this->makeUser('bpm');
+        $bkhm = $this->makeUser('bkhm');
+        $wr3 = $this->makeUser('wr3');
+
+        $this->actingAs($ukm)->post(route('pengajuan.store'), [
+            'jenis_pengajuan' => 'kegiatan',
+            'nama_kegiatan' => 'Latihan Gabungan Seni Tanpa Dana',
+            'dana_diajukan' => 0,
+            'tanggal_pengajuan' => now()->toDateString(),
+            'tanggal_mulai_kegiatan' => now()->next(\Carbon\Carbon::MONDAY)->toDateString(),
+            'file_proposal' => UploadedFile::fake()->create('latgab.pdf', 150, 'application/pdf'),
+            'satgas' => [
+                'waktu' => ['jam_mulai' => '09:00', 'jam_selesai' => '12:00', 'menginap' => 'tidak'],
+                'lokasi' => ['nama_lokasi' => 'Aula ITG', 'dalam_area_kampus' => 'ya'],
+                'kode_j' => ['J01'],
+                'kode_l' => ['L01'],
+                'peserta' => ['mahasiswa_peserta' => 15, 'mahasiswa_panitia' => 5],
+                'jawaban_b' => $this->allCleanB(),
+                'pernyataan_ketua_org_setuju' => '1',
+                'pernyataan_ketua_pelaksana_setuju' => '1',
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $p = Pengajuan::where('nama_kegiatan', 'Latihan Gabungan Seni Tanpa Dana')->firstOrFail();
+        $this->assertEquals(0, (float) $p->dana_diajukan);
+        $this->actingAs($ukm)->post(route('pengajuan.ajukan', $p))->assertRedirect(route('pengajuan.index'));
+
+        $trBem = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'submitted'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'bem_approved'))->firstOrFail();
+        $this->actingAs($bem)->post(route('verifikasi.process', $p), ['transition_id' => $trBem->id]);
+
+        $trBpm = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bem_approved'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'bpm_approved'))->firstOrFail();
+        $this->actingAs($bpm)->post(route('verifikasi.process', $p), ['transition_id' => $trBpm->id]);
+
+        $trBkhm = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bpm_approved'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'bkhm_approved'))->firstOrFail();
+        $this->actingAs($bkhm)->post(route('verifikasi.process', $p), [
+            'transition_id' => $trBkhm->id,
+            'nomor_surat' => '101/BKHM/ITG/2026',
+        ]);
+
+        $trWr3 = WorkflowTransition::whereHas('fromState', fn ($q) => $q->where('name', 'bkhm_approved'))
+            ->whereHas('toState', fn ($q) => $q->where('name', 'wr3_approved'))->firstOrFail();
+        $this->actingAs($wr3)->post(route('verifikasi.process', $p), ['transition_id' => $trWr3->id]);
+
+        $p = $p->fresh();
+        $this->assertEquals(WorkflowState::WR3_APPROVED, $p->state->name);
+        $this->assertTrue($p->canUploadLpj());
+        $this->actingAs($ukm)->get(route('pengajuan.surat-izin-pdf', $p))->assertOk();
+    }
 }

@@ -72,7 +72,7 @@ class PengajuanController extends Controller
         }
 
         $jenisPengajuan = $request->input('jenis_pengajuan', 'kegiatan');
-        $minDana = (Auth::user()->isHima() && $jenisPengajuan === 'kegiatan') ? 0 : 1;
+        $minDana = $jenisPengajuan === 'kegiatan' ? 0 : 1;
 
         $validated = $request->validate([
             'jenis_pengajuan' => 'nullable|string|in:kegiatan,pengadaan_barang,pendanaan_lomba',
@@ -196,7 +196,7 @@ class PengajuanController extends Controller
         }
 
         $jenisPengajuan = $request->input('jenis_pengajuan', $pengajuan->jenis_pengajuan ?? 'kegiatan');
-        $minDana = (Auth::user()->isHima() && $jenisPengajuan === 'kegiatan') ? 0 : 1;
+        $minDana = $jenisPengajuan === 'kegiatan' ? 0 : 1;
 
         $validated = $request->validate([
             'jenis_pengajuan' => 'nullable|string|in:kegiatan,pengadaan_barang,pendanaan_lomba',
@@ -333,6 +333,11 @@ class PengajuanController extends Controller
                 'uraian_f99' => $assessment->uraian_f99,
                 'dokumen_files' => $assessment->dokumen_files ?? [],
                 'has_file_pakta_ppks' => ! empty($pengajuan->file_pakta_ppks) || ! empty(($assessment->dokumen_files ?? [])['file_pakta_ppks']),
+                'has_digital_pakta' => ! empty(($assessment->identitas_json ?? [])['pakta_digital_otomatis'])
+                    && ! empty($assessment->pernyataan_ketua_org['disetujui'])
+                    && ! empty($assessment->pernyataan_ketua_pelaksana['disetujui']),
+                'pernyataan_ketua_org' => $assessment->pernyataan_ketua_org ?? [],
+                'pernyataan_ketua_pelaksana' => $assessment->pernyataan_ketua_pelaksana ?? [],
                 'has_file_izin_orang_tua' => ! empty(($assessment->dokumen_files ?? [])['file_izin_orang_tua']),
             ], true);
 
@@ -589,6 +594,38 @@ class PengajuanController extends Controller
     }
 
     /**
+     * Unduh PDF Pakta Integritas PPKPT Digital Otomatis (DOC06).
+     */
+    public function paktaPpksPdf(Pengajuan $pengajuan)
+    {
+        $user = Auth::user();
+        if (! $pengajuan->canBeAccessedBy($user, ['admin', 'bkhm', 'wr3', 'bem', 'bpm', 'prodi', 'dekanat', 'satgas_ppks'])) {
+            abort(403);
+        }
+
+        $pengajuan->load(['user', 'state', 'satgasRiskAssessment']);
+        $assessment = $pengajuan->satgasRiskAssessment;
+        if (! $assessment) {
+            abort(404, 'Data formulir risiko Satgas PPKPT belum tersedia.');
+        }
+
+        $konfig = Konfigurasi::pluck('nilai_konfigurasi', 'nama_konfigurasi');
+        $qrCodeDataUri = \App\Services\DigitalSignatureService::generateQrCodeDataUri(
+            route('pengajuan.show', $pengajuan) . '?doc=pakta-ppkpt&hash=' . substr((string) ($assessment->hash_substansi ?? $pengajuan->id), 0, 12),
+            110
+        );
+
+        $pdf = Pdf::loadView('pengajuan.pakta_ppks_pdf', [
+            'pengajuan' => $pengajuan,
+            'assessment' => $assessment,
+            'konfig' => $konfig,
+            'qrCodeDataUri' => $qrCodeDataUri,
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->stream('pakta-integritas-ppkpt-' . Str::slug($pengajuan->nama_kegiatan) . '.pdf');
+    }
+
+    /**
      * Sajikan dokumen lampiran kondisional risiko Satgas secara privat (SEC-01).
      */
     public function dokumenRisiko(Pengajuan $pengajuan, string $jenis)
@@ -667,6 +704,8 @@ class PengajuanController extends Controller
 
         $orgAgreed = ! empty($s['pernyataan_ketua_org_setuju']);
         $pelaksanaAgreed = ! empty($s['pernyataan_ketua_pelaksana_setuju']);
+        $paktaDigitalOtomatis = ! empty($s['pakta_digital_otomatis']);
+        $identitas['pakta_digital_otomatis'] = $paktaDigitalOtomatis;
 
         return [
             'identitas' => $identitas,
@@ -693,6 +732,8 @@ class PengajuanController extends Controller
             'riwayat_insiden' => ! empty($s['riwayat_insiden']),
             'dokumen_files' => $dokumenFiles,
             'has_file_pakta_ppks' => ! empty($mergedDocs['file_pakta_ppks']) || ! empty($pengajuan->file_pakta_ppks),
+            'has_digital_pakta' => $paktaDigitalOtomatis && $orgAgreed && $pelaksanaAgreed,
+            'pakta_digital_otomatis' => $paktaDigitalOtomatis,
             'has_file_izin_orang_tua' => ! empty($mergedDocs['file_izin_orang_tua']),
             'pernyataan_ketua_org' => [
                 'disetujui' => $orgAgreed,

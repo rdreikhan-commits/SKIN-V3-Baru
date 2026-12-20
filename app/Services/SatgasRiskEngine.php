@@ -390,10 +390,17 @@ class SatgasRiskEngine
             'riwayat_insiden' => ! empty($input['riwayat_insiden']),
         ]);
 
+        $hasDigitalPakta = ! empty($input['has_digital_pakta'])
+            || (
+                ! empty($input['pakta_digital_otomatis'])
+                && ! empty($input['pernyataan_ketua_org']['disetujui'])
+                && ! empty($input['pernyataan_ketua_pelaksana']['disetujui'])
+            );
+
         if ($enforceControlHold && in_array($kategoriAkhir, ['R3', 'R4'], true)) {
-            if (empty($dokumenFiles['file_pakta_ppks']) && empty($input['has_file_pakta_ppks'])) {
+            if (empty($dokumenFiles['file_pakta_ppks']) && empty($input['has_file_pakta_ppks']) && ! $hasDigitalPakta) {
                 $this->addBr($pemicuBr, 'BR022');
-                $alasanTahan[] = 'Pakta Integritas panitia (DOC06) wajib diunggah untuk kategori ' . $kategoriAkhir . '.';
+                $alasanTahan[] = 'Pakta Integritas panitia (DOC06) wajib diunggah atau diterbitkan secara digital untuk kategori ' . $kategoriAkhir . '.';
                 if ($statusKelayakan === 'lolos') {
                     $statusKelayakan = 'tahan_kelengkapan';
                 }

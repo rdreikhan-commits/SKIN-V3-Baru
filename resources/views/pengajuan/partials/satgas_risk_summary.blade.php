@@ -108,6 +108,12 @@
                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] transition">
                     📄 Unduh Surat Izin Standar (PDF)
                 </a>
+                @if(!empty(($assessment->identitas_json ?? [])['pakta_digital_otomatis']) && !empty($assessment->pernyataan_ketua_org['disetujui']) && !empty($assessment->pernyataan_ketua_pelaksana['disetujui']))
+                    <a href="{{ route('pengajuan.pakta-ppks-pdf', $pengajuan) }}" target="_blank"
+                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] transition">
+                        🛡️ Unduh Pakta Integritas Digital (PDF)
+                    </a>
+                @endif
                 @foreach(['file_pakta_ppks' => 'Pakta PPKPT', 'file_izin_orang_tua' => 'Izin Orang Tua', 'file_sop_kegiatan' => 'SOP', 'file_tanggap_darurat' => 'Darurat'] as $fKey => $fLabel)
                     @if(!empty($docFiles[$fKey]) || ($fKey === 'file_pakta_ppks' && !empty($pengajuan->file_pakta_ppks)))
                         <a href="{{ route('dokumen.risiko', ['pengajuan' => $pengajuan, 'jenis' => $fKey]) }}" target="_blank"

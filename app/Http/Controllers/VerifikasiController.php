@@ -379,7 +379,7 @@ class VerifikasiController extends Controller
                 'ppks_review' => 'satgas_ppks',
                 'bpm_approved' => 'bkhm',
                 'bkhm_approved' => 'wr3',
-                'wr3_approved' => $pengajuan->isHima() ? null : 'bkhm',
+                'wr3_approved' => (! $pengajuan->isHima() && (float) $pengajuan->dana_diajukan > 0) ? 'bkhm' : null,
                 'to_treasurer' => 'bendahara',
                 'lpj_prodi_review' => 'prodi',
                 'lpj_dekanat_review' => 'dekanat',

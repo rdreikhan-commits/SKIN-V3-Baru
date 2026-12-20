@@ -240,6 +240,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dokumen/pengajuan/{pengajuan}/pakta-ppks', [DocumentController::class, 'paktaPpks'])->name('dokumen.pakta-ppks');
     Route::get('/dokumen/pengajuan/{pengajuan}/risiko/{jenis}', [PengajuanController::class, 'dokumenRisiko'])->name('dokumen.risiko');
     Route::get('/pengajuan/{pengajuan}/surat-izin-pdf', [PengajuanController::class, 'suratIzinPdf'])->name('pengajuan.surat-izin-pdf');
+    Route::get('/pengajuan/{pengajuan}/pakta-ppks-pdf', [PengajuanController::class, 'paktaPpksPdf'])->name('pengajuan.pakta-ppks-pdf');
     Route::get('/dokumen/pengajuan/{pengajuan}/lpj', [DocumentController::class, 'lpj'])->name('dokumen.lpj');
     Route::get('/dokumen/dana/{dana}/bukti-transfer', [DocumentController::class, 'buktiTransfer'])->name('dokumen.bukti-transfer');
     Route::get('/dokumen/peminjaman-tempat/{peminjaman}/prodi', [DocumentController::class, 'persetujuanProdiTempat'])->name('dokumen.peminjaman-tempat.prodi');

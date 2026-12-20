@@ -54,14 +54,12 @@ class DashboardController extends Controller
                 ->get();
 
             $menungguLpj = Pengajuan::where('user_id', $user->id)
-                ->where(function ($q) use ($user) {
-                    $q->whereHas('state', fn ($sq) => $sq->where('name', WorkflowState::FUNDS_DISBURSED));
-                    if ($user->isHima()) {
-                        $q->orWhere(function ($hq) {
+                ->where(function ($q) {
+                    $q->whereHas('state', fn ($sq) => $sq->where('name', WorkflowState::FUNDS_DISBURSED))
+                        ->orWhere(function ($hq) {
                             $hq->whereHas('state', fn ($sq) => $sq->where('name', WorkflowState::WR3_APPROVED))
                                 ->where('dana_diajukan', '<=', 0);
                         });
-                    }
                 })
                 ->latest()
                 ->get();
